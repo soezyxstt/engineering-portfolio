@@ -48,9 +48,8 @@ type ExperienceEntry = (typeof experience)[number];
 function ExperienceRecords({ entries }: { entries: ExperienceEntry[] }) {
   return (
     <div className="experience-list">
-      {entries.map((entry, index) => (
+      {entries.map((entry) => (
         <article key={entry.company}>
-          <span className="experience-index">{String(index + 1).padStart(2, "0")}</span>
           <div className="experience-title"><h3>{entry.company}</h3><p>{entry.location}</p></div>
           <div className="experience-roles">
             {entry.positions.map((position) => (
@@ -67,7 +66,6 @@ export default function LeadershipPage() {
   return (
     <>
       <section className="route-hero leadership-hero">
-        <p className="kicker"><span>Practice / 03</span>Leadership</p>
         <h1>Make the system easier for people to operate.</h1>
         <div className="route-hero-grid">
           <p className="route-lead">My leadership style is architectural: clarify ownership, make constraints visible, and leave people with a system they can continue operating.</p>
@@ -82,10 +80,10 @@ export default function LeadershipPage() {
       </section>
 
       <section className="page-section">
-        <SectionHeading index="01" eyebrow="Operating model" title="Six dimensions of delivery" />
+        <SectionHeading title="Six dimensions of delivery" />
         <div className="principle-grid leadership-dimensions">
-          {dimensions.map((item, index) => (
-            <article key={item.title}><span>{String(index + 1).padStart(2, "0")}</span><h3>{item.title}</h3><p>{item.detail}</p></article>
+          {dimensions.map((item) => (
+            <article key={item.title}><h3>{item.title}</h3><p>{item.detail}</p></article>
           ))}
         </div>
       </section>
@@ -96,14 +94,13 @@ export default function LeadershipPage() {
           .filter((entry): entry is ExperienceEntry => Boolean(entry));
         return (
           <section className="page-section leadership-evidence" key={group.index}>
-            <SectionHeading index={group.index} eyebrow={group.eyebrow} title={group.title} intro={group.intro} />
+            <SectionHeading title={group.title} intro={group.intro} />
             <ExperienceRecords entries={entries} />
           </section>
         );
       })}
 
       <section className="leadership-closing">
-        <p className="kicker">Evidence in the work</p>
         <h2>Leadership becomes credible when the system survives the meeting.</h2>
         <div>
           <Link href="/work/hmm-itb-platform" className="button button-primary">HMM platform case study <ArrowRight size={17} /></Link>

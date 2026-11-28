@@ -17,16 +17,45 @@ export function CapabilityMap() {
         return (
           <article key={group.label} className="capability-disclosure">
             <h3>
-              <button type="button" id={`${id}-trigger-${index}`} aria-expanded={open} aria-controls={`${id}-panel-${index}`} onClick={() => setActive(open ? null : index)}>
-                <span className="capability-number">{String(index + 1).padStart(2, "0")}</span>
-                {group.label}
-                <motion.span className="capability-toggle" aria-hidden animate={{ rotate: open ? 45 : 0 }} transition={{ duration: reduced ? 0 : 0.3 }}><Plus size={20} /></motion.span>
+              <button
+                type="button"
+                id={`${id}-trigger-${index}`}
+                aria-expanded={open}
+                aria-controls={`${id}-panel-${index}`}
+                onClick={() => setActive(open ? null : index)}
+              >
+                <span>{group.label}</span>
+                <motion.span
+                  className="capability-toggle"
+                  aria-hidden="true"
+                  animate={{ rotate: open ? 45 : 0 }}
+                  transition={{ duration: reduced ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <Plus size={20} />
+                </motion.span>
               </button>
             </h3>
-            <motion.div id={`${id}-panel-${index}`} role="region" aria-labelledby={`${id}-trigger-${index}`} aria-hidden={!open} inert={!open} className="capability-content" initial={false} animate={{ height: open ? "auto" : 0, opacity: open ? 1 : 0 }} transition={{ duration: reduced ? 0 : 0.4, ease: [0.22, 1, 0.36, 1] }}>
+            <motion.div
+              id={`${id}-panel-${index}`}
+              role="region"
+              aria-labelledby={`${id}-trigger-${index}`}
+              aria-hidden={!open}
+              inert={!open}
+              className="capability-content"
+              initial={false}
+              animate={{ height: open ? "auto" : 0, opacity: open ? 1 : 0 }}
+              transition={{ duration: reduced ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
+            >
               <div className="capability-content-inner">
-                <ul>{group.capabilities.map((capability) => <li key={capability}>{capability}</li>)}</ul>
-                <p><span>Demonstrated in</span>{group.projects.join(" · ")}</p>
+                <ul>
+                  {group.capabilities.map((capability) => (
+                    <li key={capability}>{capability}</li>
+                  ))}
+                </ul>
+                <p>
+                  <span className="capability-meta-label">Demonstrated in</span>
+                  {group.projects.join(", ")}
+                </p>
               </div>
             </motion.div>
           </article>

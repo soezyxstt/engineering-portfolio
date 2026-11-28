@@ -24,23 +24,18 @@ export function DisciplineLanding({ eyebrow, title, intro, statement, projects, 
         </div>
       </section>
       <section className="page-section discipline-work">
-        <SectionHeading index="01" eyebrow="Relevant work" title={`Selected ${eyebrow.toLowerCase()} systems`} />
-        <div className="project-grid-two">
+        <SectionHeading title={`Selected ${eyebrow.toLowerCase()} systems`} />
+        <div className="website-showcase-grid">
           {projects.map((project, index) => (
             <ProjectCard key={project.slug} project={project} index={index + 1} large={index === 0} />
           ))}
         </div>
       </section>
       <section className="page-section discipline-capabilities">
-        <SectionHeading
-          index="02"
-          eyebrow="Working range"
-          title="Capabilities"
-        />
+        <SectionHeading title="Capabilities" />
         <div className="principle-grid">
-          {capabilities.map((capability, index) => (
+          {capabilities.map((capability) => (
             <article key={capability.title}>
-              <span>{String(index + 1).padStart(2, "0")}</span>
               <h3>{capability.title}</h3>
               <p>{capability.detail}</p>
             </article>

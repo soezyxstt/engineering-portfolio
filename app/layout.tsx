@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Mono } from "next/font/google";
+import { Instrument_Sans, Newsreader } from "next/font/google";
 import { ViewTransitions } from "next-view-transitions";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { Header } from "@/components/layout/Header";
@@ -7,10 +7,18 @@ import { Footer } from "@/components/layout/Footer";
 import { ScrollEffects } from "@/components/ui/ScrollEffects";
 import "./globals.css";
 
-const dmMono = DM_Mono({
-  variable: "--font-dm-mono",
+const instrumentSans = Instrument_Sans({
+  variable: "--font-instrument-sans",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
   subsets: ["latin"],
   weight: ["400", "500"],
+  style: ["normal", "italic"],
   display: "swap",
 });
 
@@ -66,7 +74,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   colorScheme: "light dark",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f2efe7" },
+    { media: "(prefers-color-scheme: light)", color: "#f7f6f2" },
     { media: "(prefers-color-scheme: dark)", color: "#111310" },
   ],
 };
@@ -84,7 +92,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
 
   return (
     <ViewTransitions>
-      <html lang="en" className={dmMono.variable} suppressHydrationWarning>
+      <html
+        lang="en"
+        className={`${instrumentSans.variable} ${newsreader.variable}`}
+        suppressHydrationWarning
+      >
         <head>
           <script
             dangerouslySetInnerHTML={{

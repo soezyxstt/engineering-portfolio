@@ -43,11 +43,10 @@ export function ArchiveFilter() {
         ))}
       </div>
       <div className="archive-table" aria-live="polite">
-        {visible.map((entry, index) => {
+        {visible.map((entry) => {
           const external = entry.href.startsWith("http");
           const content = (
             <>
-              <span className="archive-number">{String(index + 1).padStart(2, "0")}</span>
               <strong>{entry.title}</strong>
               <span>{entry.disciplines.join(" · ")}</span>
               <span>{entry.year}</span>

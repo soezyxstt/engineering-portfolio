@@ -5,12 +5,27 @@ import { usePathname } from "next/navigation";
 import { inView, motion, scroll, useAnimate, useReducedMotion, useScroll, useSpring } from "motion/react";
 
 const revealSelector = [
-  "h1", "h2", ".section-intro", ".hero-statement", ".hero-actions", ".hero-links",
-  ".hero-proof > div", ".route-hero-grid", ".about-intro > p", ".about-actions",
-  "article:not(.case-study):not(.website-showcase-card)", ".website-showcase-preview",
-  ".website-showcase-copy", ".profile-photo-frame", ".about-portrait", ".profile-copy > p",
-  ".profile-facts > div", ".academic-details > div", ".founder-copy", ".case-summary",
-  ".case-meta-grid > div", ".case-visual", ".narrative-columns > div", "figure",
+  "section:not(.home-hero) h2",
+  ".section-intro",
+  ".route-hero-grid",
+  ".about-intro > p",
+  ".about-actions",
+  "article:not(.case-study):not(.website-showcase-card)",
+  ".website-showcase-preview",
+  ".website-showcase-copy",
+  ".flagship-feature",
+  ".profile-photo-frame",
+  ".about-portrait",
+  ".profile-copy > p",
+  ".profile-facts > div",
+  ".academic-details > div",
+  ".founder-copy",
+  ".founder-visual",
+  ".case-summary",
+  ".case-meta-grid > div",
+  ".case-visual",
+  ".narrative-columns > div",
+  "figure",
 ].join(", ");
 
 export function ScrollEffects({ children }: { children: ReactNode }) {
@@ -25,32 +40,45 @@ export function ScrollEffects({ children }: { children: ReactNode }) {
     if (!main || reduced !== false || pathname.startsWith("/admin") || pathname === "/resume") return;
 
     const candidates = Array.from(main.querySelectorAll<HTMLElement>(revealSelector));
-    const targets = candidates.filter((target) => !target.parentElement?.closest(revealSelector));
+    const targets = candidates.filter((target) => {
+      if (target.closest(".home-hero")) return false;
+      return !target.parentElement?.closest(revealSelector);
+    });
     const originals = targets.map((target) => [target, target.style.opacity, target.style.transform, target.style.clipPath] as const);
     const animations: ReturnType<typeof animate>[] = [];
     const pending = new Set(targets);
 
     targets.forEach((target) => {
+      const rect = target.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.92) {
+        pending.delete(target);
+        return;
+      }
       target.style.opacity = "0";
-      target.style.transform = "translateY(24px)";
+      target.style.transform = "translateY(20px)";
     });
 
     const reveal = (target: HTMLElement, immediate = false) => {
       if (!pending.delete(target)) return;
-      const image = target.matches(".website-showcase-preview, .profile-photo-frame, .about-portrait, .case-visual, figure");
+      const image = target.matches(".website-showcase-preview, .profile-photo-frame, .about-portrait, .case-visual, .founder-visual, figure");
       const siblings = targets.filter((sibling) => sibling.parentElement === target.parentElement);
       animations.push(animate(target, {
-        opacity: 1, y: 0,
-        ...(image ? { clipPath: ["inset(0 0 12% 0)", "inset(0 0 0% 0)"] } : {}),
-      }, { duration: immediate ? 0 : 0.75, delay: immediate ? 0 : Math.min(siblings.indexOf(target), 4) * 0.07, ease: [0.19, 1, 0.22, 1] }));
+        opacity: 1,
+        y: 0,
+        ...(image ? { clipPath: ["inset(0 0 8% 0)", "inset(0 0 0% 0)"] } : {}),
+      }, {
+        duration: immediate ? 0 : 0.6,
+        delay: immediate ? 0 : Math.min(siblings.indexOf(target), 4) * 0.06,
+        ease: [0.22, 1, 0.36, 1],
+      }));
     };
-    const stopReveal = inView(targets, (element) => reveal(element as HTMLElement), { amount: 0.12, margin: "0px 0px -5% 0px" });
+
+    const stopReveal = inView(targets, (element) => reveal(element as HTMLElement), { amount: 0.1, margin: "0px 0px -4% 0px" });
     const onFocus = (event: FocusEvent) => {
       if (event.target instanceof Node) targets.filter((target) => target.contains(event.target as Node)).forEach((target) => reveal(target, true));
     };
     main.addEventListener("focusin", onFocus);
 
-    // Small portrait drift adds depth without moving text or changing scroll behavior.
     const portrait = main.querySelector<HTMLElement>(".profile-photo-frame, .about-portrait");
     const image = portrait?.querySelector("img");
     const originalImageTransform = image?.style.transform ?? "";

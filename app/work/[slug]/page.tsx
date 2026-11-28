@@ -89,10 +89,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           <h2>Engineering decisions</h2>
         </div>
         <div className="decision-list">
-          {project.decisions.map((decision, index) => (
+          {project.decisions.map((decision) => (
             <article key={decision.title}>
-              <span>{String(index + 1).padStart(2, "0")}</span>
-              <div><h3>{decision.title}</h3><p>{decision.detail}</p></div>
+              <h3>{decision.title}</h3>
+              <p>{decision.detail}</p>
             </article>
           ))}
         </div>

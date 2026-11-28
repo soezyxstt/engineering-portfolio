@@ -48,14 +48,13 @@ export default function AboutPage() {
       <section className="page-section values-section">
         <div className="case-section-heading"><h2>Principles I use to make decisions</h2></div>
         <div className="values-list">
-          {values.map(([title, detail], index) => (
-            <article key={title}><span>{String(index + 1).padStart(2, "0")}</span><h3>{title}</h3><p>{detail}</p></article>
+          {values.map(([title, detail]) => (
+            <article key={title}><h3>{title}</h3><p>{detail}</p></article>
           ))}
         </div>
       </section>
 
       <section className="about-closing">
-        <p className="kicker">What I want to work on</p>
         <h2>Complex products where software, knowledge, operations, and people all matter.</h2>
         <p>Software engineering, full-stack, backend, AI product, and product engineering roles are the strongest fit.</p>
         <Link href="/contact" className="text-link">Start a conversation <ArrowRight size={17} /></Link>
