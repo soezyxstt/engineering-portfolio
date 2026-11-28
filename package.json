@@ -7,7 +7,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "deploy": "opennextjs-cloudflare build && node -e \"for (const f of ['models/fess-rotor.glb','models/fess/full.glb','work/scara/controller-tuning.mp4','work/scara/run-demo.mp4']) try { require('fs').rmSync('.open-next/assets/' + f, { force: true }); } catch {}\" && wrangler deploy"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1123.0",
@@ -26,6 +27,7 @@
     "three": "^0.184.0"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "^1.20.19",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -34,7 +36,8 @@
     "eslint": "^9",
     "eslint-config-next": "16.2.4",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.169.0"
   },
   "ignoreScripts": [
     "sharp",
