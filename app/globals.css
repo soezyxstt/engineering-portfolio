@@ -1251,12 +1251,12 @@ h3 {
   max-width: 56ch;
 }
 
-/* Two leading case studies, then four smaller ones */
+/* Two leading case studies, then three balanced ones */
 .grid {
   grid-template-columns: repeat(12, minmax(0, 1fr));
 }
 .tile {
-  grid-column: span 3;
+  grid-column: span 4;
 }
 .tile:nth-child(-n + 2) {
   grid-column: span 6;
