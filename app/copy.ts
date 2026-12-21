@@ -6,7 +6,7 @@ export const copy = [
     intro:
       "I love building things and helping others understand how they work.",
     view: "View projects",
-    rotate: "Drag to rotate",
+    rotate: "Move cursor to guide IK",
     collapse: "Assemble",
     expand: "Explode",
     selected: "Selected projects",
@@ -68,7 +68,7 @@ export const copy = [
     intro:
       "Saya suka membuat sesuatu dan membantu orang lain memahami cara kerjanya.",
     view: "Lihat proyek",
-    rotate: "Seret untuk memutar",
+    rotate: "Gerakkan kursor untuk uji IK",
     collapse: "Rakit",
     expand: "Urai",
     selected: "Proyek pilihan",

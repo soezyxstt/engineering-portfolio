@@ -306,7 +306,7 @@ function Home({ i, c, home }: View) {
             </a>
           ))}
         </section>
-        <Model rotate={c.rotate} collapse={c.collapse} expand={c.expand} />
+        <Model guide={c.rotate} collapse={c.collapse} expand={c.expand} />
       </section>
       <div className="strip">
         <span>

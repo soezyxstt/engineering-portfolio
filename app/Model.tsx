@@ -1,25 +1,32 @@
 "use client";
+
 import { useEffect, useRef, useState } from "react";
-import { Layers, Rotate3D } from "lucide-react";
+import { Crosshair, Layers } from "lucide-react";
+import type { Telemetry } from "./engine";
+
 export default function Model({
-  rotate,
+  guide,
   expand,
   collapse,
 }: {
-  rotate: string;
+  guide: string;
   expand: string;
   collapse: string;
 }) {
   const host = useRef<HTMLDivElement>(null);
-  const [closed, setClosed] = useState(false);
+  const [exploded, setExploded] = useState(false);
   const [ready, setReady] = useState(false);
+  const [telemetry, setTelemetry] = useState<Telemetry | null>(null);
+
   useEffect(() => {
-    let dispose: (() => void) | undefined,
-      active = true;
+    let dispose: (() => void) | undefined;
+    let active = true;
     import("./engine")
       .then(({ mount }) => {
         if (active && host.current) {
-          dispose = mount(host.current);
+          dispose = mount(host.current, (t) => {
+            if (active) setTelemetry(t);
+          });
           setReady(true);
         }
       })
@@ -29,23 +36,38 @@ export default function Model({
       dispose?.();
     };
   }, []);
+
   return (
     <div className="stage">
       <div
         ref={host}
         role="img"
-        aria-label={rotate}
+        aria-label={guide}
         tabIndex={ready ? 0 : -1}
-        className="model"
-        data-closed={closed}
+        className="model scara-stage"
+        data-closed={exploded}
       />
       {ready && (
         <div className="controls">
-          <Rotate3D size={16} />
-          {rotate}
-          <button onClick={() => setClosed(!closed)}>
+          {telemetry && (
+            <span className="telemetry" aria-hidden="true">
+              <em>SCARA 2-DOF</em>
+              <span>
+                θ₁ {telemetry.th1Deg.toFixed(1)}° · θ₂{" "}
+                {telemetry.th2Deg.toFixed(1)}°
+              </span>
+              <span>
+                XY {Math.round(telemetry.xMm)}, {Math.round(telemetry.yMm)} mm
+              </span>
+            </span>
+          )}
+          <span className="hint">
+            <Crosshair size={14} />
+            {guide}
+          </span>
+          <button type="button" onClick={() => setExploded(!exploded)}>
             <Layers size={15} />
-            {closed ? expand : collapse}
+            {exploded ? collapse : expand}
           </button>
         </div>
       )}

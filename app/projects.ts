@@ -423,7 +423,23 @@ export const projects: readonly Project[] = [
       },
     ],
     stack: ["ESP32", "C++", "Next.js", "TypeScript", "Python", "Web Serial"],
-    image: "/work/scara/hardware.jpg",
+    image: "/work/scara/monitor.webp",
+    gallery: [
+      {
+        src: "/work/scara/analysis.webp",
+        caption: [
+          "Experiment analysis view comparing phase portrait, end-effector tracking error, and actual vs. ideal trapezoidal velocity.",
+          "Tampilan analisis eksperimen yang membandingkan diagram fasa, galat posisi ujung lengan, serta kecepatan aktual terhadap profil trapesium ideal.",
+        ],
+      },
+      {
+        src: "/work/scara/hardware.webp",
+        caption: [
+          "Physical 2-DOF planar SCARA test rig (L1 = 100 mm, L2 = 70 mm) with CNC-lightened aluminum forearm, belt-driven base joint, and ESP32 controller enclosure.",
+          "Perangkat fisik SCARA planar 2-DOF (L1 = 100 mm, L2 = 70 mm) dengan lengan aluminium CNC, penggerak sabuk pada sendi pangkal, dan kotak kendali ESP32.",
+        ],
+      },
+    ],
     url: "https://tugasakhir.adihnursyam.com",
     repo: "https://github.com/soezyxstt/scara-final-year-project",
   },
