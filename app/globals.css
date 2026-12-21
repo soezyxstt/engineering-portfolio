@@ -1254,17 +1254,37 @@ h3 {
   max-width: 56ch;
 }
 
-/* Two leading case studies, then three balanced ones */
+/* Featured 2x2 showcase + two leading case studies, then three balanced ones */
 .grid {
   grid-template-columns: repeat(12, minmax(0, 1fr));
 }
-.tile {
-  grid-column: span 4;
+.grid-featured {
+  margin-bottom: clamp(44px, 4.5vw, 80px);
 }
-.tile:nth-child(-n + 2) {
+.grid-featured .tile-lead {
   grid-column: span 6;
 }
-.tile:nth-child(n + 3) span {
+.tile-lead span {
+  font-size: clamp(24px, 2.2vw, 40px);
+}
+.tile-sum {
+  margin-top: 8px;
+  font-size: clamp(14px, 1.02vw, 17px);
+  line-height: 1.55;
+  color: #565750;
+  max-width: 48ch;
+}
+.grid-more {
+  padding-top: clamp(36px, 4vw, 68px);
+  border-top: 1px solid var(--line);
+}
+.grid-more .tile {
+  grid-column: span 4;
+}
+.grid-more .tile:nth-child(-n + 2) {
+  grid-column: span 6;
+}
+.grid-more .tile:nth-child(n + 3) span {
   font-size: clamp(17px, 1.3vw, 24px);
 }
 
@@ -1763,8 +1783,8 @@ html[data-nav="entering"] main {
   }
 }
 @media (max-width: 1000px) {
-  .tile,
-  .tile:nth-child(-n + 2) {
+  .grid-more .tile,
+  .grid-more .tile:nth-child(-n + 2) {
     grid-column: span 6;
   }
   .rows a {
@@ -1787,11 +1807,17 @@ html[data-nav="entering"] main {
   .grid {
     gap: 28px 14px;
   }
+  .grid-featured .tile-lead {
+    grid-column: span 12;
+  }
+  .tile-lead span {
+    font-size: 22px;
+  }
   .tile .shot {
     margin-bottom: 8px;
   }
-  .tile span,
-  .tile:nth-child(n + 3) span {
+  .grid-more .tile span,
+  .grid-more .tile:nth-child(n + 3) span {
     font-size: 17px;
     line-height: 1.25;
   }

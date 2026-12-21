@@ -242,15 +242,17 @@ function Shot({
   p,
   eager,
   parallax,
+  vt = true,
 }: {
   p: Project;
   eager?: boolean;
   parallax?: boolean;
+  vt?: boolean;
 }) {
   return (
     <div
       className={"shot " + p.slug}
-      style={{ viewTransitionName: p.slug }}
+      style={vt ? { viewTransitionName: p.slug } : undefined}
       data-parallax={parallax ? "" : undefined}
     >
       {p.image && (
@@ -360,11 +362,11 @@ function Home({ i, c, home }: View) {
       <section
         className="block more"
         id="more-work"
-        data-chapter={c.more}
+        data-chapter={c.work}
       >
         <div className="rule" data-reveal="rule" />
         <div className="heading">
-          <h2 data-reveal="up">{c.more}</h2>
+          <h2 data-reveal="up">{c.work}</h2>
           <a
             className="primary"
             href={home + "work/"}
@@ -375,14 +377,32 @@ function Home({ i, c, home }: View) {
             <ArrowRight size={17} />
           </a>
         </div>
-        <div className="grid">
+        <div className="grid grid-featured">
+          {featured.map((item, idx) => (
+            <a
+              className="tile tile-lead"
+              key={item.slug}
+              href={href(home, item)}
+              data-reveal="curtain"
+              style={{ "--d": `${(idx % 2) * 80}ms` } as CSSProperties}
+            >
+              <Shot p={item} parallax vt={false} />
+              <span>{item.name}</span>
+              <small>
+                {item.category[i]} · {year(item, c)}
+              </small>
+              <p className="tile-sum">{item.summary[i]}</p>
+            </a>
+          ))}
+        </div>
+        <div className="grid grid-more">
           {cases.map((item, idx) => (
             <a
               className="tile"
               key={item.slug}
               href={href(home, item)}
               data-reveal="curtain"
-              style={{ "--d": `${(idx % 4) * 75}ms` } as CSSProperties}
+              style={{ "--d": `${(idx % 3) * 75}ms` } as CSSProperties}
             >
               <Shot p={item} parallax={idx < 2} />
               <span style={{ viewTransitionName: "name-" + item.slug }}>
