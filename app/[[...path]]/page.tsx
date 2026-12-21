@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { projects, type Project } from "../projects";
 import { copy } from "../copy";
+import { about, ui } from "../about";
 import Model from "../Model";
 import logo from "../icon.svg";
 
@@ -68,6 +69,7 @@ export default async function Page(props: Props) {
   const links = (
     <>
       <a href={home + "work/"}>{c.work}</a>
+      <a href={home + "#about"}>{ui.about[i]}</a>
       <a href={home + "#teaching"}>{c.teaching}</a>
       <a
         href={resumes[i].href}
@@ -200,6 +202,30 @@ function Home({ i, c, home }: View) {
           LinkedIn <ArrowUpRight />
         </a>
       </div>
+      <section className="block about" id="about">
+        <h2>{ui.about[i]}</h2>
+        <div className="bio">
+          {about.bio.map((b) => (
+            <p key={b[0]}>{b[i]}</p>
+          ))}
+        </div>
+        <dl className="facts">
+          {about.facts.map((f) => (
+            <div key={f.label[0]}>
+              <dt>{f.label[i]}</dt>
+              <dd>{f.value[i]}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="skills">
+          {about.skills.map((k) => (
+            <div key={k.label[0]}>
+              <h3>{k.label[i]}</h3>
+              <p>{k.items.join(", ")}</p>
+            </div>
+          ))}
+        </div>
+      </section>
       <section className="block more">
         <div className="heading">
           <h2>{c.more}</h2>
@@ -221,6 +247,21 @@ function Home({ i, c, home }: View) {
             </a>
           ))}
         </div>
+      </section>
+      <section className="block" id="experience">
+        <h2>{ui.experience[i]}</h2>
+        <ol className="xp">
+          {about.experience.map((e) => (
+            <li key={e.org + e.period}>
+              <span className="yr">{e.period.replace("now", c.now)}</span>
+              <div>
+                <span className="role">{e.role[i]}</span>
+                <span className="org">{e.org}</span>
+              </div>
+              <p>{e.note[i]}</p>
+            </li>
+          ))}
+        </ol>
       </section>
       <section className="block" id="teaching">
         <h2>{c.teaching}</h2>
@@ -269,12 +310,15 @@ function Index({ i, c, home }: View) {
           <li key={item.slug}>
             <a href={href(home, item)}>
               <span className="n">{String(n + 1).padStart(2, "0")}</span>
-              <span
-                className="name"
-                style={{ viewTransitionName: "name-" + item.slug }}
-              >
-                {item.name}
-              </span>
+              <div className="what">
+                <span
+                  className="name"
+                  style={{ viewTransitionName: "name-" + item.slug }}
+                >
+                  {item.name}
+                </span>
+                <span className="sum">{item.summary[i]}</span>
+              </div>
               <span className="cat">{item.category[i]}</span>
               <span className="yr">{year(item, c)}</span>
               <Shot p={item} />
