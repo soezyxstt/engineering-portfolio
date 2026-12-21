@@ -84,6 +84,100 @@ function makeCapsuleShape(length: number, rStart: number, rEnd: number) {
   return shape;
 }
 
+function makeGearGeometry() {
+  const teeth = 8;
+  const rOuter = 0.56;
+  const rRoot = 0.41;
+  const rBore = 0.17;
+  const shape = new T.Shape();
+  const step = (Math.PI * 2) / teeth;
+  for (let i = 0; i < teeth; i++) {
+    const a0 = i * step;
+    const a1 = a0 + step * 0.18;
+    const a2 = a0 + step * 0.32;
+    const a3 = a0 + step * 0.62;
+    const a4 = a0 + step * 0.76;
+    const p = (r: number, a: number): [number, number] => [
+      Math.cos(a) * r,
+      Math.sin(a) * r,
+    ];
+    if (i === 0) shape.moveTo(...p(rRoot, a0));
+    else shape.lineTo(...p(rRoot, a0));
+    shape.lineTo(...p(rRoot, a1));
+    shape.lineTo(...p(rOuter, a2));
+    shape.lineTo(...p(rOuter, a3));
+    shape.lineTo(...p(rRoot, a4));
+  }
+  shape.closePath();
+  const bore = new T.Path();
+  bore.absarc(0, 0, rBore, 0, Math.PI * 2, true);
+  shape.holes.push(bore);
+  const geo = new T.ExtrudeGeometry(shape, {
+    depth: 0.22,
+    bevelEnabled: true,
+    bevelThickness: 0.03,
+    bevelSize: 0.025,
+    bevelSegments: 2,
+    curveSegments: 12,
+  });
+  geo.center();
+  return geo;
+}
+
+function makeHexNutGeometry() {
+  const shape = new T.Shape();
+  const r = 0.52;
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    const x = Math.cos(a) * r;
+    const y = Math.sin(a) * r;
+    if (i === 0) shape.moveTo(x, y);
+    else shape.lineTo(x, y);
+  }
+  shape.closePath();
+  const hole = new T.Path();
+  hole.absarc(0, 0, 0.24, 0, Math.PI * 2, true);
+  shape.holes.push(hole);
+  const geo = new T.ExtrudeGeometry(shape, {
+    depth: 0.34,
+    bevelEnabled: true,
+    bevelThickness: 0.04,
+    bevelSize: 0.03,
+    bevelSegments: 2,
+    curveSegments: 16,
+  });
+  geo.center();
+  return geo;
+}
+
+function makeCodeChevronGeometry() {
+  // Crisp sculptural 3D angle bracket ">" / "<" representing software engineering
+  const shape = new T.Shape();
+  shape.moveTo(-0.34, 0.48);
+  shape.lineTo(0.36, 0.08);
+  shape.lineTo(0.36, -0.08);
+  shape.lineTo(-0.34, -0.48);
+  shape.lineTo(-0.46, -0.3);
+  shape.lineTo(0.08, 0);
+  shape.lineTo(-0.46, 0.3);
+  shape.closePath();
+  const geo = new T.ExtrudeGeometry(shape, {
+    depth: 0.22,
+    bevelEnabled: true,
+    bevelThickness: 0.03,
+    bevelSize: 0.025,
+    bevelSegments: 2,
+  });
+  geo.center();
+  return geo;
+}
+
+function makeStemPolyGeometry() {
+  // Faceted geometric octahedron representing FEA meshes, math, and physics
+  const geo = new T.OctahedronGeometry(0.5, 0);
+  return geo;
+}
+
 function clamp01(v: number) {
   return Math.max(0, Math.min(1, v));
 }
@@ -123,83 +217,75 @@ function computeMorphTarget(
   const nx = (gx - 3.5) / 3.5; // -1..1
   const nz = (gz - 3.5) / 3.5;
 
-  // 0: SCARA outer calibration markers (subtle precision ticks around R_max = 170mm)
+  // 0: SCARA outer calibration markers (miniature gears, nuts, chevrons & octahedrons around R_max = 170mm)
   const a0 = (index / COUNT) * Math.PI * 2;
   const r0 = 178 * MM_TO_UNIT;
   const p0x = Math.cos(a0) * r0;
-  const p0y = 0.02 + (index % 4 === 0 ? 0.03 : 0);
+  const p0y = 0.04 + (index % 4 === 0 ? 0.03 : 0);
   const p0z = Math.sin(a0) * r0;
-  const p0sx = index % 4 === 0 ? 0.14 : 0.06;
-  const p0sy = 0.03;
-  const p0sz = 0.03;
+  const p0s = index % 4 === 0 ? 0.14 : 0.1;
 
-  // 1: 4x4x4 Structural FEA 3D Lattice (About — mechanical & systems architecture)
+  // 1: 4x4x4 Interdisciplinary Structural FEA Lattice (About — mechanical + software + STEM woven together)
   const lx = index % 4;
   const ly = Math.floor(index / 4) % 4;
   const lz = Math.floor(index / 16);
-  const spread1 = 0.72;
+  const spread1 = 0.78;
   const breath1 = 1 + Math.sin(t * 1.1 + (lx + ly + lz) * 0.5) * 0.08;
   const p1x = (lx - 1.5) * spread1 * breath1;
   const p1y = (ly - 1.5) * spread1 * breath1 + 0.45;
   const p1z = (lz - 1.5) * spread1 * breath1;
-  const p1s = 0.22;
+  const p1s = 0.34;
 
-  // 2: Modular Layered Software Stack (More Work — 4 floating decks of 4x4 modules)
+  // 2: Modular Layered Software & Mechanical Stack (More Work — 4 floating decks of 4x4 artifacts)
   const deck = Math.floor(index / 16);
   const mx = index % 4;
   const mz = Math.floor(index / 4) % 4;
-  const wave2 = Math.sin(t * 1.35 + mx * 0.6 + mz * 0.5 + deck * 0.8) * 0.14;
-  const p2x = (mx - 1.5) * 0.88;
-  const p2y = (deck - 1.5) * 0.62 + wave2 + 0.35;
-  const p2z = (mz - 1.5) * 0.88;
-  const p2sx = 0.58;
-  const p2sy = 0.09;
-  const p2sz = 0.58;
+  const wave2 = Math.sin(t * 1.35 + mx * 0.6 + mz * 0.5 + deck * 0.8) * 0.15;
+  const p2x = (mx - 1.5) * 0.96;
+  const p2y = (deck - 1.5) * 0.68 + wave2 + 0.35;
+  const p2z = (mz - 1.5) * 0.96;
+  const p2s = 0.38;
 
-  // 3: 8x8 Coupled 3D Harmonic Eigenmode Wave (Teaching — live mechanical vibration/heat simulation!)
-  const p3x = nx * 2.55;
-  const p3z = nz * 2.55;
+  // 3: 8x8 Coupled 3D Harmonic Eigenmode Wave (Teaching — live mechanical vibration/STEM simulation)
+  const p3x = nx * 2.75;
+  const p3z = nz * 2.75;
   const modeA = Math.sin(nx * Math.PI * 1.15 + t * 1.5) * Math.cos(nz * Math.PI * 1.15 - t * 0.9);
   const modeB = Math.cos(Math.hypot(nx, nz) * 3.8 - t * 2.1) * 0.45;
   const amp = (modeA * 0.65 + modeB * 0.55) * 0.95;
   const p3y = amp + 0.3;
-  const p3sx = 0.24;
-  const p3sy = 0.32 + Math.abs(amp) * 0.75;
-  const p3sz = 0.24;
+  const p3s = 0.33 + Math.abs(amp) * 0.14;
 
   // 4: Apex 3D Triangular Orbit / Convergence (Contact — echoes Adi's Apex logo!)
   const ring = index < 48 ? 0 : 1;
   let p4x: number, p4y: number, p4z: number;
   if (ring === 0) {
-    // 3 edges of an equilateral 3D triangle (16 nodes per edge)
     const edge = Math.floor(index / 16);
     const u = (index % 16) / 16;
-    const triR = 2.05;
+    const triR = 2.15;
     const vA = (edge * 2 * Math.PI) / 3 - Math.PI / 2;
     const vB = (((edge + 1) % 3) * 2 * Math.PI) / 3 - Math.PI / 2;
     p4x = lerp(Math.cos(vA) * triR, Math.cos(vB) * triR, u);
     p4y = 0.45 + Math.sin(u * Math.PI + t * 1.2 + edge) * 0.16;
     p4z = lerp(Math.sin(vA) * triR, Math.sin(vB) * triR, u);
   } else {
-    // Inner floating copper-core ring
     const u = ((index - 48) / 16) * Math.PI * 2 + t * 0.45;
-    p4x = Math.cos(u) * 0.78;
+    p4x = Math.cos(u) * 0.84;
     p4y = 0.45 + Math.cos(u * 2) * 0.12;
-    p4z = Math.sin(u) * 0.78;
+    p4z = Math.sin(u) * 0.84;
   }
-  const p4s = 0.2;
+  const p4s = 0.28;
 
   // Blend smoothly between adjacent states
   const s = Math.max(0, Math.min(4, state));
   const seg = Math.min(3, Math.floor(s));
   const f = smoothstep(0, 1, s - seg);
 
-  const states: readonly [number, number, number, number, number, number, number][] = [
-    [p0x, p0y, p0z, p0sx, p0sy, p0sz, -a0],
-    [p1x, p1y, p1z, p1s, p1s, p1s, t * 0.35 + lx * 0.3],
-    [p2x, p2y, p2z, p2sx, p2sy, p2sz, 0],
-    [p3x, p3y, p3z, p3sx, p3sy, p3sz, 0],
-    [p4x, p4y, p4z, p4s, p4s, p4s, t * 0.5 + index * 0.1],
+  const states: readonly [number, number, number, number, number][] = [
+    [p0x, p0y, p0z, p0s, -a0],
+    [p1x, p1y, p1z, p1s, t * 0.42 + index * 0.25],
+    [p2x, p2y, p2z, p2s, t * 0.32 + deck * 0.6],
+    [p3x, p3y, p3z, p3s, t * 0.45 + (gx + gz) * 0.3],
+    [p4x, p4y, p4z, p4s, t * 0.55 + index * 0.15],
   ];
 
   const A = states[seg];
@@ -208,12 +294,23 @@ function computeMorphTarget(
   out.x = lerp(A[0], B[0], f);
   out.y = lerp(A[1], B[1], f);
   out.z = lerp(A[2], B[2], f);
-  out.sx = lerp(A[3], B[3], f);
-  out.sy = lerp(A[4], B[4], f);
-  out.sz = lerp(A[5], B[5], f);
-  out.rx = seg === 1 ? Math.sin(t * 0.5 + index) * 0.25 * (1 - f) : 0;
-  out.ry = lerp(A[6], B[6], f);
-  out.rz = seg === 3 ? modeA * 0.22 * (1 - f) : 0;
+  const sc = lerp(A[3], B[3], f);
+  out.sx = sc;
+  out.sy = sc;
+  out.sz = sc;
+  // Gears & nuts spin cleanly around their mechanical axis; chevrons & octahedrons tilt gracefully in 3D
+  const kind = index % 4;
+  out.rx =
+    kind === 0 || kind === 1
+      ? Math.PI / 2 + Math.sin(t * 0.6 + index) * 0.35 * smoothstep(0.15, 0.8, state)
+      : Math.sin(t * 0.55 + index) * 0.45 * smoothstep(0.15, 0.8, state);
+  out.ry = lerp(A[4], B[4], f);
+  out.rz =
+    kind === 0
+      ? t * (index % 8 === 0 ? 0.9 : -0.9)
+      : seg === 3
+        ? modeA * 0.35 * (1 - f)
+        : Math.cos(t * 0.4 + index) * 0.22 * smoothstep(0.15, 0.8, state);
 }
 
 export function mountWorld(
@@ -495,28 +592,31 @@ export function mountWorld(
   scaraGroup.add(trailLine);
 
   // =========================================================================
-  // ASSEMBLY B: 64-Element InstancedMesh Morphing Sculpture + Orbital Gyro Rings
+  // ASSEMBLY B: 64 Meaningful 3D Engineering & STEM Artifacts (4 families x 16)
+  //   0: Mechanical Spur Gears     1: Mechanical Hex Nuts
+  //   2: Software Code Chevrons <> 3: STEM Geometric Octahedrons
   // =========================================================================
   const morphGroup = new T.Group();
   world.add(morphGroup);
 
-  const unitGeo = new RoundedBoxGeometry(1, 1, 1, 2, 0.14);
-  const morphMat = new T.MeshStandardMaterial({
-    color: 0xe6e4de,
-    roughness: 0.32,
-    metalness: 0.55,
+  const PER_FAMILY = COUNT / 4; // 16 each
+  const familyGeos = [
+    makeGearGeometry(),
+    makeHexNutGeometry(),
+    makeCodeChevronGeometry(),
+    makeStemPolyGeometry(),
+  ];
+  const familyMats = [
+    new T.MeshStandardMaterial({ color: 0xd6d4cd, roughness: 0.26, metalness: 0.72 }), // Brushed aluminum gears
+    new T.MeshStandardMaterial({ color: 0xb7b4aa, roughness: 0.3, metalness: 0.68 }), // Machined steel hex nuts
+    new T.MeshStandardMaterial({ color: 0xc95a30, roughness: 0.28, metalness: 0.74 }), // Brushed copper code chevrons <>
+    new T.MeshStandardMaterial({ color: 0xe2e0d9, roughness: 0.24, metalness: 0.52 }), // Pearl architectural STEM octahedrons
+  ];
+  const meshes = familyGeos.map((geo, k) => {
+    const m = new T.InstancedMesh(geo, familyMats[k], PER_FAMILY);
+    morphGroup.add(m);
+    return m;
   });
-  const instanced = new T.InstancedMesh(unitGeo, morphMat, COUNT);
-  // Refined light studio tones so morphing sculptures never fight dark typography
-  const colAlu = new T.Color(0xdad8d1);
-  const colWarm = new T.Color(0xb8b5ab);
-  const colCopper = new T.Color(0xc95a30);
-  for (let i = 0; i < COUNT; i++) {
-    const c = i % 9 === 0 ? colCopper : i % 4 === 0 ? colWarm : colAlu;
-    instanced.setColorAt(i, c);
-  }
-  if (instanced.instanceColor) instanced.instanceColor.needsUpdate = true;
-  morphGroup.add(instanced);
 
   // Dynamic 3D wireframe lattice connecting neighboring morph elements
   const MAX_LINKS = 96;
@@ -828,12 +928,16 @@ export function mountWorld(
       computeMorphTarget(i, morphState, t, pose);
       dummy.position.set(pose.x, pose.y, pose.z);
       dummy.rotation.set(pose.rx, pose.ry, pose.rz);
-      dummy.scale.set(pose.sx * scaleBoost, pose.sy * scaleBoost, pose.sz * scaleBoost);
+      dummy.scale.set(
+        pose.sx * scaleBoost,
+        pose.sy * scaleBoost,
+        pose.sz * scaleBoost,
+      );
       dummy.updateMatrix();
-      instanced.setMatrixAt(i, dummy.matrix);
+      meshes[i % 4].setMatrixAt(Math.floor(i / 4), dummy.matrix);
       ptsCache[i].set(pose.x, pose.y, pose.z);
     }
-    instanced.instanceMatrix.needsUpdate = true;
+    for (const m of meshes) m.instanceMatrix.needsUpdate = true;
 
     // Connect dynamic 3D structural wireframe lines between adjacent nodes (strongest in FEA & Wave)
     const wireAlpha = smoothstep(0.35, 0.9, morphState) * (1 - smoothstep(3.4, 4.0, morphState) * 0.45);
