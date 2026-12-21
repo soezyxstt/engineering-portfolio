@@ -203,7 +203,17 @@ function Home({ i, c, home }: View) {
         </a>
       </div>
       <section className="block about" id="about">
-        <h2>{ui.about[i]}</h2>
+        <div className="about-lead">
+          <h2>{ui.about[i]}</h2>
+          <figure className="portrait">
+            <Image
+              src="/me_photo.jpeg"
+              alt="Adi Haditya Nursyam"
+              width={852}
+              height={1516}
+            />
+          </figure>
+        </div>
         <div className="bio">
           {about.bio.map((b) => (
             <p key={b[0]}>{b[i]}</p>

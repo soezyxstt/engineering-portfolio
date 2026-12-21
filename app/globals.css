@@ -1189,9 +1189,30 @@ article h1 {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   gap: clamp(28px, 3.4vw, 64px) clamp(24px, 3vw, 56px);
+  align-items: start;
+}
+.about-lead {
+  display: grid;
+  gap: clamp(24px, 2.6vw, 44px);
+  align-content: start;
 }
 .about h2 {
   margin: 0;
+}
+.portrait {
+  margin: 0;
+  width: 100%;
+  max-width: 360px;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #ededea;
+}
+.portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 22%;
 }
 .bio {
   display: grid;
@@ -1328,6 +1349,7 @@ article > .shot {
 }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
+    .portrait,
     .bio,
     .about .facts,
     .skills,
@@ -1336,6 +1358,7 @@ article > .shot {
       animation-timeline: view();
       animation-range: entry 0% cover 18%;
     }
+    .portrait img,
     article > .shot img {
       animation: approach linear both;
       animation-timeline: view();
