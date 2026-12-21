@@ -134,6 +134,9 @@ p {
   cursor: grab;
   touch-action: pan-y;
 }
+.stage[data-ready="true"] .model:empty {
+  background: none;
+}
 .model:empty {
   background: url(/assembly.webp) center/contain no-repeat;
 }
@@ -1337,25 +1340,95 @@ nav a[aria-current="page"]::after {
   will-change: transform;
 }
 
-/* Architectural page transition curtain (works across all browsers) */
+/* Persistent full-viewport 3D WebGL morphing world */
+.world-3d {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.world-3d canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+header,
+main,
+footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* 3D Spatial Portal Page Transitions (recedes outgoing page in 3D while 3D world warps) */
+main {
+  transform-origin: center 35vh;
+  transition:
+    transform 0.42s var(--ease-expo),
+    opacity 0.32s var(--ease-expo);
+}
+html[data-nav="leaving"] main {
+  transform: perspective(1400px) translate3d(0, -18px, -110px) rotateX(3.5deg)
+    scale(0.96);
+  opacity: 0;
+}
+html[data-nav="entering"] main {
+  animation: portal-enter 0.62s var(--ease-expo) both;
+}
+@keyframes portal-enter {
+  from {
+    opacity: 0;
+    transform: perspective(1400px) translate3d(0, 38px, -90px) rotateX(-3deg)
+      scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1400px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+  }
+}
+
+/* Dual-blade architectural shutter with copper datum line */
 .page-curtain {
   position: fixed;
   inset: 0;
   z-index: 80;
   pointer-events: none;
-  background: var(--stone);
-  border-top: 2px solid var(--rust);
-  transform: translateY(100%);
+}
+.page-curtain .shutter-top,
+.page-curtain .shutter-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: rgba(236, 233, 225, 0.94);
+  backdrop-filter: blur(8px);
   will-change: transform;
+}
+.page-curtain .shutter-top {
+  top: 0;
+  border-bottom: 1.5px solid var(--rust);
+  transform: translateY(-102%);
+}
+.page-curtain .shutter-bottom {
+  bottom: 0;
+  border-top: 1.5px solid rgba(32, 33, 30, 0.14);
+  transform: translateY(102%);
 }
 .page-curtain[data-phase="cover"] {
   pointer-events: all;
+}
+.page-curtain[data-phase="cover"] .shutter-top,
+.page-curtain[data-phase="cover"] .shutter-bottom {
   transform: translateY(0%);
   transition: transform 0.28s cubic-bezier(0.65, 0, 0.35, 1);
 }
-.page-curtain[data-phase="reveal"] {
-  transform: translateY(-100%);
-  transition: transform 0.52s var(--ease-expo);
+.page-curtain[data-phase="reveal"] .shutter-top {
+  transform: translateY(-102%);
+  transition: transform 0.54s var(--ease-expo);
+}
+.page-curtain[data-phase="reveal"] .shutter-bottom {
+  transform: translateY(102%);
+  transition: transform 0.54s var(--ease-expo);
 }
 
 /* Desktop chapter rail: tactile mechanical section index */
@@ -1423,7 +1496,7 @@ nav a[aria-current="page"]::after {
   }
 }
 
-/* Full-bleed architectural surface transitions between chapters */
+/* Full-bleed architectural surface transitions — translucent vellum so the 3D morphing world shines through */
 .block {
   position: relative;
   border-top: none;
@@ -1437,7 +1510,8 @@ nav a[aria-current="page"]::after {
   background: var(--line);
 }
 .band-stone {
-  background: var(--stone);
+  background: rgba(236, 233, 225, 0.72);
+  backdrop-filter: blur(2px);
   margin-inline: -5.4vw;
   padding-inline: 5.4vw;
 }
@@ -1447,36 +1521,45 @@ nav a[aria-current="page"]::after {
   background: #c7c4ba;
 }
 
-/* Hero gentle recede handoff on scroll */
+/* Scroll-scrubbed 3D perspective section depth + hero handoff */
 @media (min-width: 801px) and (prefers-reduced-motion: no-preference) {
   .showcase {
-    transform: translate3d(0, calc(var(--hero-p, 0) * 54px), 0)
-      scale(calc(1 - var(--hero-p, 0) * 0.035));
-    opacity: calc(1 - var(--hero-p, 0) * 0.42);
+    transform: perspective(1400px)
+      translate3d(0, calc(var(--hero-p, 0) * 62px), calc(var(--hero-p, 0) * -90px))
+      rotateX(calc(var(--hero-p, 0) * 5deg))
+      scale(calc(1 - var(--hero-p, 0) * 0.04));
+    opacity: calc(1 - var(--hero-p, 0) * 0.45);
     transform-origin: center top;
     will-change: transform, opacity;
   }
+  .block > *:not(.rule) {
+    transform: perspective(1400px)
+      translate3d(0, calc(var(--enter, 0) * 32px), calc(var(--enter, 0) * -48px))
+      rotateX(calc(var(--enter, 0) * 4deg));
+    transform-origin: center top;
+  }
 }
 
-/* Universal scroll-triggered reveals (works on 100% of browsers) */
+/* Universal 3D scroll-triggered reveals (works on 100% of browsers) */
 @media (prefers-reduced-motion: no-preference) {
   [data-reveal="up"] {
     opacity: 0;
-    transform: translate3d(0, 36px, 0);
+    transform: perspective(1200px) translate3d(0, 44px, -45px) rotateX(12deg);
+    transform-origin: center bottom;
     transition:
-      opacity 0.72s var(--ease-expo) var(--d, 0ms),
-      transform 0.84s var(--ease-expo) var(--d, 0ms);
+      opacity 0.78s var(--ease-expo) var(--d, 0ms),
+      transform 0.92s var(--ease-expo) var(--d, 0ms);
     will-change: transform, opacity;
   }
   [data-reveal="up"][data-shown="true"] {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: perspective(1200px) translate3d(0, 0, 0) rotateX(0deg);
   }
 
   [data-reveal="rule"] {
     transform: scaleX(0);
     transform-origin: left;
-    transition: transform 0.95s var(--ease-expo);
+    transition: transform 0.98s var(--ease-expo);
     will-change: transform;
   }
   [data-reveal="rule"][data-shown="true"] {
@@ -1484,35 +1567,47 @@ nav a[aria-current="page"]::after {
   }
 
   [data-reveal="curtain"] {
-    clip-path: inset(12% 0 0 0);
+    clip-path: inset(16% 0 0 0);
     opacity: 0;
-    transform: translate3d(0, 26px, 0);
+    transform: perspective(1200px) translate3d(0, 38px, -60px) rotateX(10deg);
+    transform-origin: center bottom;
     transition:
-      clip-path 0.92s var(--ease-expo) var(--d, 0ms),
-      opacity 0.65s var(--ease-expo) var(--d, 0ms),
-      transform 0.92s var(--ease-expo) var(--d, 0ms);
+      clip-path 0.95s var(--ease-expo) var(--d, 0ms),
+      opacity 0.68s var(--ease-expo) var(--d, 0ms),
+      transform 0.96s var(--ease-expo) var(--d, 0ms);
     will-change: clip-path, transform, opacity;
   }
   [data-reveal="curtain"][data-shown="true"] {
     clip-path: inset(0 0 0 0);
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: perspective(1200px) translate3d(0, 0, 0) rotateX(0deg);
   }
   [data-reveal="curtain"] img {
-    transform: scale(1.1);
+    transform: scale(1.12);
     transition: transform 1.15s var(--ease-expo) var(--d, 0ms);
   }
   [data-reveal="curtain"][data-shown="true"] img {
     transform: scale(1.03);
   }
 
+  /* Tactile 3D spatial tilt on hover over project tiles, portrait, and testimonials */
+  @media (hover: hover) {
+    .tile[data-shown="true"],
+    .portrait[data-shown="true"],
+    .cards blockquote[data-shown="true"] {
+      transform: perspective(1000px) rotateX(var(--rx, 0deg))
+        rotateY(var(--ry, 0deg)) translateZ(0);
+      transition: transform 0.24s var(--ease);
+    }
+  }
+
   /* Continuous scroll-linked vertical parallax inside clipped frames */
   [data-parallax] img {
-    transform: scale(1.09) translate3d(0, calc(var(--p, 0) * -22px), 0);
+    transform: scale(1.1) translate3d(0, calc(var(--p, 0) * -26px), 0);
     will-change: transform;
   }
   .tile:hover [data-parallax] img {
-    transform: scale(1.04) translate3d(0, calc(var(--p, 0) * -22px), 0);
+    transform: scale(1.04) translate3d(0, calc(var(--p, 0) * -26px), 0);
   }
 }
 

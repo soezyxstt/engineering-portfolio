@@ -15,7 +15,7 @@ export default function Motion() {
   const pendingPath = useRef<string | null>(null);
   const timerRef = useRef<number | null>(null);
 
-  // Page transition controller: intercept internal navigations for a crisp architectural curtain wipe
+  // 3D spatial page transition controller: recedes outgoing <main> in 3D + warps persistent 3D world
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -65,19 +65,20 @@ export default function Motion() {
       }
       if (current === next && url.hash) return;
 
-      // Close mobile <details> menu if open
       document.querySelectorAll("header details[open]").forEach((d) => {
         d.removeAttribute("open");
       });
 
       e.preventDefault();
       pendingPath.current = next;
+      document.documentElement.dataset.nav = "leaving";
+      window.__scaraWarp?.();
       setPhase("cover");
 
       if (timerRef.current) window.clearTimeout(timerRef.current);
       timerRef.current = window.setTimeout(() => {
         router.push(url.pathname + url.search + url.hash);
-      }, 240);
+      }, 280);
     };
 
     document.addEventListener("click", onClick);
@@ -87,25 +88,29 @@ export default function Motion() {
     };
   }, [router]);
 
-  // Trigger reveal when pathname settles
+  // Trigger 3D spatial entrance when pathname settles
   useEffect(() => {
     if (pendingPath.current === null && phase === "idle") return;
     pendingPath.current = null;
+    document.documentElement.dataset.nav = "entering";
     const raf = requestAnimationFrame(() => {
       setPhase("reveal");
-      const t = window.setTimeout(() => setPhase("idle"), 520);
-      timerRef.current = t;
+      const t1 = window.setTimeout(() => {
+        delete document.documentElement.dataset.nav;
+      }, 480);
+      const t2 = window.setTimeout(() => setPhase("idle"), 560);
+      timerRef.current = t2;
+      return () => window.clearTimeout(t1);
     });
     return () => cancelAnimationFrame(raf);
   }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Scroll choreography: reveals, parallax, kinetic counters, progress bar, and chapter rail
+  // Universal 3D scroll choreography: reveals, section depth, parallax, 3D card tilt, kinetic counters
   useEffect(() => {
     const reduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
-    // Collect chapters on current page
     const chapterEls = Array.from(
       document.querySelectorAll<HTMLElement>("[data-chapter]"),
     );
@@ -131,10 +136,9 @@ export default function Motion() {
       counters.forEach((el) => {
         el.textContent = el.dataset.count || el.textContent;
       });
-      return;
+      return () => cancelAnimationFrame(initRaf);
     }
 
-    // IntersectionObserver for crisp section & element reveals
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -144,19 +148,17 @@ export default function Motion() {
           }
         });
       },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.06 },
+      { rootMargin: "0px 0px -6% 0px", threshold: 0.05 },
     );
     reveals.forEach((el) => {
-      // Immediately show elements already above the fold
       const rect = el.getBoundingClientRect();
-      if (rect.top < window.innerHeight * 0.92) {
+      if (rect.top < window.innerHeight * 0.94) {
         el.setAttribute("data-shown", "true");
       } else {
         io.observe(el);
       }
     });
 
-    // Kinetic count-up for stats (e.g. 0 -> 100)
     const countIo = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -166,7 +168,7 @@ export default function Motion() {
           if (!target) return;
           countIo.unobserve(el);
           const start = performance.now();
-          const duration = 1050;
+          const duration = 1100;
           const tick = (now: number) => {
             const t = Math.min(1, (now - start) / duration);
             const eased = 1 - Math.pow(1 - t, 3);
@@ -176,13 +178,44 @@ export default function Motion() {
           requestAnimationFrame(tick);
         });
       },
-      { rootMargin: "0px 0px -10% 0px", threshold: 0.2 },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.2 },
     );
     counters.forEach((el) => countIo.observe(el));
 
-    // Continuous 60fps scroll-linked parallax, hero handoff, progress bar, and active chapter
+    // Tactile 3D pointer tilt on cards & portrait (desktop hover devices)
+    const tiltEls = Array.from(
+      document.querySelectorAll<HTMLElement>(".tile, .portrait, .cards blockquote"),
+    );
+    const tiltHandlers: Array<() => void> = [];
+    if (window.matchMedia("(hover: hover)").matches) {
+      tiltEls.forEach((el) => {
+        const onMove = (e: PointerEvent) => {
+          const r = el.getBoundingClientRect();
+          if (!r.width || !r.height) return;
+          const nx = (e.clientX - r.left) / r.width - 0.5; // -0.5..0.5
+          const ny = (e.clientY - r.top) / r.height - 0.5;
+          el.style.setProperty("--rx", `${(-ny * 8).toFixed(2)}deg`);
+          el.style.setProperty("--ry", `${(nx * 10).toFixed(2)}deg`);
+        };
+        const onLeave = () => {
+          el.style.setProperty("--rx", "0deg");
+          el.style.setProperty("--ry", "0deg");
+        };
+        el.addEventListener("pointermove", onMove, { passive: true });
+        el.addEventListener("pointerleave", onLeave);
+        tiltHandlers.push(() => {
+          el.removeEventListener("pointermove", onMove);
+          el.removeEventListener("pointerleave", onLeave);
+        });
+      });
+    }
+
+    // Continuous 60fps scroll-linked 3D section depth, parallax, hero recede, progress bar
     const parallaxEls = Array.from(
       document.querySelectorAll<HTMLElement>("[data-parallax]"),
+    );
+    const depthSections = Array.from(
+      document.querySelectorAll<HTMLElement>(".block"),
     );
     const heroEl = document.querySelector<HTMLElement>(".showcase");
 
@@ -201,14 +234,19 @@ export default function Motion() {
         barRef.current.style.transform = `scaleX(${progress})`;
       }
 
-      // Hero gentle recede as the next section rises over it
       if (heroEl) {
         const heroH = Math.max(1, heroEl.offsetHeight);
         const hp = Math.min(1, Math.max(0, y / heroH));
         heroEl.style.setProperty("--hero-p", hp.toFixed(4));
       }
 
-      // Parallax items: normalized progress -1 (below) to +1 (above)
+      // 3D section entrance depth: smoothly flattens from 1 (below viewport) to 0 (in view)
+      for (const sec of depthSections) {
+        const rect = sec.getBoundingClientRect();
+        const enter = Math.max(0, Math.min(1, (rect.top - vh * 0.12) / (vh * 0.9)));
+        sec.style.setProperty("--enter", enter.toFixed(4));
+      }
+
       for (const el of parallaxEls) {
         const rect = el.getBoundingClientRect();
         if (rect.bottom < -120 || rect.top > vh + 120) continue;
@@ -217,7 +255,6 @@ export default function Motion() {
         el.style.setProperty("--p", p.toFixed(4));
       }
 
-      // Active chapter tracking
       if (chapterEls.length > 0) {
         let current = chapterEls[0].id;
         const probe = vh * 0.38;
@@ -242,6 +279,7 @@ export default function Motion() {
       cancelAnimationFrame(initRaf);
       io.disconnect();
       countIo.disconnect();
+      tiltHandlers.forEach((fn) => fn());
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       if (rafId) cancelAnimationFrame(rafId);
@@ -253,11 +291,10 @@ export default function Motion() {
       <div className="scroll-progress" aria-hidden="true">
         <div ref={barRef} />
       </div>
-      <div
-        className="page-curtain"
-        data-phase={phase}
-        aria-hidden="true"
-      />
+      <div className="page-curtain" data-phase={phase} aria-hidden="true">
+        <span className="shutter-top" />
+        <span className="shutter-bottom" />
+      </div>
       {chapters.length > 1 && (
         <aside className="chapter-rail" aria-label="Page sections">
           {chapters.map((ch) => (

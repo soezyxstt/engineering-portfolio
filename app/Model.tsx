@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Crosshair, Layers } from "lucide-react";
-import type { Telemetry } from "./engine";
+import type { Telemetry } from "./world3d";
 
 export default function Model({
   guide,
@@ -13,37 +13,41 @@ export default function Model({
   expand: string;
   collapse: string;
 }) {
-  const host = useRef<HTMLDivElement>(null);
   const [exploded, setExploded] = useState(false);
   const [ready, setReady] = useState(false);
   const [telemetry, setTelemetry] = useState<Telemetry | null>(null);
 
   useEffect(() => {
-    let dispose: (() => void) | undefined;
-    let active = true;
-    import("./engine")
-      .then(({ mount }) => {
-        if (active && host.current) {
-          dispose = mount(host.current, (t) => {
-            if (active) setTelemetry(t);
-          });
-          setReady(true);
-        }
-      })
-      .catch(() => setReady(false));
+    const onReady = () => setReady(true);
+    const onTelemetry = (e: Event) => {
+      const detail = (e as CustomEvent<Telemetry>).detail;
+      setReady(true);
+      setTelemetry(detail);
+    };
+    window.addEventListener("scara:ready", onReady);
+    window.addEventListener("scara:telemetry", onTelemetry);
+    // Sync if Stage3D mounted before Model hydrated
+    const check = requestAnimationFrame(() => {
+      if (window.__scaraSetExploded) setReady(true);
+    });
     return () => {
-      active = false;
-      dispose?.();
+      cancelAnimationFrame(check);
+      window.removeEventListener("scara:ready", onReady);
+      window.removeEventListener("scara:telemetry", onTelemetry);
     };
   }, []);
 
+  const toggleExplode = () => {
+    const next = !exploded;
+    setExploded(next);
+    window.__scaraSetExploded?.(next);
+  };
+
   return (
-    <div className="stage">
+    <div className="stage" data-ready={ready}>
       <div
-        ref={host}
         role="img"
         aria-label={guide}
-        tabIndex={ready ? 0 : -1}
         className="model scara-stage"
         data-closed={exploded}
       />
@@ -65,7 +69,7 @@ export default function Model({
             <Crosshair size={14} />
             {guide}
           </span>
-          <button type="button" onClick={() => setExploded(!exploded)}>
+          <button type="button" onClick={toggleExplode}>
             <Layers size={15} />
             {exploded ? collapse : expand}
           </button>

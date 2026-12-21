@@ -1,6 +1,7 @@
 import "@fontsource-variable/manrope";
 import "../globals.css";
 import Motion from "../Motion";
+import Stage3D from "../Stage3D";
 
 export default async function Layout({
   children,
@@ -19,6 +20,7 @@ export default async function Layout({
         </style>
       </head>
       <body>
+        <Stage3D />
         <Motion />
         {children}
       </body>
