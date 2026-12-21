@@ -218,3 +218,104 @@ export const about = {
     },
   ],
 } as const satisfies About;
+
+export const teaching = {
+  facts: [
+    {
+      label: ["Students", "Mahasiswa"],
+      value: ["100+ university students", "100+ mahasiswa"],
+    },
+    {
+      label: ["Universities", "Kampus"],
+      value: [
+        "ITB (across majors), University of Malaya, and other campuses",
+        "ITB (berbagai jurusan), University of Malaya, dan kampus lain",
+      ],
+    },
+    {
+      label: ["Subjects", "Mata kuliah"],
+      value: [
+        "STEM fundamentals and major-specific engineering courses",
+        "Mata kuliah dasar STEM dan mata kuliah khusus jurusan",
+      ],
+    },
+    {
+      label: ["Format", "Format"],
+      value: [
+        "Private & group · Online & in-person (Bandung)",
+        "Privat & kelompok · Daring & tatap muka (Bandung)",
+      ],
+    },
+  ],
+  courses: [
+    {
+      code: "MS3103",
+      name: ["Heat & Mass Transfer", "Perpindahan Panas dan Massa"],
+      detail: [
+        "16 chapters, 136 exam walkthroughs, 43 reference tables, and 3D thermal labs.",
+        "16 bab, 136 pembahasan ujian, 43 tabel acuan, dan lab termal 3D.",
+      ],
+      url: "https://perpan.tutor.adihnursyam.com",
+    },
+    {
+      code: "MS2103",
+      name: ["Engineering Thermodynamics", "Termodinamika Teknik"],
+      detail: [
+        "12 chapters, 41 essay exam problems, 25 property tables, and a 3D piston lab.",
+        "12 bab, 41 soal esai ujian, 25 tabel sifat zat, dan lab piston 3D.",
+      ],
+      url: "https://termo.tutor.adihnursyam.com",
+    },
+    {
+      code: "MS3104",
+      name: ["Mechanical Vibrations", "Getaran Mekanik Dasar"],
+      detail: [
+        "10 chapters, 38 concept units, 25 exam walkthroughs with 127 steps and 36 visuals.",
+        "10 bab, 38 unit konsep, 25 pembahasan ujian berisi 127 langkah dan 36 visual.",
+      ],
+      url: "https://gmd.tutor.adihnursyam.com",
+    },
+    {
+      code: "MS3105",
+      name: [
+        "Instrumentation, Measurement & Experiments",
+        "Instrumentasi, Pengukuran & Eksperimen",
+      ],
+      detail: [
+        "8 modules, 47 exam problems with 419 step-by-step solutions and 90 visuals.",
+        "8 modul, 47 soal ujian dengan 419 langkah pembahasan dan 90 visual.",
+      ],
+      url: "https://ipe.tutor.adihnursyam.com",
+    },
+    {
+      code: "MS2105",
+      name: ["Kinematics & Dynamics", "Kinematika dan Dinamika"],
+      detail: [
+        "8 chapters, 28 exam problems, free-body diagrams, and slider-crank simulations.",
+        "8 bab, 28 soal ujian, diagram benda bebas, serta simulasi engkol-peluncur.",
+      ],
+      url: "https://kindin.tutor.adihnursyam.com",
+    },
+    {
+      code: "WF2101",
+      name: ["Mechanics of Materials", "Mekanika Material"],
+      detail: [
+        "10 chapters, exam walkthroughs, and interactive beam, shaft, and Mohr's circle labs.",
+        "10 bab, pembahasan UTS/UAS, serta lab interaktif balok, poros, dan lingkaran Mohr.",
+      ],
+      url: "https://mekmat.tutor.adihnursyam.com",
+    },
+    {
+      code: "WF2102",
+      name: [
+        "Linear Algebra & Differential Equations",
+        "Aljabar Linear dan Persamaan Diferensial",
+      ],
+      detail: [
+        "8 chapters, 14 concept units, 15 exam walkthroughs, and 3 interactive labs.",
+        "8 bab, 14 unit konsep, 15 pembahasan ujian, dan 3 lab interaktif.",
+      ],
+      url: "https://alpd.tutor.adihnursyam.com",
+    },
+  ],
+} as const;

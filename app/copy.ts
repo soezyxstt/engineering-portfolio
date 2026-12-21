@@ -42,6 +42,24 @@ export const copy = [
     gallery: "Screens",
     now: "now",
     count: "projects",
+    moreAbout: "Full profile & experience",
+    moreTeaching: "Courses & testimonials",
+    teachingIntro:
+      "One-on-one and group university tutoring across STEM and mechanical engineering courses, backed by interactive study sites I build for students.",
+    teachingHighlights: "How classes run",
+    coursesTitle: "Interactive course sites",
+    coursesNote:
+      "Seven bilingual ITB mechanical engineering course sites built under Tutor Platform, with step-by-step exam walkthroughs, simulations, and an AI tutor.",
+    openCatalog: "Open Tutor Platform",
+    testimonialsTitle: "What students say",
+    aboutIntro:
+      "Mechanical engineering graduate from Institut Teknologi Bandung building web platforms, AI tools, and hardware-connected interfaces.",
+    filterAll: "All",
+    filterSoftware: "Software",
+    filterEngineering: "Engineering",
+    filterTeaching: "Teaching",
+    filterLeadership: "Leadership",
+    backHome: "Back to home",
   },
   {
     work: "Proyek",
@@ -86,5 +104,23 @@ export const copy = [
     gallery: "Tampilan",
     now: "sekarang",
     count: "proyek",
+    moreAbout: "Profil & pengalaman lengkap",
+    moreTeaching: "Mata kuliah & testimoni",
+    teachingIntro:
+      "Bimbingan privat dan kelompok untuk mata kuliah STEM serta teknik mesin tingkat universitas, didukung situs belajar interaktif yang saya bangun sendiri.",
+    teachingHighlights: "Format kelas",
+    coursesTitle: "Situs mata kuliah interaktif",
+    coursesNote:
+      "Tujuh situs mata kuliah Teknik Mesin ITB dalam dua bahasa di bawah Tutor Platform, berisi pembahasan ujian bertahap, simulasi, dan tutor AI.",
+    openCatalog: "Buka Tutor Platform",
+    testimonialsTitle: "Kata mahasiswa",
+    aboutIntro:
+      "Lulusan Teknik Mesin Institut Teknologi Bandung yang membangun platform web, aplikasi AI, dan antarmuka yang terhubung ke perangkat keras.",
+    filterAll: "Semua",
+    filterSoftware: "Perangkat Lunak",
+    filterEngineering: "Teknik",
+    filterTeaching: "Mengajar",
+    filterLeadership: "Kepemimpinan",
+    backHome: "Kembali ke beranda",
   },
 ] as const;

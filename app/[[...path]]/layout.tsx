@@ -1,5 +1,7 @@
 import "@fontsource-variable/manrope";
 import "../globals.css";
+import Motion from "../Motion";
+
 export default async function Layout({
   children,
   params,
@@ -16,7 +18,10 @@ export default async function Layout({
           }
         </style>
       </head>
-      <body>{children}</body>
+      <body>
+        <Motion />
+        {children}
+      </body>
     </html>
   );
 }
