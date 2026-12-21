@@ -6,38 +6,24 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
-    "lint": "eslint",
-    "deploy": "opennextjs-cloudflare build && node -e \"for (const f of ['models/fess-rotor.glb','models/fess/full.glb','work/scara/controller-tuning.mp4','work/scara/run-demo.mp4']) try { require('fs').rmSync('.open-next/assets/' + f, { force: true }); } catch {}\" && wrangler deploy"
+    "lint": "eslint"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1123.0",
-    "@libsql/client": "^0.17.4",
-    "@next/third-parties": "^16.2.4",
-    "@react-three/drei": "^10.7.7",
-    "@react-three/fiber": "^9.6.1",
-    "framer-motion": "^12.38.0",
-    "lenis": "^1.3.23",
+    "@fontsource-variable/manrope": "^5.3.2",
     "lucide-react": "^1.11.0",
-    "motion": "12.38.0",
-    "next": "^16.2.4",
-    "next-view-transitions": "^0.3.5",
-    "react": "19.2.4",
-    "react-dom": "19.2.4",
+    "next": "16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "three": "^0.184.0"
   },
   "devDependencies": {
-    "@opennextjs/cloudflare": "^1.20.19",
-    "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/three": "^0.184.1",
     "eslint": "^9",
-    "eslint-config-next": "16.2.4",
-    "tailwindcss": "^4",
-    "typescript": "^5",
-    "wrangler": "^4.169.0"
+    "eslint-config-next": "16.5.3",
+    "typescript": "^5"
   },
   "ignoreScripts": [
     "sharp",

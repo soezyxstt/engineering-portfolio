@@ -26,5 +26,3 @@ jobs:
 
       - name: Build
         run: bun run build
-        env:
-          NEXT_PUBLIC_SITE_URL: https://adihnursyam.me

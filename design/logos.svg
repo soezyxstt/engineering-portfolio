@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 240" width="840" height="240">
+<rect width="840" height="240" rx="16" fill="#f7f6f2"/>
+<path stroke="#34343b" d="M280 28v184m280 0V28"/>
+<g fill="#ce461a">
+<path transform="translate(84 54) scale(2.8)" d="M0 32 15 2h10L10 32zm14 0 5-10h5l-3-6 5-10 13 26z"/>
+<path transform="translate(364 54) scale(2.8)" d="M0 28V14L20 2l20 12v14L20 16zm0 4 20-12 20 12-9 5-11-7-11 7z"/>
+<path transform="translate(644 54) scale(2.8)" d="M0 32 12 3h8L8 32zm14 0L26 3h8l-5 12h5l5-12h8L35 32h-8l4-10h-5l-4 10z"/>
+</g><g fill="#20211e" text-anchor="middle" font-family="monospace" font-size="15"><text x="140" y="195">01 / Apex</text><text x="420" y="195">02 / Stack</text><text x="700" y="195">03 / AH</text></g></svg>

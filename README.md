@@ -1,43 +1,8 @@
-# Adi Haditya Nursyam | Engineering Portfolio
+# Adi Haditya Nursyam
 
-[![CI](https://github.com/soezyxstt/port/actions/workflows/ci.yml/badge.svg)](https://github.com/soezyxstt/port/actions/workflows/ci.yml)
+Static Next.js portfolio. Run `bun install --frozen-lockfile`, then `bun run dev`. Check with `bun run lint` and `bun run build`. Publish the contents of `out/` on a static host that serves directory indexes. No application server or environment variables are required.
 
-Portfolio covering software, AI, robotics, control systems, embedded engineering, and technical leadership.
-
-**Live:** [adihnursyam.com](https://adihnursyam.com)
-
-## Stack
-
-`Next.js 16` `React 19` `TypeScript` `Tailwind CSS 4` `Framer Motion` `React Three Fiber`
-
-## Development
-
-```bash
-bun install
-bun run dev
-```
-
-Validation:
-
-```bash
-bun run lint
-bun run build
-```
-
-GitHub Actions runs lint and production build checks on `main`.
-
-## Content
-
-- `data/portfolio.ts`: projects and case studies
-- `data/about.json`: profile content
-- `data/experience.json`: role history
-- `docs/`: content, asset, and implementation notes
-
-## Main routes
-
-- `/work`: selected projects and case studies
-- `/robotics`: robotics work
-- `/software`: software work
-- `/leadership`: leadership experience
-- `/resume`: print-friendly resume
-- `/contact`: contact information
+- English lives at `/` and Indonesian at `/id/`.
+- Edit interface strings in `app/copy.ts` and projects in `app/projects.ts`. English comes first in each pair. Use unique lowercase slugs.
+- `app/engine.ts` builds the model. `public/assembly.webp` is its fallback for browsers without WebGL.
+- Logo options are in `design/logos.svg`. The active mark is `app/icon.svg`.
