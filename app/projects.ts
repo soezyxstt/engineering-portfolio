@@ -314,16 +314,16 @@ export const projects: readonly Project[] = [
     tier: "featured",
     category: ["Robotics & Control", "Robotika & Kendali"],
     summary: [
-      "A two-DOF planar SCARA teaching robot built for my final-year project, pairing mechanical hardware and ESP32 firmware with a browser HMI.",
-      "Robot pengajar SCARA planar 2-DOF untuk tugas akhir, menggabungkan perangkat mekanik, firmware ESP32, dan HMI di browser.",
+      "New motion control and a browser HMI for a two-DOF planar SCARA teaching robot, developed as my final-year project on ESP32.",
+      "Kendali gerak baru dan HMI di browser untuk robot peraga SCARA planar 2-DOF, dikerjakan sebagai tugas akhir dengan ESP32.",
     ],
     role: [
-      "Mechanical, control, firmware, and HMI engineering",
-      "Rekayasa mekanik, kendali, firmware, dan HMI",
+      "Control, firmware, and HMI engineering",
+      "Rekayasa kendali, firmware, dan HMI",
     ],
     detail: [
-      "I designed the mechanics, implemented the motion control, and connected the Next.js HMI to the robot over Web Serial. A shared telemetry format keeps live browser plots matched with the controller across five experiment groups and Python CSV analysis. In tests, a tracking differentiator cut mean absolute tracking error by 38.7%, and a trapezoidal trajectory lowered end-effector RMSE by 50.4%. Toggling inertia, Coriolis, and gravity compensation separately showed real model behavior: gravity compensation cut final uphill error from 97.77 mm to 8.45 mm, while inertia compensation raised contour error and exposed model mismatch.",
-      "Saya merancang mekaniknya, menyusun kendali gerak, dan menghubungkan HMI Next.js ke robot lewat Web Serial. Format telemetri yang sama menjaga grafik di browser sesuai dengan data kendali untuk lima kelompok eksperimen dan analisis CSV di Python. Dalam pengujian, tracking differentiator menurunkan rata-rata galat pelacakan sebesar 38,7%, dan profil gerak trapesium menurunkan RMSE ujung lengan sebesar 50,4%. Karena kompensasi inersia, Coriolis, dan gravitasi bisa dinyalakan terpisah, perilaku model terlihat langsung: kompensasi gravitasi menurunkan galat akhir di tanjakan dari 97,77 mm menjadi 8,45 mm, sedangkan kompensasi inersia memperbesar galat kontur dan menunjukkan ketidaksesuaian model.",
+      "The robot itself came from earlier ITB final-year projects. I rewrote its motion control, connected a Next.js HMI over Web Serial, and designed the tilt wedges, electronics box, and cable guard used in testing. A shared telemetry format keeps live browser plots matched with the controller across five experiment groups and Python CSV analysis. In tests, a tracking differentiator cut mean absolute tracking error by 38.7%, and a trapezoidal trajectory lowered end-effector RMSE by 50.4%. Toggling inertia, Coriolis, and gravity compensation separately showed real model behavior: gravity compensation cut final uphill error from 97.77 mm to 8.45 mm, while inertia compensation raised contour error and exposed model mismatch.",
+      "Robotnya sendiri berasal dari tugas akhir mahasiswa ITB sebelumnya. Saya menyusun ulang kendali geraknya, menghubungkan HMI Next.js lewat Web Serial, serta merancang ganjal kemiringan, kotak elektronik, dan pelindung kabel untuk pengujian. Format telemetri yang sama menjaga grafik di browser sesuai dengan data kendali untuk lima kelompok eksperimen dan analisis CSV di Python. Dalam pengujian, tracking differentiator menurunkan rata-rata galat pelacakan sebesar 38,7%, dan profil gerak trapesium menurunkan RMSE ujung lengan sebesar 50,4%. Karena kompensasi inersia, Coriolis, dan gravitasi bisa dinyalakan terpisah, perilaku model terlihat langsung: kompensasi gravitasi menurunkan galat akhir di tanjakan dari 97,77 mm menjadi 8,45 mm, sedangkan kompensasi inersia memperbesar galat kontur dan menunjukkan ketidaksesuaian model.",
     ],
     challenge: [
       "Make a two-joint physical system understandable and testable across mechanics, actuation, motion control, sensing, and experimental analysis.",

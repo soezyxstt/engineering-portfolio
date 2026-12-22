@@ -1,81 +1,79 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
+import type { SwarmController } from "./swarm";
 import type { Telemetry, WorldController } from "./world3d";
 
 declare global {
   interface Window {
-    __scaraSetExploded?: (v: boolean) => void;
-    __scaraWarp?: () => void;
+    __scara?: Pick<WorldController, "setExploded" | "clearInk">;
+    __swarm?: SwarmController;
   }
 }
 
+// Pointing at one of these gathers the sculptures around its picture
+const POINTABLE = "#work .project, .tile, .rows a";
+
+// The root layout depends on the path, so React rebuilds it on every navigation. The two
+// canvases live outside React and are handed to whichever layout is current, which is what
+// lets the sculptures fly from one page into the next.
+type Engine = { armHost: HTMLDivElement; swarmHost: HTMLDivElement; arm?: WorldController };
+let engine: Engine | null = null;
+
+function start(): Engine {
+  const layer = (className: string) => {
+    const el = document.createElement("div");
+    el.className = className;
+    el.setAttribute("aria-hidden", "true");
+    return el;
+  };
+  const e: Engine = { armHost: layer("world-3d"), swarmHost: layer("swarm") };
+  Promise.all([import("./world3d"), import("./swarm")])
+    .then(([{ mountWorld }, { mountSwarm }]) => {
+      e.arm = window.__scara = mountWorld(e.armHost, (t: Telemetry) => {
+        window.dispatchEvent(new CustomEvent("scara:telemetry", { detail: t }));
+      });
+      e.arm.scan();
+      window.dispatchEvent(new CustomEvent("scara:ready"));
+      window.__swarm = mountSwarm(e.swarmHost);
+      window.__swarm.scan();
+    })
+    .catch(() => {
+      // No WebGL: the hero falls back to a still image
+      if (!e.arm) window.dispatchEvent(new CustomEvent("scara:failed"));
+    });
+  return e;
+}
+
 export default function Stage3D() {
-  const hostRef = useRef<HTMLDivElement>(null);
-  const ctrlRef = useRef<WorldController | null>(null);
+  const ref = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
 
-  useEffect(() => {
-    let active = true;
-    let ctrl: WorldController | null = null;
-
-    import("./world3d")
-      .then(({ mountWorld }) => {
-        if (!active || !hostRef.current) return;
-        ctrl = mountWorld(hostRef.current, (t: Telemetry) => {
-          window.dispatchEvent(new CustomEvent("scara:telemetry", { detail: t }));
-        });
-        ctrlRef.current = ctrl;
-        ctrl.setRoute(window.location.pathname);
-        window.__scaraSetExploded = (v) => ctrl?.setExploded(v);
-        window.__scaraWarp = () => ctrl?.pulseWarp();
-        window.dispatchEvent(new CustomEvent("scara:ready"));
-      })
-      .catch(() => {
-        /* WebGL unavailable; fallback image handles hero */
-      });
-
-    // Occlude SCARA cleanly when hovering a featured project preview on desktop
-    const onOver = (e: Event) => {
-      const target = e.target as HTMLElement | null;
-      if (target?.closest("#work .project")) {
-        ctrlRef.current?.setOccluded(true);
-      }
-    };
-    const onOut = (e: Event) => {
-      const target = e.target as HTMLElement | null;
-      if (target?.closest("#work .project")) {
-        ctrlRef.current?.setOccluded(false);
-      }
-    };
-    document.addEventListener("pointerover", onOver);
-    document.addEventListener("pointerout", onOut);
-    document.addEventListener("focusin", onOver);
-    document.addEventListener("focusout", onOut);
-
-    return () => {
-      active = false;
-      document.removeEventListener("pointerover", onOver);
-      document.removeEventListener("pointerout", onOut);
-      document.removeEventListener("focusin", onOver);
-      document.removeEventListener("focusout", onOut);
-      delete window.__scaraSetExploded;
-      delete window.__scaraWarp;
-      ctrl?.dispose();
-      ctrlRef.current = null;
-    };
+  // Before paint, so a navigation never shows a frame without them
+  useLayoutEffect(() => {
+    engine ??= start();
+    ref.current?.append(engine.armHost, engine.swarmHost);
   }, []);
 
   useEffect(() => {
-    ctrlRef.current?.setRoute(pathname);
+    const onPoint = (e: Event) => {
+      const item = (e.target as HTMLElement | null)?.closest?.(POINTABLE);
+      if (!item || window.innerWidth <= 800) return;
+      const entering = e.type === "pointerover" || e.type === "focusin";
+      if (item.matches(".project")) engine?.arm?.setOccluded(entering);
+      window.__swarm?.gather(entering ? item.querySelector<HTMLElement>(".shot") : null);
+    };
+    const events = ["pointerover", "pointerout", "focusin", "focusout"];
+    events.forEach((n) => document.addEventListener(n, onPoint));
+    return () => events.forEach((n) => document.removeEventListener(n, onPoint));
+  }, []);
+
+  useEffect(() => {
+    engine?.arm?.setOccluded(false);
+    engine?.arm?.scan();
+    window.__swarm?.scan();
   }, [pathname]);
 
-  return (
-    <div
-      ref={hostRef}
-      className="world-3d"
-      aria-hidden="true"
-    />
-  );
+  return <div ref={ref} />;
 }

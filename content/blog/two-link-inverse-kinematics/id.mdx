@@ -1,0 +1,120 @@
+---
+title: Cara lengan dua ruas menemukan targetnya
+description: Robot di halaman depan punya dua motor dan satu tugas, yaitu menaruh ujungnya di titik yang Anda tunjuk. Ini geometri di baliknya, dan yang berubah saat dipakai di robot sungguhan.
+date: 2026-12-22
+tags: [Robotika, Kinematika]
+---
+
+Lengan di halaman depan adalah model robot SCARA yang saya pakai di tugas akhir. Lengannya terdiri dari dua ruas, 100 mm dan 70 mm, dengan dua sendi putar. Saat kursor bergerak, situs ini tahu titik $(x, y)$ yang ditunjuk di atas meja kerja. Masalahnya, motor hanya mengenal sudut.
+
+Mengubah titik menjadi sudut disebut **kinematika balik** (*inverse kinematics*). Untuk robot dengan banyak sendi, perhitungannya sering perlu metode numerik. Untuk dua ruas di satu bidang, sebuah segitiga sudah cukup.
+
+<ArmIK lang="id" />
+
+## Mulai dari arah maju
+
+Kalau sudut kedua sendi diketahui, posisi ujung lengan tinggal ditelusuri ruas demi ruas. Sudut kedua diukur dari ruas pertama, jadi keduanya dijumlahkan.
+
+$$
+\begin{aligned}
+x &= L_1\cos\theta_1 + L_2\cos(\theta_1+\theta_2)\\
+y &= L_1\sin\theta_1 + L_2\sin(\theta_1+\theta_2)
+\end{aligned}
+$$
+
+Ke arah ini jawabannya selalu tepat satu. Ke arah sebaliknya tidak, dan di situlah bagian menariknya.
+
+## Siku ditentukan oleh jarak
+
+Tarik garis dari pangkal ke target. Bersama kedua ruas, garis itu membentuk segitiga yang ketiga sisinya sudah diketahui: $L_1$, $L_2$, dan $r = \sqrt{x^2+y^2}$. Aturan kosinus langsung memberi sudut siku.
+
+$$
+\cos\theta_2 = \frac{r^2 - L_1^2 - L_2^2}{2L_1L_2}
+$$
+
+Perhatikan bahwa arah target tidak muncul di rumus ini. Seberapa jauh siku menekuk hanya bergantung pada jarak target. Coba di gambar: putar target mengelilingi pangkal, dan $\theta_2$ tidak berubah.
+
+Satu nilai kosinus juga punya dua sudut, $+\theta_2$ dan $-\theta_2$. Itulah dua cara menekuk siku, dan keduanya menaruh ujung lengan di tempat yang sama. Tekan **Balik siku** untuk melihat yang satunya.
+
+## Bahu yang mengarahkan
+
+Arah ke target adalah $\operatorname{atan2}(y, x)$. Namun kalau ruas pertama diarahkan lurus ke sana, ujungnya meleset karena ruas kedua yang menekuk menariknya ke samping. Selisih itu perlu dikurangkan.
+
+$$
+\theta_1 = \operatorname{atan2}(y,x) - \operatorname{atan2}(L_2\sin\theta_2,\; L_1+L_2\cos\theta_2)
+$$
+
+Untuk target $(120, 60)$ dengan sudut siku negatif, $r^2 = 18000$, sehingga $\cos\theta_2 \approx 0{,}221$ dan $\theta_2 \approx -77{,}2^\circ$. Sudut bahunya menjadi $\theta_1 \approx 57{,}2^\circ$. Itu nilai awal pada gambar di atas.
+
+## Dalam kode
+
+Ini seluruh perhitungannya, mirip dengan yang berjalan di halaman depan.
+
+```ts
+const L1 = 100;
+const L2 = 70;
+
+function solve(x: number, y: number, elbow: 1 | -1 = -1) {
+  const r2 = x * x + y * y;
+  const c2 = (r2 - L1 * L1 - L2 * L2) / (2 * L1 * L2);
+  const th2 = elbow * Math.acos(Math.min(1, Math.max(-1, c2)));
+  const th1 =
+    Math.atan2(y, x) -
+    Math.atan2(L2 * Math.sin(th2), L1 + L2 * Math.cos(th2));
+  return { th1, th2 };
+}
+```
+
+Pembatas di sekitar `c2` itu penting. Kalau target di luar jangkauan, segitiganya tidak bisa menutup dan nilai kosinusnya melewati 1. Tanpa pembatas, `Math.acos` menghasilkan `NaN` dan lengannya hilang dari layar.
+
+## Batas kemampuannya
+
+Ujung lengan bisa mencapai semua titik di antara dua lingkaran, dengan jari-jari $L_1 - L_2 = 30$ mm dan $L_1 + L_2 = 170$ mm. Di dekat kedua batas itu lengan hampir lurus atau terlipat penuh. Akibatnya, pergeseran kecil pada target menuntut sendi berputar jauh dan cepat. Kondisi ini disebut **singularitas**.
+
+Gambar di layar boleh mengabaikannya, tetapi motor tidak. Karena itu, lengan di halaman depan dibatasi pada jarak 36 mm sampai 165 mm supaya tidak pernah mendekati tepi.
+
+<Note>
+Lengan di halaman depan memakai fungsi yang sama untuk menulis nama saya. Hurufnya disimpan sebagai daftar titik, dan setiap titik dihitung lewat `solve` sebelum sendinya bergerak.
+</Note>
+
+## Di robot sungguhan
+
+<Figure src="/work/scara/hardware.webp" alt="Robot SCARA dua sendi dengan lengan aluminium dan kotak kendali ESP32" wide>Robot SCARA yang dipakai dalam tugas akhir saya.</Figure>
+
+Rumus yang sama berjalan di mikrokontroler ESP32 pada robotnya. Saya tidak memulai robot ini dari nol. Mekanik versi mininya dirancang Al-Farabi (2024), lalu diwujudkan dan dirangkai Mubarok (2025), melanjutkan karya Pandeka (2021) dan Abdul (2023). Bagian saya adalah kendali gerak di firmware dan antarmukanya di browser.
+
+Robot ini punya batas yang tidak ada di segitiga tadi: sikunya hanya bisa menekuk sampai 135°. Masukkan sudut itu ke aturan kosinus, dan jarak terdekat yang bisa dicapai langsung ketemu.
+
+$$
+r_{\min} = \sqrt{L_1^2 + L_2^2 + 2L_1L_2\cos 135^\circ} \approx 70{,}7\ \text{mm}
+$$
+
+Jadi lubang di tengah ruang kerjanya lebih dari dua kali lipat batas geometris 30 mm. Kalau garis lurus menuju target melewati lubang itu, firmware membelokkannya lewat satu titik antara yang berjarak 120 mm dari pangkal.
+
+Pilihan siku juga perlu aturan. Firmware membaca tanda $\theta_2$ dari sensor dan mempertahankan sisi yang sedang dipakai, supaya lengan tidak tiba-tiba berbalik di tengah gerakan.
+
+## Garis lurus perlu dihitung terus-menerus
+
+Kalau kedua sendi diputar dengan laju tetap dari sudut awal ke sudut akhir, ujung lengan umumnya bergerak melengkung. Supaya lurus, firmware menggeser titik target sedikit demi sedikit di sepanjang garis, lalu menghitung ulang kinematika baliknya 500 kali per detik.
+
+Laju titik itu juga diatur. Ia dipercepat perlahan, bergerak tetap pada 40 mm/s, lalu diperlambat menjelang akhir. Grafik kecepatannya berbentuk trapesium. Saya menguji pengaruhnya pada garis sepanjang 136 mm, empat kali tanpa profil dan empat kali dengan profil.
+
+<Figure src="/blog/two-link-inverse-kinematics/path-id.webp" alt="Dua grafik lintasan ujung lengan. Tanpa profil trapesium, lintasan melengkung jauh dari garis acuan. Dengan profil, lintasan menempel lebih rapat." wide>Lintasan ujung lengan yang terukur, dengan profil trapesium mati dan nyala.</Figure>
+
+| Rata-rata empat pengujian | Tanpa profil | Dengan profil |
+| --- | --- | --- |
+| Galat posisi ujung lengan (RMSE) | 15,01 ± 1,78 mm | 7,45 ± 1,79 mm |
+| Penyimpangan dari garis | 3,99 ± 2,31 mm | 1,43 ± 0,15 mm |
+| Waktu tempuh | 6,11 ± 0,48 s | 6,98 ± 0,91 s |
+
+Galat posisinya turun sekitar separuh, dengan tambahan waktu kurang dari satu detik.
+
+## Sudut yang benar belum tentu tercapai
+
+Kinematika balik memberi sudut yang tepat, tetapi ujung lengan tetap meleset beberapa milimeter. Penyebabnya ada di luar geometri.
+
+- **Sensor.** Sudut dibaca dengan potensiometer. Galat kalibrasi terbesar di sendi bahu adalah 0,53°. Saat lengan terentang penuh, itu setara dengan 1,6 mm di ujungnya.
+- **Gesekan.** Sabuk di bahu paling tegang saat ruas pertama berada di sekitar 90°, sehingga motor perlu dorongan lebih besar untuk mulai bergerak.
+- **Gravitasi.** Ketika alasnya dimiringkan 15° dan lengan bergerak menanjak, robot berhenti 97,77 mm dari target. Setelah torsi gravitasi dari model ikut dikompensasi, galat akhirnya menjadi 8,45 mm.
+
+Kinematika balik hanya menentukan ke mana sendi harus pergi. Membawa sendi sampai ke sana adalah tugas pengendali, dan itulah yang paling banyak saya kerjakan dalam tugas akhir ini. Hasil lengkapnya ada di [halaman proyek SCARA](/id/work/scara/).
