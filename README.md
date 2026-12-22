@@ -30,7 +30,41 @@ The body is Markdown with tables, `$inline$` and `$$block$$` math, and highlight
 ```mdx
 <Figure src="/blog/my-post/photo.webp" alt="What it shows" wide>Caption</Figure>
 <Note>A short aside.</Note>
-<ArmIK lang="en" />
+<Pair>
+<Figure src="/blog/my-post/a.webp" alt="First picture">Left caption</Figure>
+<Figure src="/blog/my-post/b.webp" alt="Second picture">Right caption</Figure>
+</Pair>
 ```
 
-Add new interactive figures as client components and register them in `app/Article.tsx`. The article list, sitemap and RSS feeds (`/feed.xml`, `/id/feed.xml`) update on build.
+The two-link arm article also has its own figures. Each takes `lang="en"` or `lang="id"`, and all but `ArmIK` take a caption: `<ArmPath lang="en">Caption</ArmPath>`.
+
+| Component | Shows |
+| --- | --- |
+| `ArmIK` | Drag a target and the arm follows. Interactive. |
+| `ArmGeometry` | Forward and inverse geometry, side by side. |
+| `ArmSpeed` | Elbow speed needed near the edge of reach. Interactive. |
+| `ArmWorkspace` | Reachable area and the detour around its hole. |
+| `ArmPath` | Straight path against steady joint rotation. Interactive. |
+| `ArmLoop` | The steps of one control cycle. |
+| `ArmNoise` | Speed estimates from a noisy sensor, simulated. Interactive. |
+| `ArmGravity` | Measured final error by tilt angle. Interactive. |
+| `ArmResults` | Measured error with each control feature off and on. Interactive. |
+
+To add a figure:
+
+1. Write it as a client component, like the ones in `app/ArmFigures.tsx`, and register it in `app/Article.tsx`.
+2. Wrap it in `<figure className="wide">` with a `.fig` box inside. The styles for keys, sliders, switches and readouts are under "Figures drawn for an article" in `app/globals.css`, and the sculptures keep clear of `.fig`.
+3. Round computed SVG coordinates. Otherwise the server and browser can write different values and React reports a mismatch.
+
+The article list, sitemap and RSS feeds (`/feed.xml`, `/id/feed.xml`) update on build.
+
+## Deploying
+
+adihnursyam.com runs on Cloudflare as static files from `out/`, set up in `wrangler.jsonc`. Merging to `main` only runs lint and build in CI. To update the live site, sign in once with `bunx wrangler@4 login`, then:
+
+```sh
+bun run build
+bunx wrangler@4 deploy
+```
+
+`bunx wrangler@4 rollback` returns to the previous version.
