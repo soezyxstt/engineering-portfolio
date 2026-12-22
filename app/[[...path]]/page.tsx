@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import type { Metadata } from "next";
 import Image from "next/image";
 import {
   ArrowUpRight,
@@ -14,6 +15,8 @@ import { copy } from "../copy";
 import { about, teaching, ui } from "../about";
 import Model from "../Model";
 import ExperienceList from "../ExperienceList";
+import { BlogIndex, PostPage, PostRows } from "../BlogViews";
+import { allPosts, findPost, LANGS, postsFor, SITE } from "../blog";
 import logo from "../icon.svg";
 
 const resumes = (["EN", "ID"] as const).map((language) => ({
@@ -28,7 +31,7 @@ const documented = projects.filter((p) => p.tier !== "build");
 
 type Props = { params: Promise<{ path?: string[] }> };
 type C = (typeof copy)[number];
-type Section = "home" | "work" | "detail" | "about" | "teaching";
+type Section = "home" | "work" | "detail" | "about" | "teaching" | "blog" | "post";
 
 export const dynamicParams = false;
 
@@ -38,7 +41,11 @@ export function generateStaticParams() {
     { path: [...prefix, "work"] },
     { path: [...prefix, "about"] },
     { path: [...prefix, "teaching"] },
+    { path: [...prefix, "blog"] },
     ...documented.map((p) => ({ path: [...prefix, "work", p.slug] })),
+    ...allPosts()
+      .filter((p) => (p.lang === "id") === (prefix[0] === "id"))
+      .map((p) => ({ path: [...prefix, "blog", p.slug] })),
   ]);
 }
 
@@ -59,7 +66,14 @@ async function route({ params }: Props) {
   } else if (rest.length === 2 && rest[0] === "work") {
     index = documented.findIndex((p) => p.slug === rest[1]);
     section = index >= 0 ? "detail" : "work";
+  } else if (rest[0] === "blog") {
+    section = rest.length === 2 ? "post" : "blog";
   }
+
+  // An article may exist in one language only; the switch then opens the other index
+  const tail = rest.join("/") + (rest.length ? "/" : "");
+  const slug = section === "post" ? rest[1] : "";
+  const tails = LANGS.map((l) => (slug && !findPost(slug, l) ? "blog/" : tail));
 
   return {
     i,
@@ -67,40 +81,61 @@ async function route({ params }: Props) {
     index,
     c: copy[i],
     home: i ? "/id/" : "/",
-    tail: rest.join("/") + (rest.length ? "/" : ""),
+    tail,
+    tails,
+    post: slug ? findPost(slug, LANGS[i]) : undefined,
   };
 }
 
-export async function generateMetadata(props: Props) {
-  const { i, section, index, c } = await route(props);
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const { i, section, index, c, home, tail, tails, post } = await route(props);
   const p = documented[index];
-  if (section === "detail" && p) {
-    return {
-      title: p.name + " · Adi Haditya Nursyam",
-      description: p.summary[i],
-    };
-  }
-  if (section === "work") {
-    return {
-      title: c.all + " · Adi Haditya Nursyam",
-      description: c.allIntro,
-    };
-  }
-  if (section === "about") {
-    return {
-      title: ui.about[i] + " · Adi Haditya Nursyam",
-      description: c.aboutIntro,
-    };
-  }
-  if (section === "teaching") {
-    return {
-      title: c.teaching + " · Adi Haditya Nursyam",
-      description: c.teachingIntro,
-    };
-  }
+  const [title, description] = post
+    ? [post.title, post.description]
+    : section === "detail" && p
+      ? [p.name, p.summary[i]]
+      : section === "work"
+        ? [c.all, c.allIntro]
+        : section === "about"
+          ? [ui.about[i], c.aboutIntro]
+          : section === "teaching"
+            ? [c.teaching, c.teachingIntro]
+            : section === "blog"
+              ? [c.blog, c.blogIntro]
+              : [c.role, c.intro];
+  const languages = Object.fromEntries(
+    LANGS.filter((_, k) => tails[k] === tail).map((l, k, all) => [
+      l,
+      (all[k] === "id" ? "/id/" : "/") + tail,
+    ]),
+  );
   return {
-    title: c.role + " · Adi Haditya Nursyam",
-    description: c.intro,
+    title: title + " · Adi Haditya Nursyam",
+    description,
+    alternates: {
+      canonical: home + tail,
+      languages,
+      types: {
+        "application/rss+xml": [{ url: home + "feed.xml", title: "Adi Haditya Nursyam" }],
+      },
+    },
+    openGraph: {
+      title,
+      description,
+      url: home + tail,
+      siteName: "Adi Haditya Nursyam",
+      locale: i ? "id_ID" : "en_US",
+      images: post?.cover ?? "/og.jpg",
+      ...(post
+        ? {
+            type: "article" as const,
+            publishedTime: post.date,
+            modifiedTime: post.updated,
+            authors: [SITE + "/about/"],
+          }
+        : { type: "website" as const }),
+    },
+    twitter: { card: "summary_large_image" },
   };
 }
 
@@ -109,7 +144,7 @@ const href = (home: string, p: Project) =>
   p.tier === "build" ? (p.url ?? p.repo ?? "#") : home + "work/" + p.slug + "/";
 
 export default async function Page(props: Props) {
-  const { i, section, index, c, home, tail } = await route(props);
+  const { i, section, index, c, home, tails, post } = await route(props);
   const p = documented[index];
 
   const links = (
@@ -135,6 +170,12 @@ export default async function Page(props: Props) {
         {c.teaching}
       </a>
       <a
+        href={home + "blog/"}
+        aria-current={section === "blog" || section === "post" ? "page" : undefined}
+      >
+        {c.blog}
+      </a>
+      <a
         href={resumes[i].href}
         hrefLang={resumes[i].language.toLowerCase()}
         target="_blank"
@@ -148,17 +189,17 @@ export default async function Page(props: Props) {
 
   return (
     <>
-      <header id="top">
+      <header id="top" className="masthead">
         <a aria-label="Adi Haditya Nursyam" className="brand" href={home}>
           <Image src={logo} alt="" width={39} height={35} />
         </a>
         <nav>{links}</nav>
         <div className="lang">
-          <a href={"/" + tail} aria-current={!i}>
+          <a href={"/" + tails[0]} aria-current={!i}>
             EN
           </a>
           <span>/</span>
-          <a href={"/id/" + tail} aria-current={!!i}>
+          <a href={"/id/" + tails[1]} aria-current={!!i}>
             ID
           </a>
         </div>
@@ -182,16 +223,16 @@ export default async function Page(props: Props) {
           <AboutPage i={i} c={c} home={home} />
         ) : section === "teaching" ? (
           <TeachingPage i={i} c={c} home={home} />
+        ) : post ? (
+          <PostPage post={post} c={c} home={home} />
+        ) : section === "blog" ? (
+          <BlogIndex lang={LANGS[i]} c={c} home={home} />
         ) : (
           <Home i={i} c={c} home={home} />
         )}
       </main>
-      <footer
-        className="block"
-        id="contact"
-        data-chapter={c.contact}
-      >
-        <div className="rule" data-reveal="rule" />
+      <footer id="contact" data-chapter={c.contact}>
+        <div className="world-slot" data-world="orbit" />
         <h2 data-reveal="up">{c.talk}</h2>
         <p data-reveal="up" style={{ "--d": "70ms" } as CSSProperties}>
           {c.invite}
@@ -241,20 +282,14 @@ type View = { i: number; c: C; home: string };
 function Shot({
   p,
   eager,
-  parallax,
-  vt = true,
+  world,
 }: {
   p: Project;
   eager?: boolean;
-  parallax?: boolean;
-  vt?: boolean;
+  world?: string;
 }) {
   return (
-    <div
-      className={"shot " + p.slug}
-      style={vt ? { viewTransitionName: p.slug } : undefined}
-      data-parallax={parallax ? "" : undefined}
-    >
+    <div className={"shot " + p.slug} data-world={world}>
       {p.image && (
         <Image
           src={p.image}
@@ -265,6 +300,25 @@ function Shot({
         />
       )}
     </div>
+  );
+}
+
+const Arm = ({ c }: { c: C }) => (
+  <Model
+    label={c.model}
+    guide={c.draw}
+    erase={c.erase}
+    collapse={c.collapse}
+    expand={c.expand}
+  />
+);
+
+function Back({ href, label }: { href: string; label: string }) {
+  return (
+    <a className="crumb" href={href}>
+      <ArrowLeft size={16} aria-hidden />
+      {label}
+    </a>
   );
 }
 
@@ -291,111 +345,90 @@ function Testimonials() {
 }
 
 function Home({ i, c, home }: View) {
+  const posts = postsFor(LANGS[i]).slice(0, 3);
   return (
     <>
       <section className="showcase" id="hero" data-chapter={c.selected}>
-        <div className="identity">
-          <h1>Adi Haditya Nursyam</h1>
-          <p>{c.intro}</p>
-        </div>
+        <h1 aria-label="Adi Haditya Nursyam">
+          {["Adi", "Haditya", "Nursyam"].map((word, n) => (
+            <span key={word} aria-hidden="true">
+              <span style={{ "--d": `${n * 90}ms` } as CSSProperties}>{word}</span>
+            </span>
+          ))}
+        </h1>
+        <p className="intro">{c.intro}</p>
         <section id="work" aria-label={c.selected}>
           {featured.map((item) => (
             <a className="project" key={item.slug} href={href(home, item)}>
-              <span style={{ viewTransitionName: "name-" + item.slug }}>
-                {item.name}
-              </span>
+              <span>{item.name}</span>
               <Shot p={item} />
             </a>
           ))}
         </section>
-        <Model guide={c.rotate} collapse={c.collapse} expand={c.expand} />
+        <Arm c={c} />
       </section>
       <div className="strip">
         <span>
-          <MapPin size={16} /> Bandung, Indonesia
+          <MapPin size={16} aria-hidden /> Bandung, Indonesia
         </span>
         <div />
         <a href="https://github.com/soezyxstt">
-          GitHub <ArrowUpRight />
+          GitHub <ArrowUpRight aria-hidden />
         </a>
         <a href="https://www.linkedin.com/in/adihnursyam/">
-          LinkedIn <ArrowUpRight />
+          LinkedIn <ArrowUpRight aria-hidden />
         </a>
       </div>
 
       <section
-        className="block band-stone about"
-        id="about"
-        data-chapter={ui.about[i]}
-      >
-        <div className="rule" data-reveal="rule" />
-        <div className="about-lead">
-          <h2 data-reveal="up">{ui.about[i]}</h2>
-          <figure className="portrait" data-reveal="curtain" data-parallax="">
-            <Image
-              src="/me_photo.jpeg"
-              alt="Adi Haditya Nursyam"
-              width={852}
-              height={1516}
-            />
-          </figure>
-        </div>
-        <div className="bio" data-reveal="up" style={{ "--d": "90ms" } as CSSProperties}>
-          {about.bio.map((b) => (
-            <p key={b[0]}>{b[i]}</p>
-          ))}
-          <a className="primary section-link" href={home + "about/"}>
-            {c.moreAbout}
-            <ArrowRight size={17} />
-          </a>
-        </div>
-        <dl className="facts" data-reveal="up" style={{ "--d": "120ms" } as CSSProperties}>
-          {about.facts.map((f) => (
-            <div key={f.label[0]}>
-              <dt>{f.label[i]}</dt>
-              <dd>{f.value[i]}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-
-      <section
-        className="block more"
-        id="more-work"
+        className="features"
+        id="projects"
+        aria-label={c.selected}
         data-chapter={c.work}
       >
-        <div className="rule" data-reveal="rule" />
+        {featured.map((item) => (
+          <div className={"feature tint-" + item.slug} key={item.slug}>
+            <div className="feature-text">
+              <h2>
+                <a href={href(home, item)}>{item.name}</a>
+              </h2>
+              <div>
+                <p>{item.summary[i]}</p>
+                <small>
+                  {item.category[i]}, {year(item, c)}
+                </small>
+                <a
+                  className="primary"
+                  href={href(home, item)}
+                  aria-label={c.view + ": " + item.name}
+                >
+                  {c.view}
+                  <ArrowRight size={17} aria-hidden />
+                </a>
+              </div>
+            </div>
+            <a
+              className="feature-shot"
+              href={href(home, item)}
+              tabIndex={-1}
+              aria-hidden="true"
+            >
+              <Shot p={item} world="ring" />
+            </a>
+          </div>
+        ))}
+      </section>
+
+      <section className="block" id="more-work" data-chapter={c.more}>
         <div className="heading">
-          <h2 data-reveal="up">{c.work}</h2>
-          <a
-            className="primary"
-            href={home + "work/"}
-            data-reveal="up"
-            style={{ "--d": "90ms" } as CSSProperties}
-          >
+          <h2 data-reveal="up">{c.more}</h2>
+          <div className="world-slot" data-world="grid" />
+          <a className="primary" href={home + "work/"}>
             {c.seeAll} ({projects.length})
-            <ArrowRight size={17} />
+            <ArrowRight size={17} aria-hidden />
           </a>
         </div>
-        <div className="grid grid-featured">
-          {featured.map((item, idx) => (
-            <a
-              className="tile tile-lead"
-              key={item.slug}
-              href={href(home, item)}
-              data-reveal="curtain"
-              style={{ "--d": `${(idx % 2) * 80}ms` } as CSSProperties}
-            >
-              <Shot p={item} parallax vt={false} />
-              <span>{item.name}</span>
-              <small>
-                {item.category[i]} · {year(item, c)}
-              </small>
-              <p className="tile-sum">{item.summary[i]}</p>
-            </a>
-          ))}
-        </div>
-        <div className="grid grid-more">
+        <div className="grid">
           {cases.map((item, idx) => (
             <a
               className="tile"
@@ -404,91 +437,33 @@ function Home({ i, c, home }: View) {
               data-reveal="curtain"
               style={{ "--d": `${(idx % 3) * 75}ms` } as CSSProperties}
             >
-              <Shot p={item} parallax={idx < 2} />
-              <span style={{ viewTransitionName: "name-" + item.slug }}>
-                {item.name}
-              </span>
+              <Shot p={item} />
+              <span>{item.name}</span>
               <small>
-                {item.category[i]} · {year(item, c)}
+                {item.category[i]}, {year(item, c)}
               </small>
             </a>
           ))}
         </div>
       </section>
 
-      <section
-        className="block band-stone"
-        id="teaching"
-        data-chapter={c.teaching}
-      >
-        <div className="rule" data-reveal="rule" />
-        <div className="heading">
-          <h2 data-reveal="up">{c.teaching}</h2>
-          <a
-            className="primary"
-            href={home + "teaching/"}
-            data-reveal="up"
-            style={{ "--d": "90ms" } as CSSProperties}
-          >
-            {c.moreTeaching}
-            <ArrowRight size={17} />
-          </a>
-        </div>
-        <div className="stats">
-          <div data-reveal="up">
-            <strong aria-label="100+">
-              <span aria-hidden="true" data-count="100">
-                100
-              </span>
-              <span aria-hidden="true" className="plus">
-                +
-              </span>
-            </strong>
-            {c.students}
-          </div>
-          <p data-reveal="up" style={{ "--d": "110ms" } as CSSProperties}>
-            {c.lesson}
-          </p>
-        </div>
-        <Testimonials />
-      </section>
-    </>
-  );
-}
-
-function AboutPage({ i, c, home }: View) {
-  return (
-    <>
-      <section
-        className="page-head"
-        id="profile"
-        data-chapter={ui.about[i]}
-      >
-        <a className="crumb" href={home}>
-          <ArrowLeft size={16} />
-          {c.backHome}
-        </a>
-        <div className="about page-about">
-          <div className="about-lead">
-            <h1 className="page-title" data-reveal="up">
-              {ui.about[i]}
-            </h1>
-            <figure className="portrait" data-reveal="curtain" data-parallax="">
-              <Image
-                src="/me_photo.jpeg"
-                alt="Adi Haditya Nursyam"
-                width={852}
-                height={1516}
-                priority
-              />
-            </figure>
-          </div>
-          <div className="bio" data-reveal="up" style={{ "--d": "90ms" } as CSSProperties}>
+      <section className="block band about" id="about" data-chapter={ui.about[i]}>
+        <figure className="portrait" data-reveal="curtain" data-parallax="" data-world="ring">
+          <Image
+            src="/me_photo.jpeg"
+            alt="Adi Haditya Nursyam"
+            width={852}
+            height={1516}
+          />
+        </figure>
+        <div className="about-text">
+          <h2 data-reveal="up">{ui.about[i]}</h2>
+          <div className="bio" data-reveal="up">
             {about.bio.map((b) => (
               <p key={b[0]}>{b[i]}</p>
             ))}
           </div>
-          <dl className="facts" data-reveal="up" style={{ "--d": "120ms" } as CSSProperties}>
+          <dl className="facts two" data-reveal="up">
             {about.facts.map((f) => (
               <div key={f.label[0]}>
                 <dt>{f.label[i]}</dt>
@@ -496,7 +471,94 @@ function AboutPage({ i, c, home }: View) {
               </div>
             ))}
           </dl>
-          <div className="skills" data-reveal="up" style={{ "--d": "160ms" } as CSSProperties}>
+          <a className="primary" href={home + "about/"}>
+            {c.moreAbout}
+            <ArrowRight size={17} aria-hidden />
+          </a>
+        </div>
+      </section>
+
+      <section className="block" id="teaching" data-chapter={c.teaching}>
+        <div className="heading">
+          <h2 data-reveal="up">{c.teaching}</h2>
+          <a className="primary" href={home + "teaching/"}>
+            {c.moreTeaching}
+            <ArrowRight size={17} aria-hidden />
+          </a>
+        </div>
+        <Taught c={c} world="wave" />
+        <Testimonials />
+      </section>
+
+      {posts.length > 0 && (
+        <section className="block ruled" id="blog" data-chapter={c.blog}>
+          <div className="heading">
+            <h2 data-reveal="up">{c.blog}</h2>
+            <div className="world-slot" data-world="helix" />
+            <a className="primary" href={home + "blog/"}>
+              {c.allPosts}
+              <ArrowRight size={17} aria-hidden />
+            </a>
+          </div>
+          <PostRows posts={posts} lang={LANGS[i]} c={c} />
+        </section>
+      )}
+    </>
+  );
+}
+
+function Taught({ c, world }: { c: C; world?: string }) {
+  return (
+    <div className="stats">
+      <div>
+        <strong role="img" aria-label="100+">
+          <span aria-hidden="true" data-count="100">
+            100
+          </span>
+          <span aria-hidden="true">+</span>
+        </strong>
+        {c.students}
+      </div>
+      <div className="lesson">
+        {world && <div className="world-slot" data-world={world} />}
+        <p data-reveal="up">{c.lesson}</p>
+      </div>
+    </div>
+  );
+}
+
+function AboutPage({ i, c, home }: View) {
+  return (
+    <>
+      <section className="page-head" id="profile" data-chapter={ui.about[i]}>
+        <Back href={home} label={c.backHome} />
+        <div className="about">
+          <figure className="portrait" data-parallax="" data-world="ring">
+            <Image
+              src="/me_photo.jpeg"
+              alt="Adi Haditya Nursyam"
+              width={852}
+              height={1516}
+              priority
+            />
+          </figure>
+          <div className="about-text">
+            <h1 className="page-title">{ui.about[i]}</h1>
+            <div className="bio">
+              {about.bio.map((b) => (
+                <p key={b[0]}>{b[i]}</p>
+              ))}
+            </div>
+            <dl className="facts two">
+              {about.facts.map((f) => (
+                <div key={f.label[0]}>
+                  <dt>{f.label[i]}</dt>
+                  <dd>{f.value[i]}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <div className="skills" data-reveal="up">
             {about.skills.map((k) => (
               <div key={k.label[0]}>
                 <h3>{k.label[i]}</h3>
@@ -508,11 +570,10 @@ function AboutPage({ i, c, home }: View) {
       </section>
 
       <section
-        className="block band-stone"
+        className="block band"
         id="experience"
         data-chapter={ui.experience[i]}
       >
-        <div className="rule" data-reveal="rule" />
         <h2 data-reveal="up">{ui.experience[i]}</h2>
         <ExperienceList
           entries={about.experience}
@@ -534,37 +595,14 @@ function AboutPage({ i, c, home }: View) {
 function TeachingPage({ i, c, home }: View) {
   return (
     <>
-      <section
-        className="page-head"
-        id="overview"
-        data-chapter={c.teaching}
-      >
-        <a className="crumb" href={home}>
-          <ArrowLeft size={16} />
-          {c.backHome}
-        </a>
+      <section className="page-head" id="overview" data-chapter={c.teaching}>
+        <Back href={home} label={c.backHome} />
         <div className="lead">
-          <h1 data-reveal="up">{c.teaching}</h1>
-          <p data-reveal="up" style={{ "--d": "80ms" } as CSSProperties}>
-            {c.teachingIntro}
-          </p>
+          <h1 className="page-title">{c.teaching}</h1>
+          <p>{c.teachingIntro}</p>
+          <div className="world-slot" data-world="wave" />
         </div>
-        <div className="stats teaching-stats">
-          <div data-reveal="up">
-            <strong aria-label="100+">
-              <span aria-hidden="true" data-count="100">
-                100
-              </span>
-              <span aria-hidden="true" className="plus">
-                +
-              </span>
-            </strong>
-            {c.students}
-          </div>
-          <p data-reveal="up" style={{ "--d": "100ms" } as CSSProperties}>
-            {c.lesson}
-          </p>
-        </div>
+        <Taught c={c} />
         <dl className="facts" data-reveal="up" style={{ "--d": "140ms" } as CSSProperties}>
           {teaching.facts.map((f) => (
             <div key={f.label[0]}>
@@ -576,11 +614,10 @@ function TeachingPage({ i, c, home }: View) {
       </section>
 
       <section
-        className="block band-stone"
+        className="block band"
         id="courses"
         data-chapter={c.coursesTitle}
       >
-        <div className="rule" data-reveal="rule" />
         <div className="heading">
           <div>
             <h2 data-reveal="up">{c.coursesTitle}</h2>
@@ -623,7 +660,6 @@ function TeachingPage({ i, c, home }: View) {
         id="testimonials"
         data-chapter={c.testimonialsTitle}
       >
-        <div className="rule" data-reveal="rule" />
         <h2 data-reveal="up">{c.testimonialsTitle}</h2>
         <Testimonials />
       </section>
@@ -634,15 +670,11 @@ function TeachingPage({ i, c, home }: View) {
 function Index({ i, c, home }: View) {
   return (
     <section className="index">
-      <a className="crumb" href={home}>
-        <ArrowLeft size={16} />
-        {c.backHome}
-      </a>
+      <Back href={home} label={c.backHome} />
       <div className="lead">
-        <h1 data-reveal="up">{c.all}</h1>
-        <p data-reveal="up" style={{ "--d": "80ms" } as CSSProperties}>
-          {c.allIntro}
-        </p>
+        <h1 className="page-title">{c.all}</h1>
+        <p>{c.allIntro}</p>
+        <div className="world-slot" data-world="grid" />
       </div>
       <ol className="rows">
         {documented.map((item, n) => (
@@ -654,12 +686,7 @@ function Index({ i, c, home }: View) {
             <a href={href(home, item)}>
               <span className="n">{String(n + 1).padStart(2, "0")}</span>
               <div className="what">
-                <span
-                  className="name"
-                  style={{ viewTransitionName: "name-" + item.slug }}
-                >
-                  {item.name}
-                </span>
+                <span className="name">{item.name}</span>
                 <span className="sum">{item.summary[i]}</span>
               </div>
               <span className="cat">{item.category[i]}</span>
@@ -703,49 +730,49 @@ function Detail({ p, i, c, home }: View & { p: Project }) {
     ] as const
   ).filter(([, v]) => v);
   return (
-    <article>
-      <a className="crumb" href={home + "work/"}>
-        <ArrowLeft size={17} />
-        {c.all}
-      </a>
-      <h1 style={{ viewTransitionName: "name-" + p.slug }} data-reveal="up">
-        {p.name}
-      </h1>
-      <p className="summary" data-reveal="up" style={{ "--d": "70ms" } as CSSProperties}>
-        {p.summary[i]}
-      </p>
-      <dl className="facts" data-reveal="up" style={{ "--d": "110ms" } as CSSProperties}>
-        <div>
-          <dt>{c.year}</dt>
-          <dd>{year(p, c)}</dd>
-        </div>
-        <div>
-          <dt>{c.roleLabel}</dt>
-          <dd>{p.role[i]}</dd>
-        </div>
-        <div>
-          <dt>{c.type}</dt>
-          <dd>{p.category[i]}</dd>
-        </div>
-        <div>
-          <dt>{c.links}</dt>
-          <dd>
-            {p.url && (
-              <a href={p.url} target="_blank" rel="noopener">
-                {c.visit} <ArrowUpRight size={15} />
-              </a>
-            )}
-            {p.repo && (
-              <a href={p.repo} target="_blank" rel="noopener">
-                {c.source} <ArrowUpRight size={15} />
-              </a>
-            )}
-          </dd>
-        </div>
-      </dl>
-      <div data-reveal="curtain">
-        <Shot p={p} eager parallax />
+    <article className="case">
+      <div className={"case-head tint-" + p.slug}>
+        <Back href={home + "work/"} label={c.all} />
+        <h1 className="page-title">{p.name}</h1>
+        <p className="summary">{p.summary[i]}</p>
+        {p.slug === "scara" ? (
+          <Arm c={c} />
+        ) : (
+          <div className="world-slot" data-world={["orbit", "helix", "wave", "grid"][at % 4]} />
+        )}
+        <dl className="facts">
+          <div>
+            <dt>{c.year}</dt>
+            <dd>{year(p, c)}</dd>
+          </div>
+          <div>
+            <dt>{c.roleLabel}</dt>
+            <dd>{p.role[i]}</dd>
+          </div>
+          <div>
+            <dt>{c.type}</dt>
+            <dd>{p.category[i]}</dd>
+          </div>
+          {(p.url || p.repo) && (
+            <div>
+              <dt>{c.links}</dt>
+              <dd>
+                {p.url && (
+                  <a href={p.url} target="_blank" rel="noopener">
+                    {c.visit} <ArrowUpRight size={15} aria-hidden />
+                  </a>
+                )}
+                {p.repo && (
+                  <a href={p.repo} target="_blank" rel="noopener">
+                    {c.source} <ArrowUpRight size={15} aria-hidden />
+                  </a>
+                )}
+              </dd>
+            </div>
+          )}
+        </dl>
       </div>
+      <Shot p={p} eager />
       {p.detail && (
         <p className="lede" data-reveal="up">
           {p.detail[i]}
@@ -826,7 +853,7 @@ function Detail({ p, i, c, home }: View & { p: Project }) {
         <Shot p={next} />
         <div>
           {c.next}
-          <span style={{ viewTransitionName: "name-" + next.slug }}>
+          <span>
             {next.name}
           </span>
         </div>

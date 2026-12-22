@@ -3,19 +3,34 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
-type Chapter = { id: string; num: string; label: string };
+type Chapter = { id: string; label: string };
+
+const COPPER = "#bd3f14";
+// The iris takes the colour of the project it opens onto
+const TINTS: Record<string, string> = {
+  zyx: "#d9e2f4",
+  tampiloka: "#cfe6d3",
+  pamoka: "#ecd9b8",
+  scara: "#f0c9b4",
+};
+// Outside the component: the layout around it is rebuilt during a navigation
+let travelling: "iris" | "shutter" | null = null;
+
+const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
 export default function Motion() {
   const pathname = usePathname();
   const router = useRouter();
-  const [phase, setPhase] = useState<"idle" | "cover" | "reveal">("idle");
+  const [phase, setPhase] = useState<"idle" | "cover" | "reveal">(
+    () => (travelling === "shutter" ? "cover" : "idle"),
+  );
   const [chapters, setChapters] = useState<Chapter[]>([]);
   const [activeChapter, setActiveChapter] = useState<string>("");
   const barRef = useRef<HTMLDivElement>(null);
-  const pendingPath = useRef<string | null>(null);
   const timerRef = useRef<number | null>(null);
 
-  // 3D spatial page transition controller: recedes outgoing <main> in 3D + warps persistent 3D world
+  // Page transition: the sculptures close an iris on the click, the page changes behind
+  // it, and it opens again. Without WebGL two shutters do the same job.
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -70,15 +85,31 @@ export default function Motion() {
       });
 
       e.preventDefault();
-      pendingPath.current = next;
-      document.documentElement.dataset.nav = "leaving";
-      window.__scaraWarp?.();
-      setPhase("cover");
+      const to = url.pathname + url.search + url.hash;
 
       if (timerRef.current) window.clearTimeout(timerRef.current);
-      timerRef.current = window.setTimeout(() => {
-        router.push(url.pathname + url.search + url.hash);
-      }, 280);
+      const swarm = window.__swarm;
+      if (!swarm) {
+        travelling = "shutter";
+        setPhase("cover");
+        timerRef.current = window.setTimeout(() => router.push(to), 280);
+        return;
+      }
+      travelling = "iris";
+      let gone = false;
+      const go = () => {
+        if (gone) return;
+        gone = true;
+        if (timerRef.current) window.clearTimeout(timerRef.current);
+        router.push(to);
+      };
+      // Keyboard activation has no pointer position
+      const box = anchor.getBoundingClientRect();
+      const x = e.detail ? e.clientX : box.left + box.width / 2;
+      const y = e.detail ? e.clientY : box.top + box.height / 2;
+      const slug = /\/work\/([^/]+)/.exec(url.pathname)?.[1] ?? "";
+      swarm.close(x, y, TINTS[slug] ?? COPPER).then(go);
+      timerRef.current = window.setTimeout(go, 1000);
     };
 
     document.addEventListener("click", onClick);
@@ -88,24 +119,23 @@ export default function Motion() {
     };
   }, [router]);
 
-  // Trigger 3D spatial entrance when pathname settles
+  // Open again once the new page is in place
   useEffect(() => {
-    if (pendingPath.current === null && phase === "idle") return;
-    pendingPath.current = null;
-    document.documentElement.dataset.nav = "entering";
+    const how = travelling;
+    travelling = null;
+    if (!how) return;
+    if (how === "iris") {
+      const timer = window.setTimeout(() => window.__swarm?.open(), 90);
+      return () => window.clearTimeout(timer);
+    }
     const raf = requestAnimationFrame(() => {
       setPhase("reveal");
-      const t1 = window.setTimeout(() => {
-        delete document.documentElement.dataset.nav;
-      }, 480);
-      const t2 = window.setTimeout(() => setPhase("idle"), 560);
-      timerRef.current = t2;
-      return () => window.clearTimeout(t1);
+      timerRef.current = window.setTimeout(() => setPhase("idle"), 560);
     });
     return () => cancelAnimationFrame(raf);
-  }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [pathname]);
 
-  // Universal 3D scroll choreography: reveals, section depth, parallax, 3D card tilt, kinetic counters
+  // Scroll choreography: section depth, reveals, counters, progress bar, section rail
   useEffect(() => {
     const reduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
@@ -116,7 +146,6 @@ export default function Motion() {
     );
     const list: Chapter[] = chapterEls.map((el, idx) => ({
       id: el.id || `sec-${idx}`,
-      num: String(idx + 1).padStart(2, "0"),
       label: el.dataset.chapter || "",
     }));
     const initRaf = requestAnimationFrame(() => {
@@ -182,43 +211,17 @@ export default function Motion() {
     );
     counters.forEach((el) => countIo.observe(el));
 
-    // Tactile 3D pointer tilt on cards & portrait (desktop hover devices)
-    const tiltEls = Array.from(
-      document.querySelectorAll<HTMLElement>(".tile, .portrait, .cards blockquote"),
-    );
-    const tiltHandlers: Array<() => void> = [];
-    if (window.matchMedia("(hover: hover)").matches) {
-      tiltEls.forEach((el) => {
-        const onMove = (e: PointerEvent) => {
-          const r = el.getBoundingClientRect();
-          if (!r.width || !r.height) return;
-          const nx = (e.clientX - r.left) / r.width - 0.5; // -0.5..0.5
-          const ny = (e.clientY - r.top) / r.height - 0.5;
-          el.style.setProperty("--rx", `${(-ny * 8).toFixed(2)}deg`);
-          el.style.setProperty("--ry", `${(nx * 10).toFixed(2)}deg`);
-        };
-        const onLeave = () => {
-          el.style.setProperty("--rx", "0deg");
-          el.style.setProperty("--ry", "0deg");
-        };
-        el.addEventListener("pointermove", onMove, { passive: true });
-        el.addEventListener("pointerleave", onLeave);
-        tiltHandlers.push(() => {
-          el.removeEventListener("pointermove", onMove);
-          el.removeEventListener("pointerleave", onLeave);
-        });
-      });
-    }
-
-    // Continuous 60fps scroll-linked 3D section depth, parallax, hero recede, progress bar
     const parallaxEls = Array.from(
       document.querySelectorAll<HTMLElement>("[data-parallax]"),
     );
-    const depthSections = Array.from(
-      document.querySelectorAll<HTMLElement>(".block"),
-    );
-    const heroEl = document.querySelector<HTMLElement>(".showcase");
-
+    const hero = document.querySelector<HTMLElement>(".showcase");
+    const panels = Array.from(document.querySelectorAll<HTMLElement>(".feature"));
+    const entering = Array.from(document.querySelectorAll<HTMLElement>(".block, footer"));
+    // Attribute only while moving, so settled text is not left on a transformed layer
+    const drive = (el: HTMLElement, name: string, v: number) => {
+      el.toggleAttribute("data-moving", v > 0.001);
+      el.style.setProperty(name, v.toFixed(4));
+    };
     let rafId = 0;
     const update = () => {
       rafId = 0;
@@ -234,18 +237,15 @@ export default function Motion() {
         barRef.current.style.transform = `scaleX(${progress})`;
       }
 
-      if (heroEl) {
-        const heroH = Math.max(1, heroEl.offsetHeight);
-        const hp = Math.min(1, Math.max(0, y / heroH));
-        heroEl.style.setProperty("--hero-p", hp.toFixed(4));
-      }
-
-      // 3D section entrance depth: smoothly flattens from 1 (below viewport) to 0 (in view)
-      for (const sec of depthSections) {
-        const rect = sec.getBoundingClientRect();
-        const enter = Math.max(0, Math.min(1, (rect.top - vh * 0.12) / (vh * 0.9)));
-        sec.style.setProperty("--enter", enter.toFixed(4));
-      }
+      if (hero) drive(hero, "--leave", clamp01(y / (hero.offsetHeight || 1)));
+      const covers = panels.map((el, k) =>
+        panels[k + 1] && getComputedStyle(el).position === "sticky"
+          ? clamp01(1 - panels[k + 1].getBoundingClientRect().top / vh)
+          : 0,
+      );
+      const away = entering.map((el) => clamp01(el.getBoundingClientRect().top / (vh * 0.72) - 0.25));
+      panels.forEach((el, k) => drive(el, "--cover", covers[k]));
+      entering.forEach((el, k) => drive(el, "--away", away[k]));
 
       for (const el of parallaxEls) {
         const rect = el.getBoundingClientRect();
@@ -271,7 +271,25 @@ export default function Motion() {
       if (!rafId) rafId = requestAnimationFrame(update);
     };
 
+    // Pictures lean towards the pointer
+    let leaning: HTMLElement | null = null;
+    const onLean = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
+      const host = (e.target as Element | null)?.closest?.(".tile, .feature-shot, .next-project, .portrait");
+      const el = host?.matches(".portrait") ? (host as HTMLElement) : host?.querySelector<HTMLElement>(".shot");
+      if (leaning && leaning !== el) {
+        leaning.style.removeProperty("--rx");
+        leaning.style.removeProperty("--ry");
+      }
+      leaning = el ?? null;
+      if (!el || !host) return;
+      const box = host.getBoundingClientRect();
+      el.style.setProperty("--ry", `${((e.clientX - box.left) / box.width - 0.5) * 11}deg`);
+      el.style.setProperty("--rx", `${((e.clientY - box.top) / box.height - 0.5) * -9}deg`);
+    };
+
     update();
+    document.addEventListener("pointermove", onLean, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
 
@@ -279,7 +297,7 @@ export default function Motion() {
       cancelAnimationFrame(initRaf);
       io.disconnect();
       countIo.disconnect();
-      tiltHandlers.forEach((fn) => fn());
+      document.removeEventListener("pointermove", onLean);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       if (rafId) cancelAnimationFrame(rafId);
@@ -302,9 +320,7 @@ export default function Motion() {
               key={ch.id}
               href={`#${ch.id}`}
               data-active={activeChapter === ch.id}
-              title={ch.label}
             >
-              <span className="num">{ch.num}</span>
               <span className="tick" />
               <span className="lbl">{ch.label}</span>
             </a>
