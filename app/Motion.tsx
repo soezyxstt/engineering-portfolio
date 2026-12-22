@@ -29,10 +29,11 @@ export default function Motion() {
       const url = new URL(link.href, window.location.href);
       if (url.origin !== window.location.origin || /\.(pdf|xml)$/.test(url.pathname)) return;
       const world = window.__world;
-      document.querySelectorAll("header details[open]").forEach((d) => d.removeAttribute("open"));
+      const signs = document.documentElement.hasAttribute("data-menu");
 
       const tidy = (p: string) => (p.endsWith("/") ? p : p + "/");
       if (tidy(url.pathname) === tidy(window.location.pathname)) {
+        window.dispatchEvent(new Event("menu:shut"));
         const stop = url.hash.length > 1 ? document.getElementById(decodeURIComponent(url.hash.slice(1))) : null;
         if (world && (!url.hash || url.hash === "#top" || stop?.matches("[data-stop]"))) {
           e.preventDefault();
@@ -52,7 +53,8 @@ export default function Motion() {
       if (world) {
         world.leave();
         document.documentElement.dataset.leaving = "true";
-        timer.current = window.setTimeout(() => router.push(to), 190);
+        // The chosen sign comes forward before the camera leaves
+        timer.current = window.setTimeout(() => router.push(to), signs ? 380 : 190);
       } else {
         travelling = true;
         setPhase("cover");
@@ -68,6 +70,7 @@ export default function Motion() {
 
   useEffect(() => {
     delete document.documentElement.dataset.leaving;
+    window.dispatchEvent(new Event("menu:shut"));
     if (!travelling) return;
     travelling = false;
     const raf = requestAnimationFrame(() => {

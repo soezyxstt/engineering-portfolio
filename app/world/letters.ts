@@ -1,5 +1,6 @@
 import * as C from "cannon-es";
 import * as T from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Writer } from "./arm";
 import type { Beads } from "./beads";
 import { alu, box, clamp, clamp01, copper, iron, mix, rand, rod, smooth, steel } from "./kit";
@@ -43,6 +44,32 @@ function glyph(ch: string): Glyph {
 const face = new T.MeshStandardMaterial({ color: 0x23241f, roughness: 0.5, metalness: 0.15 });
 export const white = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.42, metalness: 0.05 });
 export const cream = new T.MeshStandardMaterial({ color: 0xdc8560, roughness: 0.5, metalness: 0.2 });
+
+// Faces and sides have their own colour, but a whole word is one piece and one draw call
+const painted = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.06 });
+/** A word for a sign. It begins at x = 0 and stands on y = 0. */
+export function plaque(text: string, size: number, dark = false) {
+  const [front, side] = (dark ? [0x23241f, 0x6d3520] : [0xffffff, 0xdc8560]).map((c) => new T.Color(c));
+  let x = 0;
+  const parts: T.BufferGeometry[] = [];
+  for (const ch of text) {
+    if (ch !== " " && GLYPHS[ch]) {
+      const g = glyph(ch);
+      const geo = g.geo.clone().translate(x + g.cx, g.cy, 0);
+      const n = geo.attributes.normal;
+      const c = new Float32Array(n.count * 3);
+      for (let i = 0; i < n.count; i++) (Math.abs(n.getZ(i)) > 0.7 ? front : side).toArray(c, i * 3);
+      geo.setAttribute("color", new T.BufferAttribute(c, 3));
+      geo.deleteAttribute("uv");
+      parts.push(geo);
+    }
+    x += ch === " " ? 0.32 : (GLYPHS[ch]?.[0] ?? 0.5) - 0.012;
+  }
+  const mesh = new T.Mesh(mergeGeometries(parts)!.scale(size, size, size), painted);
+  mesh.castShadow = mesh.receiveShadow = true;
+  parts.forEach((g) => g.dispose());
+  return { mesh, wide: x * size };
+}
 
 export type Row = { text: string; size: number; y: number; z: number; /** letters that are copper */ hot?: string };
 type Letter = { mesh: T.Mesh; body: C.Body; home: C.Vec3 };

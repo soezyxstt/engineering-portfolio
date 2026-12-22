@@ -1,13 +1,13 @@
 import * as T from "three";
 import type { Beads } from "./beads";
 import {
-  alu, Assembly, box, capsule, carbon, clamp, clamp01, copper, damp, gauss, glass, iron, line, mesh, mix, rand, ring, rod, smooth, steel, TAU,
+  alu, Assembly, box, capsule, carbon, clamp, clamp01, copper, damp, glass, iron, mesh, mix, rand, ring, rod, smooth, steel, TAU,
 } from "./kit";
 import type { Mode } from "./plate";
 import type { Frame, Station } from "./station";
 
-// One phenomenon for each of the seven courses. Each is computed from its own equation;
-// the slider of the course is `value`, and without it the scene moves by itself.
+// One phenomenon for each course; the ones for math are in maths.ts. Each is computed from its
+// own equation; the slider of the course is `value`, and without it the scene moves by itself.
 
 abstract class Lab implements Station {
   readonly group: T.Group;
@@ -31,7 +31,7 @@ const sheet = (n: number, ratio: number) => {
   return { cols, rows: Math.floor(n / cols) };
 };
 
-// ------------------------------------------------------------------ MS3103 heat transfer
+// ------------------------------------------------------------------ heat transfer
 // Shell-and-tube heat exchanger, cut open. Hot water runs through the tubes from left to
 // right, the coolant runs the other way around them, up and down past the baffles. Every
 // bead has the temperature of the place it is at, from the counterflow equations:
@@ -262,120 +262,7 @@ export class Exchanger extends Lab {
   }
 }
 
-// ------------------------------------------------------------------ MS2103 thermodynamics
-// Isentropic compression of an ideal gas: p V^k and T V^(k-1) stay constant, k = 1.4
-const KAPPA = 1.4;
-const BORE = 0.78;
-const STROKE = 1.9;
-export class Piston extends Lab {
-  readonly center = new T.Vector3(0.1, 1.02, 0);
-  readonly h = 1.72;
-  readonly pitch = 0.3;
-  readonly yaw = -0.36;
-  private readonly head = new T.Group();
-  private readonly mark = new T.Mesh(new T.IcosahedronGeometry(0.075, 3), copper);
-  readonly pins = [new T.Vector3(2.28, 0.2, 0.5), new T.Vector3(0.3, 2.42, 0.5), new T.Vector3(-1.05, 3.3, 0), new T.Vector3(0, 0, 0.5)];
-  private v = 1;
-  private gas?: Float32Array;
-  constructor() {
-    super();
-    const x = -1.05;
-    this.kit.add(rod(BORE + 0.2, 0.14, alu, [x, 0.07, 0], undefined, 72), [0, -0.6, 0]);
-    const wall = mesh(new T.CylinderGeometry(BORE + 0.03, BORE + 0.03, STROKE + 0.12, 72, 1, true), glass, [x, 0.2 + STROKE / 2, 0]);
-    wall.castShadow = false;
-    wall.renderOrder = 2;
-    this.kit.add(wall, [0, 2, 0], 0.3);
-    this.kit.add(ring(BORE + 0.04, 0.03, steel, [x, 0.17, 0]), [0, 1, 0], 0.2);
-    this.kit.add(ring(BORE + 0.04, 0.03, steel, [x, 0.27 + STROKE, 0]), [0, 2.4, 0], 0.4);
-    for (let k = 0; k < 4; k++) {
-      const a = k * (Math.PI / 2) + Math.PI / 4;
-      this.kit.add(rod(0.025, STROKE + 0.2, steel, [x + Math.cos(a) * (BORE + 0.14), 0.2 + STROKE / 2, Math.sin(a) * (BORE + 0.14)]), [0, 2, 0], 0.5);
-    }
-    this.head.add(
-      rod(BORE - 0.01, 0.16, alu, [0, 0.08, 0], undefined, 72), ring(BORE - 0.015, 0.018, copper, [0, 0.05, 0]), ring(BORE - 0.015, 0.018, carbon, [0, 0.11, 0]),
-      rod(0.09, 0.9, steel, [0, 0.6, 0]), rod(0.2, 0.07, iron, [0, 1.06, 0]),
-    );
-    this.head.position.x = x;
-    this.kit.add(this.head, [0, 1.6, 0], 0.6);
-    // Pressure against volume
-    this.kit.add(rod(0.016, 1.9, iron, [1.25, 0.12, 0.5], [0, 0, Math.PI / 2]), [1, 0, 0], 0.5);
-    this.kit.add(rod(0.016, 2.1, iron, [0.3, 1.17, 0.5]), [0, 1, 0], 0.6);
-    this.mark.castShadow = true;
-    this.kit.add(this.mark, [0, 1, 0], 0.9);
-  }
-  private curve(v: number): [number, number] {
-    return [0.3 + (v - 0.2) * 2.05, 0.12 + (Math.pow(v, -KAPPA) / Math.pow(0.36, -KAPPA)) * 1.9];
-  }
-  tick(f: Frame) {
-    this.kit.pose(f.p);
-    const want = f.value === null ? 0.68 + Math.cos(f.t * 1.1) * 0.32 : mix(0.36, 1, f.value);
-    this.v += (want - this.v) * (f.reduced ? 1 : damp(6, f.dt));
-    this.head.position.y = 0.2 + STROKE * this.v + (1 - f.p) * 1.6;
-    const [x, y] = this.curve(this.v);
-    this.mark.position.set(x, y, 0.5);
-    this.pins[2].y = 1.72 + STROKE * this.v;
-    this.pins[3].set(x + 0.52, y + 0.16, 0.5);
-    if (!this.gas || f.reduced) return;
-    // Speed of the particles goes with the square root of temperature
-    const s = Math.sqrt(Math.pow(this.v, 1 - KAPPA)) * f.dt;
-    const g = this.gas;
-    const lim = BORE - 0.05;
-    for (let i = 0; i < g.length; i += 6) {
-      g[i] += g[i + 3] * s;
-      g[i + 1] += (g[i + 4] * s) / (STROKE * this.v);
-      g[i + 2] += g[i + 5] * s;
-      if (g[i + 1] < 0 || g[i + 1] > 1) {
-        g[i + 1] = clamp01(g[i + 1]);
-        g[i + 4] *= -1;
-      }
-      const r = Math.hypot(g[i], g[i + 2]);
-      if (r > lim) {
-        const nx = g[i] / r;
-        const nz = g[i + 2] / r;
-        const d = g[i + 3] * nx + g[i + 5] * nz;
-        g[i + 3] -= 2 * d * nx;
-        g[i + 5] -= 2 * d * nz;
-        g[i] = nx * lim;
-        g[i + 2] = nz * lim;
-      }
-    }
-  }
-  note() {
-    return { labels: ["V", "p", "T × " + Math.pow(this.v, 1 - KAPPA).toFixed(2), "p × " + Math.pow(this.v, -KAPPA).toFixed(1)] };
-  }
-  beads(b: Beads) {
-    const m = Math.min(900, Math.floor(b.n * 0.42));
-    if (!this.gas) {
-      this.gas = new Float32Array(m * 6);
-      for (let i = 0; i < m; i++) {
-        const a = rand(i, 1) * TAU;
-        const r = Math.sqrt(rand(i, 2)) * (BORE - 0.06);
-        this.gas.set([Math.cos(a) * r, rand(i, 3), Math.sin(a) * r, gauss(i, 4) * 0.8, gauss(i, 5) * 0.8, gauss(i, 6) * 0.8], i * 6);
-      }
-    }
-    const hot = (Math.pow(this.v, 1 - KAPPA) - 1) / 0.5;
-    for (let i = 0; i < m; i++) {
-      const o = i * 6;
-      const fast = Math.hypot(this.gas[o + 3], this.gas[o + 4], this.gas[o + 5]) / 1.6 - 0.75;
-      b.ball(i, -1.05 + this.gas[o], 0.17 + this.gas[o + 1] * (STROKE * this.v - 0.02), this.gas[o + 2], 0.052, clamp(hot * 0.95 + fast * 0.7 - 0.25, -0.7, 1));
-    }
-    // The isentrope, a few rows deep so it reads as a surface
-    let i = m;
-    const cols = 90;
-    const rows = Math.min(12, Math.floor((b.n - m) / cols));
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++, i++) {
-        const v = mix(0.34, 1.08, c / (cols - 1));
-        const [x, y] = this.curve(v);
-        const past = Math.abs(v - this.v) < 0.018;
-        b.put(i, x, y, 0.5 - r * 0.055, 0.024, 0.024, 0.044, past ? 1 : -0.6 + (r / rows) * 0.6, 0.3);
-      }
-    }
-    b.hide(i, -1, 0.5, 0);
-  }
-}
-
-// ------------------------------------------------------------------ MS3104 vibrations
+// ------------------------------------------------------------------ vibrations
 // Vibration modes of a square plate with free edges. They are solved in plate.ts when the
 // visitor comes near, so the shapes and the frequencies are those of a real plate.
 const MODES = 9;
@@ -431,87 +318,7 @@ export class Chladni extends Lab {
   }
 }
 
-// ------------------------------------------------------------------ MS3105 instrumentation
-// A step signal with sensor noise, and the same samples after a first-order low-pass filter
-const RATE = 46; // samples per second
-const LEN = 150;
-export class Signal extends Lab {
-  readonly center = new T.Vector3(0, 0.66, 0.1);
-  readonly pitch = 0.42;
-  readonly yaw = -0.46;
-  readonly h = 1.62;
-  readonly pins = [new T.Vector3(2.1, 1.78, -0.62), new T.Vector3(2.1, 1.78, 0.72)];
-  private raw = new Float32Array(LEN);
-  private clean = new Float32Array(LEN);
-  private out = new Float32Array(LEN);
-  private n = 0;
-  private bank = 0;
-  private y = 0.5;
-  constructor() {
-    super();
-    this.kit.add(box(4.3, 0.08, 2.0, alu, [0, 0.04, 0.05]), [0, -0.5, 0]);
-    for (const z of [-0.62, 0.72]) this.kit.add(rod(0.014, 4.2, iron, [0, 0.12, z], [0, 0, Math.PI / 2]), [-1, 0, 0], 0.4);
-    this.kit.add(box(0.12, 1.5, 0.12, carbon, [2.1, 0.82, -0.62]), [0, 1, 0], 0.5);
-    this.kit.add(box(0.12, 1.5, 0.12, carbon, [2.1, 0.82, 0.72]), [0, 1, 0], 0.6);
-  }
-  private truth(k: number) {
-    const s = Math.floor(k / 52);
-    const e = smooth(((k % 52) / 52) * 9);
-    return mix(0.22 + rand(s, 1) * 0.6, 0.22 + rand(s + 1, 1) * 0.6, e);
-  }
-  private sample(tau: number) {
-    const k = this.n++;
-    const c = this.truth(k);
-    const r = c + gauss(k, 2) * 0.085;
-    // y += (x - y) dt / (tau + dt)
-    const dt = 1 / RATE;
-    this.y += (r - this.y) * (dt / (tau + dt));
-    const o = k % LEN;
-    this.clean[o] = c;
-    this.raw[o] = r;
-    this.out[o] = this.y;
-  }
-  tick(f: Frame) {
-    this.kit.pose(f.p);
-    const tau = mix(0.01, 0.55, (f.value ?? 0.34) ** 1.5);
-    if (!this.n) for (let k = 0; k < LEN; k++) this.sample(tau);
-    this.bank += f.reduced ? 0 : f.dt * RATE;
-    while (this.bank >= 1) {
-      this.bank--;
-      this.sample(tau);
-    }
-  }
-  note() {
-    return { labels: ["raw", "filtered"] };
-  }
-  beads(b: Beads) {
-    const cols = LEN - 2;
-    let i = 0;
-    const deep = Math.max(4, Math.floor((b.n * 0.36) / cols));
-    const wide = Math.max(4, Math.floor((b.n * 0.52) / cols));
-    const x = (c: number) => ((c - this.bank) / cols - 0.5) * 4.05;
-    const at = (c: number) => (this.n - cols + c + LEN * 4) % LEN;
-    for (let c = 0; c < cols; c++) {
-      const o = at(c);
-      // Readings: scattered around the true value
-      for (let r = 0; r < deep && i < b.n; r++, i++) {
-        const k = this.n - cols + c;
-        const y = r === 0 ? this.raw[o] : this.clean[o] + gauss(k, 20 + r) * 0.085;
-        b.ball(i, x(c), 0.12 + y * 1.3, -0.62 + (r / deep - 0.5) * 0.5, 0.03, -0.6);
-      }
-      for (let r = 0; r < wide && i < b.n; r++, i++) {
-        b.put(i, x(c), 0.12 + this.out[o] * 1.3, 0.72 + (r / (wide - 1) - 0.5) * 0.5, 0.024, 0.03, 0.05, 1, 0.2);
-      }
-      // What the sensor should have read
-      for (let r = 0; r < 2 && i < b.n; r++, i++) {
-        b.put(i, x(c), 0.12 + this.clean[o] * 1.3, 0.72 + (r ? 0.31 : -0.31), 0.026, 0.02, 0.02, -1, 0.4);
-      }
-    }
-    b.hide(i, 0, 0.6, 0);
-  }
-}
-
-// ------------------------------------------------------------------ MS2105 kinematics
+// ------------------------------------------------------------------ kinematics
 // Slider-crank. The surface is the path of every point of the connecting rod: a circle at
 // the crank pin, a straight line at the piston, and every coupler curve in between.
 const CRANK = 0.5;
@@ -599,7 +406,7 @@ export class SliderCrank extends Lab {
   }
 }
 
-// ------------------------------------------------------------------ WF2101 mechanics of materials
+// ------------------------------------------------------------------ mechanics of materials
 // Euler-Bernoulli beam on two supports with a point load. Colour is bending stress.
 const SPAN = 3.7;
 export class Beam extends Lab {
@@ -676,55 +483,5 @@ export class Beam extends Lab {
       }
     }
     b.hide(i, 0, 0.7, 0);
-  }
-}
-
-// ------------------------------------------------------------------ WF2102 differential equations
-// x' = -s x - w y, y' = w x - s y, drawn on its energy surface. Every streak is the exact
-// solution r = r0 exp(-s t) from its own starting point.
-const OMEGA = 1.7;
-export class Phase extends Lab {
-  readonly center = new T.Vector3(0, 0.62, 0);
-  readonly h = 1.7;
-  readonly pitch = 0.6;
-  private s = 0.35;
-  private warp = 0;
-  constructor() {
-    super();
-    this.kit.add(rod(0.3, 0.1, alu, [0, 0.05, 0], undefined, 64), [0, -0.5, 0]);
-    for (const r of [0.6, 1.15, 1.7]) this.kit.add(ring(r, 0.011, iron, [0, 0.1 + r * r * 0.36, 0]), [0, 1, 0], r / 3);
-    const pts = (x: number, z: number) => Array.from({ length: 41 }, (_, k) => {
-      const u = (k / 20 - 1) * 1.7;
-      return [u * x, 0.1 + u * u * 0.36, u * z] as const;
-    });
-    for (const [x, z] of [[1, 0], [0, 1], [0.707, 0.707], [0.707, -0.707]]) this.group.add(line(pts(x, z)));
-  }
-  tick(f: Frame) {
-    this.kit.pose(f.p);
-    const want = f.value === null ? 0.12 + Math.sin(f.t * 0.45) * 0.42 : mix(-0.5, 0.75, f.value);
-    this.s += (want - this.s) * (f.reduced ? 1 : damp(4, f.dt));
-    this.warp += f.reduced ? 0 : f.dt;
-  }
-  note() {
-    return { s: this.s };
-  }
-  beads(b: Beads) {
-    const tail = 15;
-    const m = Math.floor(b.n / tail);
-    const life = 4.2;
-    for (let j = 0, i = 0; j < m; j++) {
-      const u = (this.warp / life + rand(j, 1)) % 1;
-      const turn = Math.floor(this.warp / life + rand(j, 1));
-      const r0 = 0.32 + 1.0 * Math.sqrt(rand(j, 2 + (turn % 5)));
-      const a0 = rand(j, 9 + (turn % 5)) * TAU;
-      for (let k = 0; k < tail; k++, i++) {
-        const t = (u - 0.5) * life - k * 0.045;
-        const r = r0 * Math.exp(-this.s * t);
-        const a = a0 + OMEGA * t;
-        const fade = Math.sin(u * Math.PI) * (1 - k / tail) * smooth((1.86 - r) * 5);
-        b.ball(i, Math.cos(a) * r, 0.13 + r * r * 0.36, Math.sin(a) * r, 0.062 * fade, k === 0 ? 1 : clamp01(0.75 - k / 9) || -0.35);
-      }
-    }
-    b.hide(m * tail, 0, 0.2, 0);
   }
 }

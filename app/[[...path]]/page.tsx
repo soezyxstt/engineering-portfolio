@@ -8,13 +8,13 @@ import {
   ArrowRight,
   Download,
   MapPin,
-  Menu,
 } from "lucide-react";
 import { projects, type Project } from "../projects";
 import { copy } from "../copy";
 import { about, teaching, ui } from "../about";
 import { labs } from "../labs";
 import ExperienceList from "../ExperienceList";
+import SiteMenu from "../SiteMenu";
 import { ArmControls, Compensation, Lab, LabLabels, Tags, TemplateName, Walk } from "../Panels";
 import { BlogIndex, PostPage, PostRows } from "../BlogViews";
 import { allPosts, findPost, LANGS, postsFor, SITE } from "../blog";
@@ -208,12 +208,9 @@ export default async function Page(props: Props) {
           {c.contact}
           <ArrowUpRight size={17} />
         </a>
-        <details>
-          <summary aria-label={c.menu}>
-            <Menu />
-          </summary>
-          <div>{links}</div>
-        </details>
+        <SiteMenu open={c.openMenu} close={c.closeMenu}>
+          {links}
+        </SiteMenu>
       </header>
       <main>
         {section === "detail" && p ? (
@@ -527,9 +524,9 @@ function Home({ i, c, home }: View) {
         </a>
       </Stop>
 
-      <Stop id="lab" chapter={c.lab} at={labs.map((l) => l.place).join(" ")} len={labs.length * 46 + 40} outside={<LabLabels i={i} />}>
-        <h2>{c.lab}</h2>
-        <Lab i={i} open={c.openCourse} />
+      <Stop id="lab" chapter={c.courses} at={labs.map((l) => l.place).join(" ")} len={labs.length * 46 + 40} outside={<LabLabels i={i} />}>
+        <h2>{c.courses}</h2>
+        <Lab i={i} more={c.moreCourses} topics={c.topics} />
       </Stop>
 
       <Stop id="testimonials" chapter={c.testimonialsTitle} at="street" len={150} side="right">
@@ -620,14 +617,9 @@ function TeachingPage({ i, c, home }: View) {
         <h2>{c.teachingHighlights}</h2>
         <Facts items={teaching.facts} i={i} />
       </Stop>
-      <Stop id="courses" className="dense" chapter={c.coursesTitle} at={labs.map((l) => l.place).join(" ")} len={labs.length * 52 + 40} outside={<LabLabels i={i} />}>
-        <h2>{c.coursesTitle}</h2>
-        <p>{c.coursesNote}</p>
-        <Lab i={i} open={c.openCourse} />
-        <a className="primary quiet" href="https://tutor.adihnursyam.com" target="_blank" rel="noopener">
-          {c.openCatalog}
-          <ArrowUpRight size={17} aria-hidden />
-        </a>
+      <Stop id="courses" chapter={c.courses} at={labs.map((l) => l.place).join(" ")} len={labs.length * 52 + 40} outside={<LabLabels i={i} />}>
+        <h2>{c.courses}</h2>
+        <Lab i={i} more={c.moreCourses} topics={c.topics} />
       </Stop>
       <Stop id="testimonials" chapter={c.testimonialsTitle} at="street" len={150} side="right">
         <h2>{c.testimonialsTitle}</h2>

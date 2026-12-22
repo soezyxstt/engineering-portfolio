@@ -113,26 +113,31 @@ export function Tags({ count, words = {}, i }: { count: number; words?: Record<s
   );
 }
 
+type Topic = { topic?: number };
 /** The name of the phenomenon above its model, and the words on its parts. */
 export function LabLabels({ i }: { i: number }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [at, setAt] = useState(0);
+  const [topic, setTopic] = useState(0);
   useStop<number>(ref, "stop:at", setAt);
+  useStop<Topic>(ref, "station:note", (n) => setTopic(n.topic ?? 0));
   return (
     <>
       <span ref={ref} className="pin title" data-pin="top" aria-hidden="true">
-        {labs[at]?.title[i]}
+        {(labs[at]?.topics?.[topic] ?? labs[at])?.title[i]}
       </span>
       <Tags count={4} words={labWords} i={i} />
     </>
   );
 }
 
-/** One course after another. Each has its own scene and one value to change. */
-export function Lab({ i, open }: { i: number; open: string }) {
+/** One course after another. Each has its own scene, and one value to change or a few topics. */
+export function Lab({ i, more, topics }: { i: number; more: string; topics: string }) {
   const ref = useRef<HTMLOListElement>(null);
   const [at, setAt] = useState(0);
   const [values, setValues] = useState<Record<number, number>>({});
+  const [topic, setTopic] = useState(0);
+  useStop<Topic>(ref, "station:note", (n) => n.topic !== undefined && setTopic(n.topic));
   useStop<number>(ref, "stop:at", (k) => {
     setAt(k);
     const el = stopOf(ref);
@@ -147,28 +152,42 @@ export function Lab({ i, open }: { i: number; open: string }) {
     if (el) el.dataset.value = String(v);
   };
   return (
-    <ol className="walk lab" ref={ref} style={{ "--n": labs.length } as CSSProperties}>
+    <ol className="walk lab" ref={ref} style={{ "--n": labs.length + 1 } as CSSProperties}>
       {labs.map((v, k) => (
-        <li key={v.code} data-current={k === at}>
+        <li key={v.place} data-current={k === at}>
           <button type="button" className="name" data-step={k} aria-current={k === at} onClick={(e) => walkTo(e, k)}>
             {v.course[i]}
           </button>
           <div className="body">
             <h3 className="cast">{v.title[i]}</h3>
-            <label className="dial">
-              <span>{v.dial[i]}</span>
-              <input
-                type="range" min={0} max={1} step={v.steps ? 1 / v.steps : 0.01} value={values[k] ?? v.start}
-                onChange={(e) => change(k, Number(e.target.value))} tabIndex={k === at ? 0 : -1}
-              />
-            </label>
-            <a className="primary" href={v.url} target="_blank" rel="noopener" tabIndex={k === at ? 0 : -1}>
-              {open} {v.code}
-              <ArrowUpRight size={17} aria-hidden />
-            </a>
+            {v.dial && (
+              <label className="dial">
+                <span>{v.dial[i]}</span>
+                <input
+                  type="range" min={0} max={1} step={v.steps ? 1 / v.steps : 0.01} value={values[k] ?? v.start}
+                  onChange={(e) => change(k, Number(e.target.value))} tabIndex={k === at ? 0 : -1}
+                />
+              </label>
+            )}
+            {v.topics && (
+              <div className="topics" role="group" aria-label={topics}>
+                {v.topics.map((t, j) => (
+                  <button
+                    key={t.name[0]} type="button" aria-pressed={j === topic} tabIndex={k === at ? 0 : -1}
+                    onClick={() => {
+                      setTopic(j);
+                      change(k, j / (v.topics!.length - 1));
+                    }}
+                  >
+                    {t.name[i]}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </li>
       ))}
+      <li className="more">{more}</li>
     </ol>
   );
 }

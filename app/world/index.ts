@@ -4,6 +4,7 @@ import { R_PLATE, Writer } from "./arm";
 import { BeadField, Beads } from "./beads";
 import { alu, clamp, clamp01, damp, mix, pictures, rand, smooth, TAU } from "./kit";
 import { find, type Info, type Place } from "./places";
+import { Signs } from "./signs";
 import type { Frame, Station } from "./station";
 
 // One 3D world behind every page. The page is a list of stops and scrolling walks between them.
@@ -26,6 +27,10 @@ export type World = {
   leave: () => void;
   /** Walk to a step of a section, or fly when it is far away */
   go: (section: HTMLElement, step?: number) => void;
+  /** Put up the signs for the links in this element, or take them down */
+  board: (links: HTMLElement | null) => void;
+  /** Which of the links is under the finger, -1 for none */
+  point: (link: number) => void;
   clearInk: () => void;
   dispose: () => void;
 };
@@ -48,6 +53,7 @@ type Pose = {
 const FOV = 38;
 const TAN = Math.tan((FOV * Math.PI) / 360);
 const PAPER = "#f7f6f2";
+const COPPER = "#bd3f14";
 const newPose = (): Pose => ({
   eye: new T.Vector3(0, 4, 12), at: new T.Vector3(), dist: 12, wide: 3, over: false, lx: 0, ly: 0, ground: new T.Color(PAPER), dark: 0,
 });
@@ -142,7 +148,24 @@ export function mountWorld(host: HTMLDivElement, info: Info): World {
   );
   veil.frustumCulled = false;
   veil.renderOrder = 1000;
-  scene.add(floorMesh, veil);
+  // A colour that spreads from one point, behind everything
+  const floodIn = { was: { value: new T.Color() }, tint: { value: new T.Color() }, at: { value: new T.Vector2() }, r: { value: 0 }, aspect: { value: 1 } };
+  const flood = new T.Mesh(
+    new T.PlaneGeometry(2, 2),
+    new T.ShaderMaterial({
+      depthTest: false, depthWrite: false, uniforms: floodIn,
+      vertexShader: "varying vec2 q;void main(){q=uv;gl_Position=vec4(position.xy,1.,1.);}",
+      fragmentShader:
+        "uniform vec3 was,tint;uniform vec2 at;uniform float r,aspect;varying vec2 q;" +
+        "void main(){vec2 d=(q-at)*vec2(aspect,1.);float a=atan(d.y,d.x);" +
+        "float l=length(d)*(1.+.035*sin(a*3.+r*5.)+.02*sin(a*7.-r*9.));" +
+        "gl_FragColor=vec4(mix(tint,was,smoothstep(r-.004,r+.004,l)),1.);\n#include <colorspace_fragment>\n}",
+    }),
+  );
+  flood.frustumCulled = false;
+  flood.renderOrder = -10;
+  flood.visible = false;
+  scene.add(floorMesh, veil, flood);
 
   // ---------------------------------------------------------------- size
   let W = 1;
@@ -407,7 +430,7 @@ export function mountWorld(host: HTMLDivElement, info: Info): World {
     out.ground.copy(a.ground).lerp(b.ground, e);
     const [ya, pa] = heading(a.eye, a.at);
     const [yb, pb] = heading(b.eye, b.at);
-    if (a.at.distanceTo(b.at) < 3) {
+    if (a.at.distanceTo(b.at) < 3 || turning) {
       const yaw = ya + wrap(yb - ya) * e;
       const pitch = mix(pa, pb, e);
       const d = mix(a.eye.distanceTo(a.at), b.eye.distanceTo(b.at), e);
@@ -609,9 +632,80 @@ export function mountWorld(host: HTMLDivElement, info: Info): World {
   let place = { i: 0, u: 0, h: 0 };
   let leaving = false;
 
+  // ---------------------------------------------------------------- the signs
+  let signs: (Built & { st: Signs }) | null = null;
+  let links: HTMLElement[] = [];
+  let up = false;
+  /** This flight goes around the signpost: up to the signs or back to the page */
+  let turning = false;
+  const signsFor = (el: HTMLElement) => {
+    const all = Array.from(el.querySelectorAll<HTMLElement>("a"));
+    const words = all.map((a) => a.textContent!.trim());
+    const now = all.findIndex((a) => a.getAttribute("aria-current") === "page");
+    const name = "signs:" + now + words.join();
+    const had = built.get(name);
+    if (had) return had as Built & { st: Signs };
+    const st = new Signs(words, now);
+    st.group.visible = false;
+    scene.add(st.group);
+    const b = { name, place: { at: new T.Vector3(), turn: 0, make: () => st }, st, p: 0, quat: new T.Quaternion(), middle: new T.Vector3() };
+    built.set(name, b);
+    return b;
+  };
+  /** Where to stand in front of the signs */
+  const face = (t: number, out: Pose) => {
+    const { st, quat } = signs!;
+    out.ground.set(COPPER);
+    out.dark = 1;
+    out.wide = st.w;
+    out.over = false;
+    out.lx = 0;
+    out.ly = 0.02;
+    out.at.copy(st.center).applyMatrix4(st.group.matrixWorld);
+    aim(st.yaw + (reduced ? 0 : Math.sin(t * 0.5) * 0.05), st.pitch, out.eye).applyQuaternion(quat);
+    snug(st.hull, st.group.matrixWorld, out, narrow ? 0.86 : 0.6, 0.8);
+    out.eye.multiplyScalar(out.dist).add(out.at);
+  };
+  /** The links lie where the signs are on the screen. */
+  const layLinks = () => {
+    const { st } = signs!;
+    links.forEach((a, k) => {
+      const g = st.signs[k];
+      let [x0, x1, y0, y1] = [W, 0, H, 0];
+      for (let c = 0; c < 4; c++) {
+        v.set(c & 1 ? 0.3 + g.wide : 0.1, c & 2 ? 0.62 : -0.1, 0).applyMatrix4(g.arm.matrixWorld).project(camera);
+        const [x, y] = [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H];
+        [x0, x1, y0, y1] = [Math.min(x0, x), Math.max(x1, x), Math.min(y0, y), Math.max(y1, y)];
+      }
+      a.style.transform = `translate(${(x0 - 8).toFixed(1)}px,${(y0 - 8).toFixed(1)}px)`;
+      a.style.width = (x1 - x0 + 16).toFixed(1) + "px";
+      a.style.height = (y1 - y0 + 16).toFixed(1) + "px";
+    });
+  };
+  const board: World["board"] = (el) => {
+    if (!!el === up || !keys.length || !ready) return;
+    if (el) {
+      signs = signsFor(el);
+      links = Array.from(el.querySelectorAll<HTMLElement>("a"));
+      // Where the visitor looks, turned to the side so that the camera has to walk around it
+      const [yaw] = heading(cam.eye, cam.at);
+      const { group } = signs.st;
+      group.position.set(cam.at.x, 0, cam.at.z);
+      group.rotation.set(0, -(yaw + 1.25), 0);
+      group.updateMatrixWorld(true);
+      signs.quat.copy(group.quaternion);
+    }
+    up = !!el;
+    signs!.st.open(up);
+    takeOff(up ? 1.15 : 0.95);
+    turning = true;
+    floodIn.was.value.copy(cut.ground);
+  };
+
   /** Freeze what is on screen and travel from there to wherever the page is now. */
   const takeOff = (seconds?: number, frozen = false) => {
     copyPose(cut, cam);
+    turning = false;
     if (!frozen) field.freeze();
     flight = 0;
     const l = locate(s);
@@ -624,7 +718,7 @@ export function mountWorld(host: HTMLDivElement, info: Info): World {
     if (!keys.length) return;
     const t = reduced ? 3 : now / 1000;
     const y = window.scrollY;
-    if (reduced || flight < 1) s = y;
+    if (reduced || flight < 1 || up) s = y;
     else if (Math.abs(y - s) > H * 1.5) {
       s = y;
       takeOff();
@@ -635,8 +729,9 @@ export function mountWorld(host: HTMLDivElement, info: Info): World {
     flight = reduced ? 1 : Math.min(1, flight + dt / flightTime);
 
     // Camera
-    stand(i, h, road);
-    if (u > 0) {
+    if (up) face(t, road);
+    else stand(i, h, road);
+    if (u > 0 && !up) {
       copyPose(from, road);
       stand(i + 1, 0, to);
       travel(from, to, u, road, false);
@@ -644,8 +739,9 @@ export function mountWorld(host: HTMLDivElement, info: Info): World {
     if (flight < 1) travel(cut, road, flight, cam, true);
     else copyPose(cam, road);
     const main = u > 0.5 ? i + 1 : i;
-    if (keys[main].name !== now_) turn.a = turn.tip = turn.spin = 0;
-    now_ = keys[main].name;
+    const here = up ? signs!.name : keys[main].name;
+    if (here !== now_) turn.a = turn.tip = turn.spin = 0;
+    now_ = here;
     if (mouse.mode !== "turn") {
       turn.a += turn.spin * dt;
       turn.spin *= Math.exp(-3 * dt);
@@ -670,12 +766,23 @@ export function mountWorld(host: HTMLDivElement, info: Info): World {
     camera.setViewOffset(W, H, -cam.lx * W, -cam.ly * H, W, H);
     camera.updateMatrixWorld();
 
+    // The colour of the menu comes out of the foot of the signpost, and goes from there
+    flood.visible = turning && flight < 1;
+    if (flood.visible) {
+      v.copy(signs!.st.group.position).project(camera);
+      floodIn.at.value.set((v.x + 1) / 2, (v.y + 1) / 2);
+      floodIn.aspect.value = aspect;
+      floodIn.tint.value.copy(road.ground);
+      floodIn.r.value = smooth(flight * 1.25) * Math.hypot(aspect, 1) * 1.25;
+    }
+
     // Air
     ground.copy(cam.ground);
     fog.color.copy(cam.ground);
     fog.near = cam.dist * 1.25 + 1.5;
     fog.far = fog.near + Math.max(12, cam.dist * 1.3);
-    root.toggleAttribute("data-dark", cam.dark > 0.5);
+    // The words on top change when the colour behind them does
+    root.toggleAttribute("data-dark", flood.visible && road.dark !== cut.dark ? flight > 0.34 === road.dark > 0.5 : cam.dark > 0.5);
     floorIn.eye.value.copy(cam.at);
     floorIn.reach.value = Math.max(9, cam.dist * 1.35);
     floorIn.ink.value.set(0x20211e).lerp(css.set(0xffffff), cam.dark);
@@ -704,7 +811,18 @@ export function mountWorld(host: HTMLDivElement, info: Info): World {
     // Between two steps of one section the text stays, so nothing may pass on its side of the screen
     const text = u > 0 && flight === 1 && keys[i].sec === keys[i + 1].sec ? -Math.sign(cam.lx) : 0;
     for (const b of built.values()) {
-      const live = current.has(b.name) || (flight < 1 && before.has(b.name));
+      if (b === signs) {
+        b.p = up || (flight < 1 && b.p > 0) ? 1 : 0;
+        b.st.group.visible = b.p > 0;
+        if (!b.p) continue;
+        const f = blank(t, dt, 1, sec);
+        frames.set(b.name, f);
+        b.st.tick(f);
+        b.st.group.updateMatrixWorld(true);
+        if (up) layLinks();
+        continue;
+      }
+      const live = !up && (current.has(b.name) || (flight < 1 && before.has(b.name)));
       let near = live ? 1 - smooth((cam.eye.distanceTo(b.middle) - cam.dist * 1.15) / (now_ === "street" ? 45 : 11)) : 0;
       if (text && near) {
         v.copy(b.middle).project(camera);
@@ -755,7 +873,7 @@ export function mountWorld(host: HTMLDivElement, info: Info): World {
         z = (on - 1) * 160;
       }
       if (flight < 1) on *= smooth((flight - 0.5) / 0.4);
-      if (leaving) on = 0;
+      if (leaving || up) on = 0;
       const at = clamp((u > 0.5 ? i + 1 : i) - o.first, 0, o.last - o.first);
       if (at !== o.at) {
         o.at = at;
@@ -802,7 +920,7 @@ export function mountWorld(host: HTMLDivElement, info: Info): World {
     veilIn.on.value = words * (narrow ? 1 : 0.92);
     // The same behind the menu, where something tall stands
     const { sky } = veilIn;
-    sky.value.z += ((built.get(now_)?.st.rises ? 0.96 : 0) - sky.value.z) * damp(6, dt);
+    sky.value.z = flood.visible ? 0 : sky.value.z + ((built.get(now_)?.st.rises ? 0.96 : 0) - sky.value.z) * damp(6, dt);
     sky.value.x = 1 - (narrow ? 92 : 112) / H;
     sky.value.y = 1 - (narrow ? 50 : 62) / H;
     veil.visible = words > 0.002 || sky.value.z > 0.002;
@@ -830,8 +948,8 @@ export function mountWorld(host: HTMLDivElement, info: Info): World {
     }
 
     // Beads
-    const A = get(keys[i].name);
-    const B = u > 0 ? get(keys[i + 1].name) : null;
+    const A = up ? signs : get(keys[i].name);
+    const B = u > 0 && !up ? get(keys[i + 1].name) : null;
     if (A) {
       lay("a", A, frames.get(A.name) ?? blank(t, dt, A.p, sec));
       bead.grow.value = Math.min(1, A.p * 1.5);
@@ -858,7 +976,7 @@ export function mountWorld(host: HTMLDivElement, info: Info): World {
 
     // The shadows of every second frame are enough
     beat = !beat;
-    renderer.shadowMap.needsUpdate = key.shadow.intensity > 0 && (beat || !!keys[place.i] && !!built.get(keys[place.i].name)?.st.quick);
+    renderer.shadowMap.needsUpdate = key.shadow.intensity > 0 && (beat || !!A?.st.quick);
     renderer.render(scene, camera);
   };
   let beat = false;
@@ -880,8 +998,8 @@ export function mountWorld(host: HTMLDivElement, info: Info): World {
     if (document.hidden || !ready) return;
     // An article on its sheet of paper covers the world: nothing to draw
     const r = sheet?.getBoundingClientRect();
-    root.toggleAttribute("data-sheet", !!r && r.top < 70 && r.bottom > 70);
-    if (r && r.top <= 0 && r.bottom >= H) {
+    root.toggleAttribute("data-sheet", !up && !!r && r.top < 70 && r.bottom > 70);
+    if (r && r.top <= 0 && r.bottom >= H && !up && !(turning && flight < 1)) {
       last = now;
       return;
     }
@@ -994,6 +1112,8 @@ export function mountWorld(host: HTMLDivElement, info: Info): World {
     if (fly) {
       before = current;
       leaving = false;
+      if (up) signs!.st.open(false);
+      up = false;
       for (const o of secs) o.on = -1;
     }
     read();
@@ -1033,6 +1153,12 @@ export function mountWorld(host: HTMLDivElement, info: Info): World {
       idle(next);
     };
     idle(next);
+    // The signs too, where there is a button for them
+    idle(() => {
+      const menu = document.querySelector<HTMLElement>(".menu");
+      const el = menu?.querySelector<HTMLElement>(".board");
+      if (!dead && el && menu!.offsetParent) renderer.compileAsync(signsFor(el).st.group, camera, scene).catch(() => {});
+    });
   };
   let dead = false;
   raf = requestAnimationFrame(loop);
@@ -1096,6 +1222,11 @@ export function mountWorld(host: HTMLDivElement, info: Info): World {
     go,
     leave() {
       leaving = true;
+      if (up) signs!.st.chosen = signs!.st.hot;
+    },
+    board,
+    point(k) {
+      if (up && signs!.st.chosen < 0) signs!.st.hot = k;
     },
     clearInk() {
       const st = built.get(now_)?.st;

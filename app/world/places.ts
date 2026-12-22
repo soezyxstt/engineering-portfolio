@@ -1,7 +1,8 @@
 import * as T from "three";
 import { Writer } from "./arm";
 import { Count, Hero } from "./letters";
-import { Beam, Chladni, Exchanger, Phase, Piston, Signal, SliderCrank } from "./lab";
+import { Beam, Chladni, Exchanger, SliderCrank } from "./lab";
+import { Maths } from "./maths";
 import { Gallery, Loop, Street, Torus, Turntable, Wind } from "./rooms";
 import { Book, Conveyor, Layers, Templates, TiltTest, Voting } from "./projects";
 import { Rocket } from "./sky";
@@ -35,13 +36,11 @@ const PROJECTS: Record<string, Spot> = {
   "iiot-conveyor": [30.5, 0, -75.4, 0],
 };
 const LAB: readonly (readonly [string, () => Station])[] = [
+  ["maths", () => new Maths()],
   ["exchanger", () => new Exchanger()],
-  ["piston", () => new Piston()],
   ["vibration", () => new Chladni()],
-  ["signal", () => new Signal()],
   ["crank", () => new SliderCrank()],
   ["beam", () => new Beam()],
-  ["phase", () => new Phase()],
 ];
 
 /** Next to something, in its own directions. */
