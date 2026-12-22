@@ -28,12 +28,12 @@ type About = {
 export const about = {
   bio: [
     [
-      "I'm a mechanical engineering graduate from Institut Teknologi Bandung who builds software for education, community organizations, and industrial systems. I founded Zyx Academy, delivered web applications for clients, and built a laboratory robot students can control from a browser.",
-      "Saya lulusan Teknik Mesin Institut Teknologi Bandung yang membangun software untuk pendidikan, organisasi komunitas, dan sistem industri. Saya mendirikan Zyx Academy, mengerjakan aplikasi web untuk klien, dan membangun robot laboratorium yang bisa dikendalikan mahasiswa lewat browser.",
+      "Mechanical engineering graduate from Institut Teknologi Bandung who builds software for education, community organizations, and industrial systems. That includes founding Zyx Academy, delivering web applications for clients, and writing the motion control and browser interface for a laboratory robot.",
+      "Lulusan Teknik Mesin Institut Teknologi Bandung yang membangun software untuk pendidikan, organisasi komunitas, dan sistem industri. Mulai dari mendirikan Zyx Academy, mengerjakan aplikasi web untuk klien, hingga mengembangkan kendali gerak dan antarmuka browser untuk robot laboratorium.",
     ],
     [
-      "Alongside engineering, I've taught STEM and major-specific university courses to 100+ students. Teaching shows me where learners get stuck, which directly shapes the tools, platforms, and study materials I build.",
-      "Di luar itu, saya mengajar mata kuliah STEM dan mata kuliah jurusan kepada lebih dari 100 mahasiswa. Dari kelas-kelas itu saya melihat langsung bagian mana yang sering membingungkan, lalu menjadikannya acuan saat merancang alat dan materi belajar.",
+      "Teaching shows where people get stuck and shapes the tools and study materials that follow.",
+      "Mengajar memperlihatkan bagian yang sering membingungkan dan menjadi acuan dalam membuat alat bantu serta materi belajar.",
     ],
   ],
   facts: [

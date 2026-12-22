@@ -26,7 +26,7 @@ Read "Writing an article" in `README.md` for the commands, front matter and comp
 - **Visuals.** Give every main section a figure where one helps, and make it interactive when changing a value teaches something. Label simulated data as simulated in the figure and its caption. Every figure needs a caption and alt text or an `aria-label`.
 - **Language.** Write plain, natural prose without em dashes. When both languages exist, keep facts, figures and structure the same, but write each one naturally instead of translating word for word.
 - **Privacy.** The repository is public. Do not add source documents such as the thesis PDF, or signatures, ID numbers and other personal data.
-- **Sculptures.** They stay alive behind the content and clear of text. If they get in the way, fix the overlap; do not remove or freeze them. See `DESIGN.md`.
+- **The 3D world.** It stays alive around the content and clear of text. If a scene gets in the way, move the camera or the scene; do not remove or freeze it. Every scene has to explain the text next to it. See `DESIGN.md`.
 
 Before publishing, run `bun run lint` and `bun run build`, then check both languages at desktop and phone widths: every control works, nothing overflows, no console errors. New articles stay drafts until Adi has read them.
 

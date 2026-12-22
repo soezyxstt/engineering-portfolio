@@ -1,13 +1,38 @@
 # Portfolio
 
-The name spans the first screen and the SCARA arm writes underneath it. Visitors can open any featured project from that screen. Mouse hover and keyboard focus swap the arm for the project's screenshot. On smaller screens, show previews inline.
+The site is one 3D world, and a page is a walk through it. Scrolling moves the visitor forwards, sideways or upwards from one scene to the next. The words stay flat, still and readable; everything that can be shown as an object is one.
 
-Use a warm white background, graphite text and copper accents sampled from the stator. Copper fills the whole field once per page, in the contact section. Each featured project has its own light tint, used on its home panel and its case study. Use Manrope in sentence case, large and tight for names and titles. Keep edges straight and let spacing separate content. Avoid dark panels, purple, badges, pills, eyebrow headings and decorative technical labels.
+The walk starts at the SCARA arm, which writes "Adi" on its plate in front of the full name in solid letters. Visitors can draw with the arm, knock letters over, or go straight to a featured project from the first screen.
 
-The 28 sculptures are the thread through the site: they fly from one formation to the next as you scroll, gather around whatever picture you point at, and close and open the iris between pages. Do not remove or freeze them to solve a layout problem.
+## What stands in the world
 
-They live behind the content at reduced opacity (`--swarm`), so pictures, text and controls always sit on top. A sculpture also shrinks to fit its distance from the nearest words and leaves before touching them. Only the iris between pages comes to the front. Give each section one formation and room for it.
+Every scene explains the text next to it. If it explains nothing, it does not belong here.
 
-Sections have depth: a covered project panel falls back, and an arriving section tips up into place. Pages change through the iris, in copper or the colour of the project it opens. The arm uses the real robot's dimensions (100 mm and 70 mm links) and real inverse kinematics.
+- **Projects** stand behind their real screenshot, with a machine that shows what the product does: a textbook where every page brings another surface over the z, y and x axes (Zyx Academy), one set of blocks that becomes four templates (Tampiloka), ballots that land on equal stacks (Pamoka Garut), the tilted base with and without gravity compensation (SCARA), the sorting conveyor (IIoT). The other projects stand in a stream of air. Architecture is a rack with one shelf per layer.
+- **Teaching** is a lecture hall where every idea reaches every seat, followed by seven phenomena, one for each course, computed live from their equations: a shell-and-tube heat exchanger, isentropic compression, plate vibration, filtering, a slider-crank, a bending beam and a phase portrait. A slider changes one value.
+- **About** is a loop of building, teaching, leading and iterating. **Blog** is a booster that lands on its own thrust and takes off again, with its height and speed next to it. The pointer is a gust of wind it has to correct. An article can have a scene of its own: the one about the two-link arm keeps the configuration space of that arm. **Contact** is a whispering gallery, cut open: two people stand in the focal points of an ellipsoid, and what one of them says leaves in every direction and arrives at the other all at once, because every way over the wall is equally long. Two ways are drawn, the pointer moves one of them, and the grains that run along them always arrive together. It has no labels. It is the only full field of copper.
 
-Use native scrolling. Preserve reduced-motion support, keyboard access and the still image for browsers without WebGL.
+The same few thousand beads take every role in turn. They travel with the visitor and become votes, heat, gas, students, exhaust or sound. Do not add decoration that floats without a reason, and do not remove or freeze the world to solve a layout problem: move the camera or the scene.
+
+## Words
+
+- Let the scene speak. Never write a sentence that retells what the 3D shows or how to use it.
+- Context belongs on the scene: the name of a phenomenon stands above its model, and values stand on the part they describe ("90 °C" at the nozzle).
+- Write about what is built and what it does for people. Avoid "I" and "saya".
+
+## Look
+
+Use a warm white background, graphite text and copper accents sampled from the stator. Each featured project has its own light tint, used for the ground around it on the home page and in its case study. Use Manrope in sentence case, large and tight for names and titles. Keep edges straight and let spacing separate content. Avoid dark panels, purple, badges, pills, eyebrow headings and decorative technical labels.
+
+Materials are few: aluminium, graphite, steel, copper and white beads on an optical table with a grid of holes. Copper marks what matters in a scene.
+
+## Rules for the walk
+
+- The text of a stop is on one side and its scene on the other. On a phone the scene is above and the text below. The ground closes softly behind the words, so nothing in the world runs through them. This veil is drawn inside the 3D picture, not with CSS.
+- The visitor stands still long enough to read. Text that is taller than its panel moves while they stand there.
+- Scenes close up like an exploded drawing as the visitor comes near. The copper line on the floor shows the way while walking and is gone while reading.
+- Articles lie on a sheet of paper that covers the world.
+- Never show an invented number or result as a fact. Values on a scene come from its equations or from a source, and the voting scene keeps its stacks equal. The arm uses the real robot's dimensions (100 mm and 70 mm links) and real inverse kinematics.
+- The first load shows its progress: a two-link arm draws a circle while pictures, models and shaders get ready. The world opens only when all of it can be shown without a hitch.
+- Scrolling has to stay at 60 frames per second on a laptop with integrated graphics. Measure before and after adding a scene.
+- Use native scrolling. Preserve reduced motion (no travel, scenes stand finished), keyboard access (Tab walks through the world), and the plain page with pictures for browsers without WebGL.

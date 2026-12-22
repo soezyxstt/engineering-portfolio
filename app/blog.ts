@@ -18,6 +18,8 @@ export type Post = {
   updated?: string;
   tags: string[];
   cover?: string;
+  /** The scene that stands next to the title, a name from app/world/places.ts */
+  scene?: string;
   draft: boolean;
   minutes: number;
   body: string;
@@ -55,6 +57,7 @@ function read(slug: string, lang: Lang): Post | null {
     updated: data.updated ? day(data.updated, where) : undefined,
     tags: (data.tags ?? []).map(String),
     cover: data.cover ? String(data.cover) : undefined,
+    scene: data.scene ? String(data.scene) : undefined,
     draft: data.draft === true,
     minutes: Math.max(1, Math.round(words / 200)),
     body: content,
