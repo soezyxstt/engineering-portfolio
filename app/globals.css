@@ -1295,6 +1295,406 @@ figcaption {
   color: var(--soft);
 }
 
+/* Figures drawn for an article */
+.prose figcaption p {
+  max-width: none;
+  margin: 0;
+}
+.fig {
+  display: grid;
+  overflow-x: clip;
+  gap: 20px;
+  padding: 24px;
+  background: var(--stone);
+  font-size: 16px;
+  line-height: 1.45;
+}
+.fig.duo {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 24px 40px;
+}
+.fig.duo > div {
+  display: grid;
+  gap: 14px;
+}
+.fig.pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.fig p {
+  max-width: none;
+  font-weight: 650;
+}
+.fig svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.fig svg.cap {
+  max-width: 600px;
+  margin-inline: auto;
+}
+.fig svg text {
+  fill: var(--ink);
+  font-size: 11px;
+  font-weight: 620;
+}
+.fig svg text.s {
+  font-size: 9px;
+}
+.fig svg text.m {
+  fill: var(--soft);
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+}
+.f-axis,
+.f-grid {
+  stroke: #cbc8bd;
+}
+.f-axis,
+.f-grid,
+.f-dash,
+.f-sight,
+.f-arc,
+.f-span,
+.f-arrow,
+.f-line,
+.f-ref,
+.f-cross {
+  fill: none;
+}
+.f-dash {
+  stroke: #8f8d82;
+  stroke-width: 0.8;
+}
+.f-span {
+  stroke: var(--copper);
+  stroke-width: 2;
+}
+.f-arc {
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+.f-arc.hot,
+.f-arrow {
+  stroke: var(--copper);
+  stroke-width: 1.8;
+}
+.f-sight {
+  stroke: var(--copper);
+  stroke-width: 1.4;
+  stroke-dasharray: 3 4;
+}
+.f-fill {
+  fill: #bd3f141f;
+}
+.f-hot {
+  fill: var(--copper);
+  stroke: var(--stone);
+  stroke-width: 1.5;
+}
+.f-arm line {
+  stroke: var(--ink);
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+.f-arm .two {
+  stroke: #85867d;
+}
+.f-arm circle {
+  fill: var(--paper);
+}
+.f-arm circle:first-of-type {
+  r: 3px;
+}
+.f-arm circle {
+  r: 2.6px;
+}
+.f-line {
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.f-line.hot {
+  stroke: var(--copper);
+}
+.f-line.mute {
+  stroke: #77786f;
+}
+.f-line.pale {
+  stroke: #b5b3a8;
+  stroke-width: 1;
+}
+.f-line.dash {
+  stroke-dasharray: 5 5;
+}
+.f-ref {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+.f-cross {
+  stroke: var(--ink);
+}
+.f-dot {
+  stroke: var(--stone);
+  stroke-width: 2;
+}
+.f-dot.hot {
+  fill: var(--copper);
+}
+.f-dot.mute {
+  fill: #77786f;
+}
+.f-dot.ink,
+.f-pin {
+  fill: var(--ink);
+}
+.f-ring {
+  fill: var(--paper);
+  stroke: #aaa79b;
+}
+.f-tilt .plate {
+  fill: #c2bfb3;
+}
+.f-tilt .base {
+  fill: #6c6d65;
+}
+.f-tilt .one {
+  fill: var(--ink);
+}
+.f-tilt .two {
+  fill: #85867d;
+}
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+}
+.prose .keys {
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+}
+.prose .keys li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+}
+.keys i {
+  width: 20px;
+  border-top: 3px solid #77786f;
+}
+.keys i.hot {
+  border-color: var(--copper);
+}
+.keys i.pale {
+  border-color: #b5b3a8;
+}
+.keys i.dash {
+  border-top-style: dashed;
+}
+.keys i.ref {
+  border-top: 2px dashed var(--ink);
+}
+.keys i.dot {
+  width: 11px;
+  height: 11px;
+  border: 0;
+  border-radius: 50%;
+  background: #77786f;
+}
+.keys i.dot.hot {
+  background: var(--copper);
+}
+.readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  font-variant-numeric: tabular-nums;
+}
+.readout b {
+  font-weight: 680;
+}
+.slide {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.slide input {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  accent-color: var(--copper);
+}
+.slide b {
+  width: 3ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.fig button {
+  width: fit-content;
+  padding-block: 6px;
+  border-bottom: 1.5px solid currentColor;
+  font-weight: 650;
+}
+.switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+}
+.fig .switch button {
+  border-color: transparent;
+  color: var(--soft);
+}
+.fig .switch button[aria-pressed="true"] {
+  border-color: var(--copper);
+  color: var(--ink);
+}
+.dots {
+  display: grid;
+}
+.dots .row {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+}
+.dots .track {
+  position: relative;
+  height: 68px;
+}
+.dots .track > .tick {
+  position: absolute;
+  inset-block: 0;
+  border-left: 1px solid #cbc8bd;
+}
+.dots .mark {
+  position: absolute;
+  inset: 13px 0 auto;
+  height: 20px;
+}
+.dots .mark.hot {
+  top: 36px;
+}
+.dots .sd {
+  position: absolute;
+  top: 9px;
+  height: 2px;
+  background: #77786f;
+}
+.dots .pt {
+  position: absolute;
+  top: 4px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: 50%;
+  background: #77786f;
+}
+.dots .hot :is(.sd, .pt) {
+  background: var(--copper);
+}
+.dots small {
+  position: absolute;
+  padding-left: 9px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.dots .scale .track {
+  height: 24px;
+}
+.dots .scale small {
+  padding: 0;
+  color: var(--soft);
+  white-space: nowrap;
+}
+.fig summary {
+  width: fit-content;
+  font-weight: 650;
+  cursor: pointer;
+}
+.fig details table {
+  margin-top: 12px;
+}
+.bars {
+  font-variant-numeric: tabular-nums;
+}
+.bars > div > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+.bars i {
+  min-width: 2px;
+  height: 22px;
+  border-radius: 0 4px 4px 0;
+  background: #77786f;
+  transition: width 0.45s var(--ease);
+}
+.bars i.hot {
+  background: var(--copper);
+}
+.bars b {
+  white-space: nowrap;
+}
+.prose .loop {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 26px 28px;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.prose .loop li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  margin: 0;
+  padding-top: 14px;
+  border-top: 3px solid var(--ink);
+}
+.loop li::after {
+  content: "";
+  position: absolute;
+  top: -7px;
+  right: -20px;
+  width: 9px;
+  height: 9px;
+  border: solid var(--ink);
+  border-width: 2px 2px 0 0;
+  rotate: 45deg;
+}
+.loop span {
+  font-size: 15px;
+  color: var(--soft);
+}
+.prose .loop li:is(.hot, .again) {
+  border-color: var(--copper);
+}
+.prose .loop li.again {
+  border-top-style: dashed;
+}
+.photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.prose .photos figure {
+  margin: 0;
+}
+.photos img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  object-fit: cover;
+}
+
 /* Contact: a full copper field behind the sculptures */
 footer {
   position: relative;
@@ -1892,6 +2292,26 @@ footer :focus-visible {
     grid-template-columns: minmax(0, 1fr);
     margin-inline: calc(var(--gutter) * -1);
     padding-inline: var(--gutter);
+  }
+  .fig {
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+  }
+  .fig:is(.duo, .pair) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .photos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fig svg.broad {
+    width: 560px;
+  }
+  .dots .row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .prose .loop {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .prose pre {
     margin-inline: calc(var(--gutter) * -1);

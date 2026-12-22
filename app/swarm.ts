@@ -34,7 +34,7 @@ const TEXT =
   "h1,h2,h3,p,dt,dd,li>span,cite,blockquote,small,strong,button,label,output,figcaption,time,pre,table," +
   ".primary,.crumb,.strip a,.strip span,.masthead a,.project>span,.tile>span,.what>span,.rows a>span," +
   ".builds a>span,.courses a>span,.posts a>span,.meta>*,.mail,.resumes,.tags>span,.toc a,.next-project span," +
-  ".telemetry,.hint,.armik,.prose li,.role,.org";
+  ".telemetry,.hint,.armik,.fig,.katex-display,.prose li,.role,.org";
 const PANEL = ".feature,.band";
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
