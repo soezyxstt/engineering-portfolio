@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import {
@@ -8,13 +8,14 @@ import {
   ArrowRight,
   Download,
   MapPin,
-  Menu,
 } from "lucide-react";
 import { projects, type Project } from "../projects";
 import { copy } from "../copy";
 import { about, teaching, ui } from "../about";
-import Model from "../Model";
+import { labs } from "../labs";
 import ExperienceList from "../ExperienceList";
+import SiteMenu from "../SiteMenu";
+import { ArmControls, Compensation, Lab, LabLabels, Tags, TemplateName, Walk } from "../Panels";
 import { BlogIndex, PostPage, PostRows } from "../BlogViews";
 import { allPosts, findPost, LANGS, postsFor, SITE } from "../blog";
 import logo from "../icon.svg";
@@ -207,12 +208,9 @@ export default async function Page(props: Props) {
           {c.contact}
           <ArrowUpRight size={17} />
         </a>
-        <details>
-          <summary aria-label={c.menu}>
-            <Menu />
-          </summary>
-          <div>{links}</div>
-        </details>
+        <SiteMenu open={c.openMenu} close={c.closeMenu}>
+          {links}
+        </SiteMenu>
       </header>
       <main>
         {section === "detail" && p ? (
@@ -231,87 +229,127 @@ export default async function Page(props: Props) {
           <Home i={i} c={c} home={home} />
         )}
       </main>
-      <footer id="contact" data-chapter={c.contact}>
-        <div className="world-slot" data-world="orbit" />
-        <h2 data-reveal="up">{c.talk}</h2>
-        <p data-reveal="up" style={{ "--d": "70ms" } as CSSProperties}>
-          {c.invite}
-        </p>
-        <a
-          className="mail"
-          href="mailto:soezyxst@gmail.com"
-          data-reveal="up"
-          style={{ "--d": "130ms" } as CSSProperties}
-        >
-          soezyxst@gmail.com <ArrowUpRight />
-        </a>
-        <div
-          className="resumes"
-          data-reveal="up"
-          style={{ "--d": "190ms" } as CSSProperties}
-        >
-          Resume (PDF)
-          {resumes.map(({ language, href }) => (
-            <a
-              key={language}
-              download
-              href={href}
-              hrefLang={language.toLowerCase()}
-              aria-label={"Resume " + language + " (PDF)"}
-            >
-              {language}
-              <Download size={15} aria-hidden />
+      <footer
+        id="contact"
+        className="stop"
+        data-chapter={c.contact}
+        data-stop={"contact:" + LANGS[i]}
+        data-tint="#bd3f14"
+        data-dark=""
+        style={{ "--len": 130 } as CSSProperties}
+      >
+        <div className="panel">
+          <div className="inner">
+            <h2 className="cast">{c.talk}</h2>
+            <p>{c.invite}</p>
+            <a className="mail" href="mailto:soezyxst@gmail.com">
+              soezyxst@gmail.com <ArrowUpRight />
             </a>
-          ))}
-        </div>
-        <div className="strip">
-          © Adi Haditya Nursyam
-          <div />
-          <a href="#top">
-            {c.top}
-            <ArrowUp />
-          </a>
+            <div className="resumes">
+              Resume (PDF)
+              {resumes.map(({ language, href }) => (
+                <a
+                  key={language}
+                  download
+                  href={href}
+                  hrefLang={language.toLowerCase()}
+                  aria-label={"Resume " + language + " (PDF)"}
+                >
+                  {language}
+                  <Download size={15} aria-hidden />
+                </a>
+              ))}
+            </div>
+            <Social />
+            <div className="end">
+              © Adi Haditya Nursyam
+              <a href="#top">
+                {c.top}
+                <ArrowUp size={16} aria-hidden />
+              </a>
+            </div>
+          </div>
         </div>
       </footer>
     </>
   );
 }
 
+const Social = () => (
+  <div className="social">
+    <a href="https://github.com/soezyxstt">
+      GitHub <ArrowUpRight size={15} aria-hidden />
+    </a>
+    <a href="https://www.linkedin.com/in/adihnursyam/">
+      LinkedIn <ArrowUpRight size={15} aria-hidden />
+    </a>
+  </div>
+);
+
 type View = { i: number; c: C; home: string };
 
-function Shot({
-  p,
-  eager,
-  world,
+// The colour of the ground around each project
+const TINTS: Record<string, string> = {
+  zyx: "#d9e2f4",
+  tampiloka: "#cfe6d3",
+  pamoka: "#ecd9b8",
+  scara: "#f0c9b4",
+};
+
+/** One place on the walk: a stretch of page, and the text that stands in front of the scene. */
+function Stop({
+  id,
+  chapter,
+  at,
+  view,
+  side = "left",
+  len = 130,
+  tint,
+  spin,
+  className = "",
+  outside,
+  children,
 }: {
-  p: Project;
-  eager?: boolean;
-  world?: string;
+  id?: string;
+  chapter?: string;
+  /** Name of the place, or of several separated by spaces. See app/world/places.ts */
+  at: string;
+  view?: string;
+  side?: "left" | "right" | "full";
+  /** Length of the stretch in percent of the screen height */
+  len?: number;
+  tint?: string;
+  spin?: boolean;
+  className?: string;
+  /** Labels on the scene and pictures for browsers without WebGL */
+  outside?: ReactNode;
+  children: ReactNode;
 }) {
   return (
-    <div className={"shot " + p.slug} data-world={world}>
-      {p.image && (
-        <Image
-          src={p.image}
-          alt=""
-          width={1440}
-          height={900}
-          loading={eager ? "eager" : undefined}
-        />
-      )}
-    </div>
+    <section
+      className={"stop " + className}
+      id={id}
+      data-chapter={chapter}
+      data-stop={at}
+      data-view={view}
+      data-side={side}
+      data-tint={tint}
+      data-spin={spin ? "true" : undefined}
+      style={{ "--len": len, "--tint": tint } as CSSProperties}
+    >
+      <div className="panel">
+        <div className="inner">{children}</div>
+      </div>
+      {outside}
+    </section>
   );
 }
 
-const Arm = ({ c }: { c: C }) => (
-  <Model
-    label={c.model}
-    guide={c.draw}
-    erase={c.erase}
-    collapse={c.collapse}
-    expand={c.expand}
-  />
-);
+/** Only shown when there is no 3D world to stand in. */
+const Still = ({ src, eager }: { src?: string; eager?: boolean }) =>
+  src ? (
+    <Image className="still" src={src} alt="" width={1440} height={900} loading={eager ? "eager" : "lazy"} />
+  ) : null;
 
 function Back({ href, label }: { href: string; label: string }) {
   return (
@@ -322,17 +360,30 @@ function Back({ href, label }: { href: string; label: string }) {
   );
 }
 
+function Facts({ items, i }: { items: readonly { label: readonly string[]; value: readonly string[] }[]; i: number }) {
+  return (
+    <dl className="facts">
+      {items.map((f) => (
+        <div key={f.label[0]}>
+          <dt>{f.label[i]}</dt>
+          <dd>{f.value[i]}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 function Testimonials() {
   return (
     <div className="cards" lang="id">
-      <blockquote data-reveal="up" style={{ "--d": "60ms" } as CSSProperties}>
+      <blockquote>
         “Materi yang diajarin nya juga mudah buat dipahami :D. Di tambah kak Adi
         yang super sabar dan super baik buat ngajarin suatu hal pelan-pelan.”
         <cite>
           Yomi Gita <span>MS’24 / Bandung</span>
         </cite>
       </blockquote>
-      <blockquote data-reveal="up" style={{ "--d": "160ms" } as CSSProperties}>
+      <blockquote>
         “malah bikin aku lebih berani nanya belajar dan akhirnya paham... he
         really makes sure you actually learn, bukan cuma ngapalin soal dan
         catatan :D”
@@ -344,250 +395,212 @@ function Testimonials() {
   );
 }
 
+const Arm = ({ c }: { c: C }) => (
+  <ArmControls label={c.model} guide={c.draw} erase={c.erase} collapse={c.collapse} expand={c.expand} />
+);
+
+const labels = (slug: string, c: C) => (slug === "tampiloka" ? <TemplateName names={c.templates} /> : slug === "scara" ? <Tags count={1} /> : null);
+
+const Loop = ({ c }: { c: C }) => (
+  <>
+    {c.loop.map((word, k) => (
+      <span className="pin" data-pin={k} key={word} aria-hidden="true">
+        {word}
+      </span>
+    ))}
+    <Image className="still portrait" src="/me_photo.jpeg" alt="Adi Haditya Nursyam" width={852} height={1516} />
+  </>
+);
+
 function Home({ i, c, home }: View) {
   const posts = postsFor(LANGS[i]).slice(0, 3);
   return (
     <>
-      <section className="showcase" id="hero" data-chapter={c.selected}>
-        <h1 aria-label="Adi Haditya Nursyam">
-          {["Adi", "Haditya", "Nursyam"].map((word, n) => (
+      <Stop
+        id="hero"
+        chapter="Adi Haditya Nursyam"
+        at="hero"
+        side="full"
+        len={130}
+        className="hero"
+        outside={<Still src="/arm.webp" eager />}
+      >
+        <h1 className="cast" aria-label="Adi Haditya Nursyam">
+          {["Adi", "Haditya", "Nursyam"].map((word) => (
             <span key={word} aria-hidden="true">
-              <span style={{ "--d": `${n * 90}ms` } as CSSProperties}>{word}</span>
+              {word}
             </span>
           ))}
         </h1>
-        <p className="intro">{c.intro}</p>
-        <section id="work" aria-label={c.selected}>
-          {featured.map((item) => (
-            <a className="project" key={item.slug} href={href(home, item)}>
-              <span>{item.name}</span>
-              <Shot p={item} />
-            </a>
-          ))}
-        </section>
-        <Arm c={c} />
-      </section>
-      <div className="strip">
-        <span>
-          <MapPin size={16} aria-hidden /> Bandung, Indonesia
-        </span>
-        <div />
-        <a href="https://github.com/soezyxstt">
-          GitHub <ArrowUpRight aria-hidden />
-        </a>
-        <a href="https://www.linkedin.com/in/adihnursyam/">
-          LinkedIn <ArrowUpRight aria-hidden />
-        </a>
-      </div>
-
-      <section
-        className="features"
-        id="projects"
-        aria-label={c.selected}
-        data-chapter={c.work}
-      >
-        {featured.map((item) => (
-          <div className={"feature tint-" + item.slug} key={item.slug}>
-            <div className="feature-text">
-              <h2>
-                <a href={href(home, item)}>{item.name}</a>
-              </h2>
-              <div>
-                <p>{item.summary[i]}</p>
-                <small>
-                  {item.category[i]}, {year(item, c)}
-                </small>
-                <a
-                  className="primary"
-                  href={href(home, item)}
-                  aria-label={c.view + ": " + item.name}
-                >
-                  {c.view}
-                  <ArrowRight size={17} aria-hidden />
-                </a>
-              </div>
+        <div className="foot">
+          <div>
+            <p className="intro">{c.intro}</p>
+            <div className="social">
+              <span>
+                <MapPin size={15} aria-hidden /> Bandung, Indonesia
+              </span>
+              <Social />
             </div>
-            <a
-              className="feature-shot"
-              href={href(home, item)}
-              tabIndex={-1}
-              aria-hidden="true"
-            >
-              <Shot p={item} world="ring" />
-            </a>
           </div>
-        ))}
-      </section>
+          <Arm c={c} />
+          <nav className="jumps" aria-label={c.selected}>
+            {featured.map((p) => (
+              <a key={p.slug} href={"#" + p.slug}>
+                {p.name}
+              </a>
+            ))}
+          </nav>
+        </div>
+      </Stop>
 
-      <section className="block" id="more-work" data-chapter={c.more}>
-        <div className="heading">
-          <h2 data-reveal="up">{c.more}</h2>
-          <div className="world-slot" data-world="grid" />
-          <a className="primary" href={home + "work/"}>
-            {c.seeAll} ({projects.length})
+      {featured.map((p, k) => (
+        <Stop
+          key={p.slug}
+          id={p.slug}
+          chapter={p.name}
+          at={p.slug}
+          side={k % 2 ? "right" : "left"}
+          tint={TINTS[p.slug]}
+          len={138}
+          className="project"
+          outside={
+            <>
+              {labels(p.slug, c)}
+              <Still src={p.image} />
+            </>
+          }
+        >
+          <h2>
+            <a href={href(home, p)}>{p.name}</a>
+          </h2>
+          <p className="sum">{p.summary[i]}</p>
+          <small>
+            {p.category[i]}, {year(p, c)}
+          </small>
+          <a className="primary" data-open href={href(home, p)} aria-label={c.view + ": " + p.name}>
+            {c.view}
             <ArrowRight size={17} aria-hidden />
           </a>
-        </div>
-        <div className="grid">
-          {cases.map((item, idx) => (
-            <a
-              className="tile"
-              key={item.slug}
-              href={href(home, item)}
-              data-reveal="curtain"
-              style={{ "--d": `${(idx % 3) * 75}ms` } as CSSProperties}
-            >
-              <Shot p={item} />
-              <span>{item.name}</span>
-              <small>
-                {item.category[i]}, {year(item, c)}
-              </small>
-            </a>
+          {p.slug === "scara" && <Compensation label={c.compensation} />}
+        </Stop>
+      ))}
+
+      <Stop id="more-work" chapter={c.more} at={cases.map((p) => p.slug).join(" ")} len={cases.length * 52 + 40}>
+        <h2>{c.more}</h2>
+        <Walk
+          items={cases.map((p) => ({
+            title: p.name,
+            meta: p.category[i] + ", " + year(p, c),
+            body: p.summary[i],
+            href: href(home, p),
+            cta: c.view,
+          }))}
+        />
+        <a className="primary quiet" href={home + "work/"}>
+          {c.seeAll}
+          <ArrowRight size={17} aria-hidden />
+        </a>
+      </Stop>
+
+      <Stop id="about" chapter={ui.about[i]} at="about" len={130} side="right" outside={<Loop c={c} />}>
+        <h2>{ui.about[i]}</h2>
+        <div className="bio">
+          {about.bio.map((b) => (
+            <p key={b[0]}>{b[i]}</p>
           ))}
         </div>
-      </section>
+        <a className="primary" href={home + "about/"}>
+          {c.moreAbout}
+          <ArrowRight size={17} aria-hidden />
+        </a>
+      </Stop>
 
-      <section className="block band about" id="about" data-chapter={ui.about[i]}>
-        <figure className="portrait" data-reveal="curtain" data-parallax="" data-world="ring">
-          <Image
-            src="/me_photo.jpeg"
-            alt="Adi Haditya Nursyam"
-            width={852}
-            height={1516}
-          />
-        </figure>
-        <div className="about-text">
-          <h2 data-reveal="up">{ui.about[i]}</h2>
-          <div className="bio" data-reveal="up">
-            {about.bio.map((b) => (
-              <p key={b[0]}>{b[i]}</p>
-            ))}
-          </div>
-          <dl className="facts two" data-reveal="up">
-            {about.facts.map((f) => (
-              <div key={f.label[0]}>
-                <dt>{f.label[i]}</dt>
-                <dd>{f.value[i]}</dd>
-              </div>
-            ))}
-          </dl>
-          <a className="primary" href={home + "about/"}>
-            {c.moreAbout}
-            <ArrowRight size={17} aria-hidden />
-          </a>
-        </div>
-      </section>
+      <Stop id="teaching" chapter={c.teaching} at="count" len={130} outside={<Students c={c} />}>
+        <h2>{c.teaching}</h2>
+        <Taught c={c} />
+        <a className="primary" href={home + "teaching/"}>
+          {c.moreTeaching}
+          <ArrowRight size={17} aria-hidden />
+        </a>
+      </Stop>
 
-      <section className="block" id="teaching" data-chapter={c.teaching}>
-        <div className="heading">
-          <h2 data-reveal="up">{c.teaching}</h2>
-          <a className="primary" href={home + "teaching/"}>
-            {c.moreTeaching}
-            <ArrowRight size={17} aria-hidden />
-          </a>
-        </div>
-        <Taught c={c} world="wave" />
+      <Stop id="lab" chapter={c.courses} at={labs.map((l) => l.place).join(" ")} len={labs.length * 46 + 40} outside={<LabLabels i={i} />}>
+        <h2>{c.courses}</h2>
+        <Lab i={i} more={c.moreCourses} topics={c.topics} />
+      </Stop>
+
+      <Stop id="testimonials" chapter={c.testimonialsTitle} at="street" len={150} side="right">
+        <h2>{c.testimonialsTitle}</h2>
         <Testimonials />
-      </section>
+      </Stop>
 
       {posts.length > 0 && (
-        <section className="block ruled" id="blog" data-chapter={c.blog}>
-          <div className="heading">
-            <h2 data-reveal="up">{c.blog}</h2>
-            <div className="world-slot" data-world="helix" />
-            <a className="primary" href={home + "blog/"}>
-              {c.allPosts}
-              <ArrowRight size={17} aria-hidden />
-            </a>
-          </div>
+        <Stop id="blog" chapter={c.blog} at="blog" len={140} outside={<Tags count={2} i={i} />}>
+          <h2>{c.blog}</h2>
           <PostRows posts={posts} lang={LANGS[i]} c={c} />
-        </section>
+          <a className="primary quiet" href={home + "blog/"}>
+            {c.allPosts}
+            <ArrowRight size={17} aria-hidden />
+          </a>
+        </Stop>
       )}
     </>
   );
 }
 
-function Taught({ c, world }: { c: C; world?: string }) {
-  return (
-    <div className="stats">
-      <div>
-        <strong role="img" aria-label="100+">
-          <span aria-hidden="true" data-count="100">
-            100
-          </span>
-          <span aria-hidden="true">+</span>
-        </strong>
-        {c.students}
-      </div>
-      <div className="lesson">
-        {world && <div className="world-slot" data-world={world} />}
-        <p data-reveal="up">{c.lesson}</p>
-      </div>
-    </div>
-  );
-}
+/** What the solid 100+ counts */
+const Students = ({ c }: { c: C }) => (
+  <span className="pin" data-pin="0" aria-hidden="true">
+    {c.students}
+  </span>
+);
+
+const Taught = ({ c }: { c: C }) => (
+  <>
+    <p className="count cast">
+      <strong>100+</strong> {c.students}
+    </p>
+    <p className="sum">{c.lesson}</p>
+  </>
+);
 
 function AboutPage({ i, c, home }: View) {
   return (
     <>
-      <section className="page-head" id="profile" data-chapter={ui.about[i]}>
+      <Stop id="profile" chapter={ui.about[i]} at="about" len={150} outside={<Loop c={c} />}>
         <Back href={home} label={c.backHome} />
-        <div className="about">
-          <figure className="portrait" data-parallax="" data-world="ring">
-            <Image
-              src="/me_photo.jpeg"
-              alt="Adi Haditya Nursyam"
-              width={852}
-              height={1516}
-              priority
-            />
-          </figure>
-          <div className="about-text">
-            <h1 className="page-title">{ui.about[i]}</h1>
-            <div className="bio">
-              {about.bio.map((b) => (
-                <p key={b[0]}>{b[i]}</p>
-              ))}
-            </div>
-            <dl className="facts two">
-              {about.facts.map((f) => (
-                <div key={f.label[0]}>
-                  <dt>{f.label[i]}</dt>
-                  <dd>{f.value[i]}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-          <div className="skills" data-reveal="up">
-            {about.skills.map((k) => (
-              <div key={k.label[0]}>
-                <h3>{k.label[i]}</h3>
-                <p>{k.items.join(", ")}</p>
-              </div>
-            ))}
-          </div>
+        <h1>{ui.about[i]}</h1>
+        <div className="bio">
+          {about.bio.map((b) => (
+            <p key={b[0]}>{b[i]}</p>
+          ))}
         </div>
-      </section>
-
-      <section
-        className="block band"
-        id="experience"
-        data-chapter={ui.experience[i]}
-      >
-        <h2 data-reveal="up">{ui.experience[i]}</h2>
-        <ExperienceList
-          entries={about.experience}
-          i={i}
-          labels={{
-            all: c.filterAll,
-            software: c.filterSoftware,
-            engineering: c.filterEngineering,
-            teaching: c.filterTeaching,
-            leadership: c.filterLeadership,
-            now: c.now,
-          }}
-        />
-      </section>
+      </Stop>
+      <Stop id="skills" chapter={ui.skills[i]} at="about" view="0.75 0.12 1.05" len={150}>
+        <h2>{ui.skills[i]}</h2>
+        <div className="skills">
+          {about.skills.map((k) => (
+            <div key={k.label[0]}>
+              <h3>{k.label[i]}</h3>
+              <p>{k.items.join(", ")}</p>
+            </div>
+          ))}
+        </div>
+        <Facts items={about.facts} i={i} />
+      </Stop>
+      <ExperienceList
+        entries={about.experience}
+        i={i}
+        title={ui.experience[i]}
+        labels={{
+          all: c.filterAll,
+          software: c.filterSoftware,
+          engineering: c.filterEngineering,
+          teaching: c.filterTeaching,
+          leadership: c.filterLeadership,
+          now: c.now,
+        }}
+      />
     </>
   );
 }
@@ -595,170 +608,119 @@ function AboutPage({ i, c, home }: View) {
 function TeachingPage({ i, c, home }: View) {
   return (
     <>
-      <section className="page-head" id="overview" data-chapter={c.teaching}>
+      <Stop id="overview" chapter={c.teaching} at="count" len={130} outside={<Students c={c} />}>
         <Back href={home} label={c.backHome} />
-        <div className="lead">
-          <h1 className="page-title">{c.teaching}</h1>
-          <p>{c.teachingIntro}</p>
-          <div className="world-slot" data-world="wave" />
-        </div>
-        <Taught c={c} />
-        <dl className="facts" data-reveal="up" style={{ "--d": "140ms" } as CSSProperties}>
-          {teaching.facts.map((f) => (
-            <div key={f.label[0]}>
-              <dt>{f.label[i]}</dt>
-              <dd>{f.value[i]}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-
-      <section
-        className="block band"
-        id="courses"
-        data-chapter={c.coursesTitle}
-      >
-        <div className="heading">
-          <div>
-            <h2 data-reveal="up">{c.coursesTitle}</h2>
-            <p className="subnote" data-reveal="up" style={{ "--d": "70ms" } as CSSProperties}>
-              {c.coursesNote}
-            </p>
-          </div>
-          <a
-            className="primary"
-            href="https://tutor.adihnursyam.com"
-            target="_blank"
-            rel="noopener"
-            data-reveal="up"
-            style={{ "--d": "110ms" } as CSSProperties}
-          >
-            {c.openCatalog}
-            <ArrowUpRight size={17} />
-          </a>
-        </div>
-        <ol className="courses">
-          {teaching.courses.map((course, idx) => (
-            <li
-              key={course.code}
-              data-reveal="up"
-              style={{ "--d": `${idx * 55}ms` } as CSSProperties}
-            >
-              <a href={course.url} target="_blank" rel="noopener">
-                <span className="code">{course.code}</span>
-                <span className="name">{course.name[i]}</span>
-                <span className="detail">{course.detail[i]}</span>
-                <ArrowUpRight size={17} />
-              </a>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section
-        className="block"
-        id="testimonials"
-        data-chapter={c.testimonialsTitle}
-      >
-        <h2 data-reveal="up">{c.testimonialsTitle}</h2>
+        <h1>{c.teaching}</h1>
+        <p className="sum">{c.teachingIntro}</p>
+      </Stop>
+      <Stop id="classes" chapter={c.teachingHighlights} at="count" view="0.6 0.25 1.05" len={130}>
+        <h2>{c.teachingHighlights}</h2>
+        <Facts items={teaching.facts} i={i} />
+      </Stop>
+      <Stop id="courses" chapter={c.courses} at={labs.map((l) => l.place).join(" ")} len={labs.length * 52 + 40} outside={<LabLabels i={i} />}>
+        <h2>{c.courses}</h2>
+        <Lab i={i} more={c.moreCourses} topics={c.topics} />
+      </Stop>
+      <Stop id="testimonials" chapter={c.testimonialsTitle} at="street" len={150} side="right">
+        <h2>{c.testimonialsTitle}</h2>
         <Testimonials />
-      </section>
+      </Stop>
     </>
   );
 }
 
 function Index({ i, c, home }: View) {
   return (
-    <section className="index">
-      <Back href={home} label={c.backHome} />
-      <div className="lead">
-        <h1 className="page-title">{c.all}</h1>
-        <p>{c.allIntro}</p>
-        <div className="world-slot" data-world="grid" />
-      </div>
-      <ol className="rows">
-        {documented.map((item, n) => (
-          <li
-            key={item.slug}
-            data-reveal="up"
-            style={{ "--d": `${Math.min(n, 5) * 45}ms` } as CSSProperties}
-          >
-            <a href={href(home, item)}>
-              <span className="n">{String(n + 1).padStart(2, "0")}</span>
-              <div className="what">
-                <span className="name">{item.name}</span>
-                <span className="sum">{item.summary[i]}</span>
-              </div>
-              <span className="cat">{item.category[i]}</span>
-              <span className="yr">{year(item, c)}</span>
-              <Shot p={item} />
-            </a>
-          </li>
-        ))}
-      </ol>
-      <h2 className="sub" data-reveal="up">
-        {c.builds}
-      </h2>
-      <ul className="builds">
-        {builds.map((item, idx) => (
-          <li
-            key={item.slug}
-            data-reveal="up"
-            style={{ "--d": `${idx * 55}ms` } as CSSProperties}
-          >
-            <a href={href(home, item)} target="_blank" rel="noopener">
-              <span className="name">{item.name}</span>
-              <span className="sum">{item.summary[i]}</span>
-              <span className="yr">{year(item, c)}</span>
-              <ArrowUpRight size={17} />
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <>
+      <Stop id="all" chapter={c.all} at="table" len={120} spin>
+        <Back href={home} label={c.backHome} />
+        <h1>{c.all}</h1>
+        <p className="sum">{c.allIntro}</p>
+      </Stop>
+      <Stop id="projects" chapter={c.work} at={documented.map(() => "table").join(" ")} view="0 -0.12 1.12" len={documented.length * 42 + 40}>
+        <Walk
+          className="long"
+          items={documented.map((p) => ({
+            title: p.name,
+            meta: p.category[i] + ", " + year(p, c),
+            body: p.summary[i],
+            href: href(home, p),
+            cta: c.view,
+          }))}
+        />
+      </Stop>
+      <Stop id="builds" chapter={c.builds} at="table" view="0 0.5 0.95" len={130} spin>
+        <h2>{c.builds}</h2>
+        <ul className="builds">
+          {builds.map((p) => (
+            <li key={p.slug}>
+              <a href={href(home, p)} target="_blank" rel="noopener">
+                <span className="name">{p.name}</span>
+                <ArrowUpRight size={17} aria-hidden />
+                <span className="sum">{p.summary[i]}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </Stop>
+    </>
   );
 }
 
+const repeat = (n: number, s: string) => Array.from({ length: n }, () => s).join(" ");
+
 function Detail({ p, i, c, home }: View & { p: Project }) {
-  const at = documented.indexOf(p);
-  const next = documented[(at + 1) % documented.length];
+  const next = documented[(documented.indexOf(p) + 1) % documented.length];
+  const tint = TINTS[p.slug];
   const story = (
     [
       [c.challenge, p.challenge],
       [c.response, p.response],
       [c.outcome, p.outcome],
     ] as const
-  ).filter(([, v]) => v);
+  ).flatMap(([title, v]) => (v ? [{ title, body: v[i] }] : []));
+  // The camera walks around the same machine while the story goes on
+  const around = ["0.42 0 1.06", "-0.62 0.1 1.04", "0.1 0.32 1", "-0.35 -0.08 1.1", "0.62 0.16 1"];
+  const views = (n: number, from = 0) => Array.from({ length: n }, (_, k) => around[(k + from) % around.length]).join("|");
+  const scara = p.slug === "scara";
   return (
-    <article className="case">
-      <div className={"case-head tint-" + p.slug}>
+    <article>
+      <Stop
+        id="intro"
+        chapter={p.name}
+        at={scara ? "arm" : p.slug}
+        tint={tint}
+        len={150}
+        outside={
+          <>
+            {labels(p.slug, c)}
+            <Still src={p.image} eager />
+          </>
+        }
+      >
         <Back href={home + "work/"} label={c.all} />
-        <h1 className="page-title">{p.name}</h1>
-        <p className="summary">{p.summary[i]}</p>
-        {p.slug === "scara" ? (
-          <Arm c={c} />
-        ) : (
-          <div className="world-slot" data-world={["orbit", "helix", "wave", "grid"][at % 4]} />
-        )}
+        <h1>{p.name}</h1>
+        <p className="sum">{p.summary[i]}</p>
+        {scara && <Arm c={c} />}
         <dl className="facts">
           <div>
             <dt>{c.year}</dt>
             <dd>{year(p, c)}</dd>
           </div>
           <div>
-            <dt>{c.roleLabel}</dt>
-            <dd>{p.role[i]}</dd>
-          </div>
-          <div>
             <dt>{c.type}</dt>
             <dd>{p.category[i]}</dd>
+          </div>
+          <div>
+            <dt>{c.roleLabel}</dt>
+            <dd>{p.role[i]}</dd>
           </div>
           {(p.url || p.repo) && (
             <div>
               <dt>{c.links}</dt>
               <dd>
                 {p.url && (
-                  <a href={p.url} target="_blank" rel="noopener">
+                  <a href={p.url} data-open target="_blank" rel="noopener">
                     {c.visit} <ArrowUpRight size={15} aria-hidden />
                   </a>
                 )}
@@ -771,94 +733,93 @@ function Detail({ p, i, c, home }: View & { p: Project }) {
             </div>
           )}
         </dl>
-      </div>
-      <Shot p={p} eager />
+      </Stop>
+
       {p.detail && (
-        <p className="lede" data-reveal="up">
-          {p.detail[i]}
-        </p>
+        <Stop id="overview" chapter={c.overview} at={p.slug} view="screen" tint={tint} len={120} side="right">
+          <p className="lede">{p.detail[i]}</p>
+          {p.url && (
+            <a className="primary" data-open href={p.url} target="_blank" rel="noopener">
+              {c.visit}
+              <ArrowUpRight size={17} aria-hidden />
+            </a>
+          )}
+        </Stop>
       )}
+
       {story.length > 0 && (
-        <section className="story">
-          {story.map(([label, v], idx) => (
-            <div
-              key={label}
-              data-reveal="up"
-              style={{ "--d": `${idx * 80}ms` } as CSSProperties}
-            >
-              <h2>{label}</h2>
-              <p>{v![i]}</p>
-            </div>
-          ))}
-        </section>
+        <Stop id="story" chapter={c.story} at={repeat(story.length, p.slug)} view={views(story.length)} tint={tint} len={story.length * 60 + 40} outside={labels(p.slug, c)}>
+          <Walk items={story} className="story" />
+          {scara && <Compensation label={c.compensation} />}
+        </Stop>
       )}
-      {p.highlights && (
-        <section className="part" data-reveal="up">
-          <h2>{c.highlights}</h2>
-          <ol className="marks">
-            {p.highlights.map((h) => (
-              <li key={h[0]}>{h[i]}</li>
-            ))}
-          </ol>
-        </section>
-      )}
+
       {p.architecture && (
-        <section className="part" data-reveal="up">
+        <Stop
+          id="architecture"
+          chapter={c.architecture}
+          at={repeat(p.architecture.length, "layers:" + p.slug)}
+          view="0 0 1|0.12 0.02 1.03|0.2 0.04 1.05"
+          tint={tint}
+          len={p.architecture.length * 48 + 50}
+        >
           <h2>{c.architecture}</h2>
-          <dl className="table">
-            {p.architecture.map((a) => (
-              <div key={a.label[0]}>
-                <dt>{a.label[i]}</dt>
-                <dd>{a.detail[i]}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
+          <Walk items={p.architecture.map((a) => ({ title: a.label[i], body: a.detail[i] }))} />
+        </Stop>
       )}
+
       {p.gallery && (
-        <section className="part" data-reveal="up">
-          <h2>{c.gallery}</h2>
-          <div className="gallery">
-            {p.gallery.map((g) => (
-              <figure key={g.src} data-reveal="curtain">
-                <Image src={g.src} alt="" width={1440} height={900} />
-                <figcaption>{g.caption[i]}</figcaption>
-              </figure>
-            ))}
-          </div>
-        </section>
-      )}
-      {p.decisions && (
-        <section className="part" data-reveal="up">
-          <h2>{c.decisions}</h2>
-          <dl className="table">
-            {p.decisions.map((d) => (
-              <div key={d.title[0]}>
-                <dt>{d.title[i]}</dt>
-                <dd>{d.detail[i]}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      )}
-      <section className="part" data-reveal="up">
-        <h2>{c.stack}</h2>
-        <div className="tags">
-          {p.stack.map((k) => (
-            <span key={k}>{k}</span>
+        <Stop
+          id="gallery"
+          chapter={c.gallery}
+          at={repeat(p.gallery.length, "gallery:" + p.slug)}
+          tint={tint}
+          len={p.gallery.length * 62 + 40}
+          side="right"
+          outside={p.gallery.map((g) => (
+            <Still key={g.src} src={g.src} />
           ))}
-        </div>
-      </section>
-      <a className="next-project" href={href(home, next)} data-reveal="up">
-        <Shot p={next} />
-        <div>
-          {c.next}
-          <span>
+        >
+          <h2>{c.gallery}</h2>
+          <Walk className="captions" items={p.gallery.map((g) => ({ title: g.caption[i] }))} />
+        </Stop>
+      )}
+
+      {p.decisions && (
+        <Stop id="decisions" chapter={c.decisions} at={repeat(p.decisions.length, p.slug)} view={views(p.decisions.length, 2)} tint={tint} len={p.decisions.length * 50 + 40}>
+          <h2>{c.decisions}</h2>
+          <Walk items={p.decisions.map((d) => ({ title: d.title[i], body: d.detail[i] }))} />
+        </Stop>
+      )}
+
+      <Stop id="stack" chapter={c.stack} at={p.slug} view="-0.5 0.5 0.95" tint={tint} len={120}>
+        {p.highlights && (
+          <>
+            <h2>{c.highlights}</h2>
+            <ul className="marks">
+              {p.highlights.map((h) => (
+                <li key={h[0]}>{h[i]}</li>
+              ))}
+            </ul>
+          </>
+        )}
+        <h3>{c.stack}</h3>
+        <p className="tags">{p.stack.join(", ")}</p>
+      </Stop>
+
+      <Stop id="next" chapter={c.next} at={next.slug} tint={TINTS[next.slug]} len={130} className="project" outside={<Still src={next.image} />}>
+        <p>{c.next}</p>
+        <h2>
+          <a data-open href={href(home, next)}>
             {next.name}
-          </span>
-        </div>
-        <ArrowRight />
-      </a>
+          </a>
+        </h2>
+        <p className="sum">{next.summary[i]}</p>
+        <a className="primary" href={href(home, next)} aria-label={c.view + ": " + next.name}>
+          {c.view}
+          <ArrowRight size={17} aria-hidden />
+        </a>
+      </Stop>
     </article>
   );
 }

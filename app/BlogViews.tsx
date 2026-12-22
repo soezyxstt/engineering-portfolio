@@ -1,5 +1,7 @@
+import type { CSSProperties } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { renderArticle } from "./Article";
+import { Tags } from "./Panels";
 import { findPost, longDate, postHref, postsFor, SITE, type Lang, type Post } from "./blog";
 import type { copy } from "./copy";
 
@@ -36,22 +38,24 @@ export function PostRows({ posts, lang, c }: { posts: Post[]; lang: Lang; c: C }
 export function BlogIndex({ lang, c, home }: { lang: Lang; c: C; home: string }) {
   const posts = postsFor(lang);
   return (
-    <section className="index">
-      <a className="crumb" href={home}>
-        <ArrowLeft size={16} aria-hidden />
-        {c.backHome}
-      </a>
-      <div className="lead">
-        <h1 className="page-title">{c.blog}</h1>
-        <p>
-          {c.blogIntro}{" "}
-          <a className="inline" href={home + "feed.xml"} type="application/rss+xml" target="_blank">
-            RSS
+    <section className="stop" id="articles" data-chapter={c.blog} data-stop="blog" data-side="left" style={{ "--len": 150 } as CSSProperties}>
+      <div className="panel">
+        <div className="inner">
+          <a className="crumb" href={home}>
+            <ArrowLeft size={16} aria-hidden />
+            {c.backHome}
           </a>
-        </p>
-        <div className="world-slot" data-world="helix" />
+          <h1>{c.blog}</h1>
+          <p className="sum">
+            {c.blogIntro}{" "}
+            <a className="inline" href={home + "feed.xml"} type="application/rss+xml" target="_blank">
+              RSS
+            </a>
+          </p>
+          {posts.length ? <PostRows posts={posts} lang={lang} c={c} /> : <p>{c.noPosts}</p>}
+        </div>
       </div>
-      {posts.length ? <PostRows posts={posts} lang={lang} c={c} /> : <p>{c.noPosts}</p>}
+      <Tags count={2} />
     </section>
   );
 }
@@ -80,32 +84,36 @@ export async function PostPage({ post, c, home }: { post: Post; c: C; home: stri
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-      <header className="post-head">
-        <div className="world-slot" data-world="orbit" />
-        <a className="crumb" href={home + "blog/"}>
-          <ArrowLeft size={16} aria-hidden />
-          {c.allPosts}
-        </a>
-        <h1>{post.title}</h1>
-        <p className="summary">{post.description}</p>
-        <div className="meta">
-          <time dateTime={post.date}>{longDate(post.date, post.lang)}</time>
-          <span>
-            {post.minutes} {c.minutes}
-          </span>
-          {post.updated && (
-            <span>
-              {c.updated} {longDate(post.updated, post.lang)}
-            </span>
-          )}
-          {other && (
-            <a href={postHref(other)} hrefLang={other.lang} lang={other.lang}>
-              {c.otherRead}
+      <header className="stop post-head" id="article" data-chapter={post.title} data-stop={post.scene ?? "blog"} data-side="left" style={{ "--len": 125 } as CSSProperties}>
+        <div className="panel">
+          <div className="inner">
+            <a className="crumb" href={home + "blog/"}>
+              <ArrowLeft size={16} aria-hidden />
+              {c.allPosts}
             </a>
-          )}
-          {post.draft && <strong>{c.draft}</strong>}
+            <h1>{post.title}</h1>
+            <p className="sum">{post.description}</p>
+            <div className="meta">
+              <time dateTime={post.date}>{longDate(post.date, post.lang)}</time>
+              <span>
+                {post.minutes} {c.minutes}
+              </span>
+              {post.updated && (
+                <span>
+                  {c.updated} {longDate(post.updated, post.lang)}
+                </span>
+              )}
+              {other && (
+                <a href={postHref(other)} hrefLang={other.lang} lang={other.lang}>
+                  {c.otherRead}
+                </a>
+              )}
+              {post.draft && <strong>{c.draft}</strong>}
+            </div>
+          </div>
         </div>
       </header>
+      <div className="sheet">
       {post.cover && (
         // eslint-disable-next-line @next/next/no-img-element -- size is unknown in Markdown
         <img className="cover" src={post.cover} alt="" />
@@ -134,6 +142,7 @@ export async function PostPage({ post, c, home }: { post: Post; c: C; home: stri
           <ArrowRight aria-hidden />
         </a>
       )}
+      </div>
     </article>
   );
 }

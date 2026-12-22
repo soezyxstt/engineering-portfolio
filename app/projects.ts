@@ -30,24 +30,24 @@ export const projects: readonly Project[] = [
     tier: "featured",
     category: ["AI Learning Platform", "Platform Belajar AI"],
     summary: [
-      "A web, Android, and desktop learning app I founded and lead as CEO, with offline lessons, math practice, and an AI tutor.",
-      "Aplikasi belajar untuk web, Android, dan desktop yang saya dirikan dan pimpin sebagai CEO, dilengkapi modul offline, latihan matematika, dan tutor AI.",
+      "A learning app for web, Android, and desktop with offline lessons, math practice, and an AI tutor.",
+      "Aplikasi belajar untuk web, Android, dan desktop dengan modul offline, latihan matematika, dan tutor AI.",
     ],
     role: [
       "Founder & CEO · Product and engineering lead",
       "Pendiri & CEO · Pemimpin produk dan teknis",
     ],
     detail: [
-      "I lead product and engineering for Zyx Academy. Students can study offline modules, work through interactive math exercises, and take quizzes without needing a steady internet connection. They can also ask the Zyra AI tutor, which explains answers using the structured course material.",
-      "Saya menangani produk dan pengembangan teknis Zyx Academy. Siswa bisa mempelajari modul secara offline, mengerjakan latihan matematika interaktif, dan mengisi kuis meski koneksi internet tidak stabil. Mereka juga bisa bertanya ke tutor AI Zyra yang menjawab berdasarkan materi pelajaran terstruktur.",
+      "Students can work through lessons, interactive math exercises, and quizzes even without steady internet, while the Zyra AI tutor answers questions from structured course material.",
+      "Siswa tetap bisa mempelajari modul serta mengerjakan latihan matematika interaktif dan kuis meski koneksi internet tidak stabil, sementara tutor AI Zyra menjawab pertanyaan dari materi pelajaran yang terstruktur.",
     ],
     challenge: [
       "Turn fragmented learning content, practice, progress, and tutoring into one coherent product that supports students between live sessions.",
       "Menyatukan materi belajar, latihan, pelacakan progres, dan bimbingan tutor yang sebelumnya terpisah ke dalam satu produk utuh yang tetap bisa dipakai siswa di luar sesi tatap muka.",
     ],
     response: [
-      "I lead product architecture and full-stack development across learner apps, relational and vector data, cloud infrastructure, AI workflows, and internal authoring systems.",
-      "Saya memimpin arsitektur produk dan pengembangan full-stack untuk aplikasi belajar siswa, data relasional dan vektor, infrastruktur cloud, alur kerja AI, serta sistem penyusunan materi internal.",
+      "Product architecture and full-stack development across learner apps, relational and vector data, cloud infrastructure, AI workflows, and internal authoring systems.",
+      "Arsitektur produk dan pengembangan full-stack untuk aplikasi belajar siswa, data relasional dan vektor, infrastruktur cloud, alur kerja AI, serta sistem penyusunan materi internal.",
     ],
     outcome: [
       "A live learning platform and operating education initiative with ongoing ownership across product, engineering, content operations, and delivery.",
@@ -145,8 +145,8 @@ export const projects: readonly Project[] = [
       "Desain dan pengembangan full-stack",
     ],
     detail: [
-      "I designed and built Tampiloka to turn recurring client requests into reusable website templates. Each template is quick to adapt to a business's layout, so visitors can browse and send inquiries without confusion. Behind the sites, a central app portal and shared login manage access and workspace operations from one place.",
-      "Saya merancang dan membangun Tampiloka agar situs klien yang kebutuhannya berulang tidak perlu dibuat dari nol. Setiap template cepat disesuaikan dengan tata letak usaha, sehingga pengunjung bisa menelusuri halaman dan mengirim pertanyaan atau pemesanan dengan jelas. Di balik situs-situs itu, portal aplikasi terpusat dan sistem akun bersama mengatur akses serta operasional dari satu tempat.",
+      "Tampiloka turns recurring client requests into reusable website templates. Each template is quick to adapt to a business's layout, so visitors can browse and send inquiries without confusion. Behind the sites, a central app portal and shared login manage access and workspace operations from one place.",
+      "Tampiloka mengubah kebutuhan situs klien yang berulang menjadi template yang bisa dipakai ulang. Setiap template cepat disesuaikan dengan tata letak usaha, sehingga pengunjung bisa menelusuri halaman dan mengirim pertanyaan atau pemesanan dengan jelas. Di balik situs-situs itu, portal aplikasi terpusat dan sistem akun bersama mengatur akses serta operasional dari satu tempat.",
     ],
     challenge: [
       "Turn recurring website requests across different businesses into reusable templates without making sites hard to adapt or confusing for visitors.",
@@ -314,16 +314,16 @@ export const projects: readonly Project[] = [
     tier: "featured",
     category: ["Robotics & Control", "Robotika & Kendali"],
     summary: [
-      "New motion control and a browser HMI for a two-DOF planar SCARA teaching robot, developed as my final-year project on ESP32.",
-      "Kendali gerak baru dan HMI di browser untuk robot peraga SCARA planar 2-DOF, dikerjakan sebagai tugas akhir dengan ESP32.",
+      "New motion control and a browser HMI for a two-DOF planar SCARA teaching robot, a final-year project on ESP32.",
+      "Kendali gerak baru dan HMI di browser untuk robot peraga SCARA planar 2-DOF, tugas akhir berbasis ESP32.",
     ],
     role: [
       "Control, firmware, and HMI engineering",
       "Rekayasa kendali, firmware, dan HMI",
     ],
     detail: [
-      "The robot itself came from earlier ITB final-year projects. I rewrote its motion control, connected a Next.js HMI over Web Serial, and designed the tilt wedges, electronics box, and cable guard used in testing. A shared telemetry format keeps live browser plots matched with the controller across five experiment groups and Python CSV analysis. In tests, a tracking differentiator cut mean absolute tracking error by 38.7%, and a trapezoidal trajectory lowered end-effector RMSE by 50.4%. Toggling inertia, Coriolis, and gravity compensation separately showed real model behavior: gravity compensation cut final uphill error from 97.77 mm to 8.45 mm, while inertia compensation raised contour error and exposed model mismatch.",
-      "Robotnya sendiri berasal dari tugas akhir mahasiswa ITB sebelumnya. Saya menyusun ulang kendali geraknya, menghubungkan HMI Next.js lewat Web Serial, serta merancang ganjal kemiringan, kotak elektronik, dan pelindung kabel untuk pengujian. Format telemetri yang sama menjaga grafik di browser sesuai dengan data kendali untuk lima kelompok eksperimen dan analisis CSV di Python. Dalam pengujian, tracking differentiator menurunkan rata-rata galat pelacakan sebesar 38,7%, dan profil gerak trapesium menurunkan RMSE ujung lengan sebesar 50,4%. Karena kompensasi inersia, Coriolis, dan gravitasi bisa dinyalakan terpisah, perilaku model terlihat langsung: kompensasi gravitasi menurunkan galat akhir di tanjakan dari 97,77 mm menjadi 8,45 mm, sedangkan kompensasi inersia memperbesar galat kontur dan menunjukkan ketidaksesuaian model.",
+      "The robot hardware came from earlier ITB final-year projects. This project rewrote the motion control, connected a Next.js HMI over Web Serial, and added the tilt wedges, electronics box, and cable guard used in testing. A shared telemetry format keeps live browser plots matched with the controller across five experiment groups and Python CSV analysis. In tests, a tracking differentiator cut mean absolute tracking error by 38.7%, and a trapezoidal trajectory lowered end-effector RMSE by 50.4%. Toggling inertia, Coriolis, and gravity compensation separately showed real model behavior: gravity compensation cut final uphill error from 97.77 mm to 8.45 mm, while inertia compensation raised contour error and exposed model mismatch.",
+      "Perangkat keras robot ini berasal dari tugas akhir mahasiswa ITB sebelumnya. Proyek ini menulis ulang kendali geraknya, menghubungkan HMI Next.js lewat Web Serial, serta menambahkan ganjal kemiringan, kotak elektronik, dan pelindung kabel untuk pengujian. Format telemetri yang sama menjaga grafik di browser sesuai dengan data kendali untuk lima kelompok eksperimen dan analisis CSV di Python. Dalam pengujian, tracking differentiator menurunkan rata-rata galat pelacakan sebesar 38,7%, dan profil gerak trapesium menurunkan RMSE ujung lengan sebesar 50,4%. Karena kompensasi inersia, Coriolis, dan gravitasi bisa dinyalakan terpisah, perilaku model terlihat langsung: kompensasi gravitasi menurunkan galat akhir di tanjakan dari 97,77 mm menjadi 8,45 mm, sedangkan kompensasi inersia memperbesar galat kontur dan menunjukkan ketidaksesuaian model.",
     ],
     challenge: [
       "Make a two-joint physical system understandable and testable across mechanics, actuation, motion control, sensing, and experimental analysis.",
@@ -685,8 +685,8 @@ export const projects: readonly Project[] = [
       {
         title: ["Credit the team context", "Menjelaskan peran tim secara jelas"],
         detail: [
-          "This was an organizational platform delivered with a team, so my involvement is documented as technical leadership rather than solo work.",
-          "Platform organisasi ini dikerjakan bersama tim, sehingga peran saya dicatat sebagai pemimpin teknis, bukan pekerjaan perorangan.",
+          "A team built this platform. The contribution here was technical leadership, not solo work.",
+          "Platform ini hasil kerja tim. Kontribusinya di sini memimpin sisi teknis, bukan kerja sendiri.",
         ],
       },
     ],
