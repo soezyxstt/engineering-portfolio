@@ -1,19 +1,21 @@
 ---
 title: How a two-link arm finds its target
-description: The robot on the home page has two motors and one job, putting its tip where you point. Here is the geometry that gets it there, and what changes on the real robot.
+description: From one triangle to a real robot. How to compute the joint angles, move in a straight line, and why the tip still misses.
 date: 2026-12-22
 tags: [Robotics, Kinematics]
 ---
 
-The arm on the home page is a model of the SCARA robot from my final-year project. It has two links, 100 mm and 70 mm long, and two joints that turn. When you move the cursor, the site knows a point $(x, y)$ on the work plate. The motors only understand angles.
+The arm on the home page is a model of the SCARA robot I used in my final-year project. It has two links, 100 mm and 70 mm long, and two joints that turn. When you move the cursor, the site knows a point $(x, y)$ on the work plate. The motors only understand angles.
 
-Turning a point into angles is called **inverse kinematics**. For robots with many joints it often needs a numerical solver. For two links in a plane, a triangle is enough.
+Turning a point into angles is called **inverse kinematics**. For robots with many joints it often needs a numerical solver. For two links in a plane, a triangle is enough. Try dragging the target.
 
 <ArmIK lang="en" />
 
+The first half of this article is the geometry. The second half is what happened when the same formulas ran on a real robot, with the test data.
+
 ## Going forward first
 
-If the joint angles are known, finding the tip is only a matter of walking along each link. The second angle is measured from the first link, so the two add up.
+If the joint angles are known, finding the tip is only a matter of walking along each link. The angle $\theta_2$ is measured from the first link, so the second link points along $\theta_1+\theta_2$.
 
 $$
 \begin{aligned}
@@ -24,6 +26,10 @@ $$
 
 This direction always has exactly one answer. The reverse does not, which is what makes it interesting.
 
+<ArmGeometry lang="en">
+Forward: the tip position is the sum of both links' shadows. Inverse: the links and the line to the target form a triangle.
+</ArmGeometry>
+
 ## The elbow comes from the distance
 
 Draw a line from the base to the target. Together with the two links it forms a triangle, and we know all three sides: $L_1$, $L_2$, and $r = \sqrt{x^2+y^2}$. The law of cosines gives the elbow.
@@ -32,19 +38,29 @@ $$
 \cos\theta_2 = \frac{r^2 - L_1^2 - L_2^2}{2L_1L_2}
 $$
 
-The direction of the target has dropped out. How far the elbow bends depends only on how far away the target is. You can check this in the figure: move the target in a circle around the base and $\theta_2$ stays the same.
+The direction of the target has dropped out. How far the elbow bends depends only on how far away the target is. You can check this in the first figure: move the target in a circle around the base and $\theta_2$ stays the same.
 
 A cosine also has two matching angles, $+\theta_2$ and $-\theta_2$. They are the two ways to bend the elbow, and both put the tip in the same place. Press **Flip the elbow** to see the other one.
 
 ## The shoulder does the aiming
 
-The angle to the target is $\operatorname{atan2}(y, x)$, but pointing the first link straight at it would miss, because the bent forearm pulls the tip sideways. Subtract that offset.
+The direction of the target is $\gamma = \operatorname{atan2}(y, x)$. Pointing the first link straight at it would miss, because the bent second link pulls the tip sideways. The difference is the angle $\alpha$ in the diagram.
 
 $$
-\theta_1 = \operatorname{atan2}(y,x) - \operatorname{atan2}(L_2\sin\theta_2,\; L_1+L_2\cos\theta_2)
+\theta_1 = \underbrace{\operatorname{atan2}(y,x)}_{\gamma} - \underbrace{\operatorname{atan2}(L_2\sin\theta_2,\; L_1+L_2\cos\theta_2)}_{-\alpha}
 $$
 
-For a target at $(120, 60)$ with the elbow at a negative angle, $r^2 = 18000$, so $\cos\theta_2 \approx 0.221$ and $\theta_2 \approx -77.2^\circ$. The shoulder then lands at $\theta_1 \approx 57.2^\circ$. Those are the values the figure starts with.
+In the diagram the elbow bends the negative way, so the second term is negative and $\theta_1 = \gamma + \alpha$.
+
+### A worked example
+
+Take a target at $(120, 60)$ with the elbow at a negative angle.
+
+1. The distance is $r^2 = 120^2 + 60^2 = 18000$.
+2. The elbow is $\cos\theta_2 = 3100/14000 \approx 0.221$, so $\theta_2 \approx -77.2^\circ$.
+3. The target direction is $\gamma \approx 26.57^\circ$ and the difference is $\alpha \approx 30.57^\circ$, so $\theta_1 \approx 57.1^\circ$.
+
+To check it, put the angles back into the forward formulas. They give $100\cos 57.1^\circ + 70\cos(-20.1^\circ) \approx 120$ and $100\sin 57.1^\circ + 70\sin(-20.1^\circ) \approx 60$. It matches.
 
 ## In code
 
@@ -67,21 +83,44 @@ function solve(x: number, y: number, elbow: 1 | -1 = -1) {
 
 The clamp around `c2` matters. When the target is out of reach, the triangle cannot close and the cosine goes past 1. Without the clamp, `Math.acos` returns `NaN` and the arm disappears.
 
-## Where it stops working
+## Near the edge, the joints have to rush
 
-The tip can reach any point between two circles, with radii $L_1 - L_2 = 30$ mm and $L_1 + L_2 = 170$ mm. Close to either edge the arm is almost straight or fully folded, and a small move of the target asks for a large, fast turn of the joints. This is a **singularity**.
+The tip can reach any point between two circles, with radii $L_1 - L_2 = 30$ mm and $L_1 + L_2 = 170$ mm. A point within reach is not always easy to move through, though.
 
-A drawing on a screen can ignore that. A motor cannot, so the version on the home page stays between 36 mm and 165 mm and never gets close to the edge.
+Joint speed and tip speed are related by the **Jacobian matrix**, the derivative of the forward formulas with respect to both angles. Its determinant turns out to be short.
+
+$$
+\det J = L_1L_2\sin\theta_2
+$$
+
+When the arm is straight or fully folded, $\sin\theta_2$ is zero. At that point no joint speed can move the tip along the arm's own direction. This is a **singularity**. Near it, a small movement of the tip asks for very fast joints.
+
+<ArmSpeed lang="en">
+Elbow speed needed for the tip to reach outward at a steady 40 mm/s. Computed from the geometry, not measured.
+</ArmSpeed>
+
+In the middle of the workspace the elbow turns at about 40° per second. At 169 mm it needs about 250° per second. A drawing on a screen can ignore that, but a motor cannot. So even the arm on the home page stays between 36 mm and 165 mm.
 
 <Note>
-The home page arm uses the same function to write my name. The letters are stored as lists of points, and each point goes through `solve` before the joints move.
+The home page arm uses `solve` to write my name. The letters are stored as lists of points, and each point becomes a pair of angles before the joints move.
 </Note>
 
 ## On the real robot
 
-<Figure src="/work/scara/hardware.webp" alt="Two-joint SCARA robot with an aluminium arm and an ESP32 control box" wide>The SCARA robot used in my final-year project.</Figure>
+<Figure src="/work/scara/hardware.webp" alt="Two-joint SCARA robot with an aluminium arm and an ESP32 control box" wide>The SCARA robot used in my final-year project, next to its electronics box.</Figure>
 
-The same formulas run on the robot's ESP32 microcontroller. I did not start this robot from scratch. Al-Farabi (2024) designed the mechanics of the mini version and Mubarok (2025) built and wired it, following earlier work by Pandeka (2021) and Abdul (2023). My part was the motion control in the firmware and the interface in the browser.
+The robot is a teaching rig for the Dynamic Systems Control lab at ITB. I did not start it from scratch. Al-Farabi (2024) designed the mechanics of the mini version and Mubarok (2025) built and wired it, following earlier work by Pandeka (2021) and Abdul (2023).
+
+My part was the motion control in the firmware and the interface in the browser. For the experiments I also designed a new electronics box, a cable guard, and wedges to tilt the base.
+
+<Pair>
+<Figure src="/blog/two-link-inverse-kinematics/box.webp" alt="3D model of the electronics box with its lid open and component mounts inside">The electronics box, with a mount for every module.</Figure>
+<Figure src="/blog/two-link-inverse-kinematics/guard.webp" alt="3D model of the SCARA robot with a cable guard on the first link">The cable guard on the first link keeps the wires from bending or being pulled.</Figure>
+</Pair>
+
+A DC motor drives the shoulder and a stepper motor drives the elbow. Potentiometers read both angles, and all the computation runs on an ESP32 microcontroller.
+
+### A bigger hole
 
 The robot has a limit that the triangle does not: its elbow only bends to 135°. Put that angle into the law of cosines and the closest reachable distance falls out.
 
@@ -89,32 +128,96 @@ $$
 r_{\min} = \sqrt{L_1^2 + L_2^2 + 2L_1L_2\cos 135^\circ} \approx 70.7\ \text{mm}
 $$
 
-So the hole in the middle of its workspace is more than twice the geometric limit of 30 mm. If a straight line to the target would cross that hole, the firmware takes a detour through a point 120 mm from the base.
+That makes the hole in the middle of its workspace more than twice the geometric limit of 30 mm. If a straight line to the target would cross the hole, the firmware splits the move in two, by way of a midpoint 120 mm from the base.
+
+<ArmWorkspace lang="en">
+The workspace the firmware accepts, from −30° to 210°. The lines and points are only an example.
+</ArmWorkspace>
 
 Choosing an elbow needs a rule too. The firmware reads the sign of $\theta_2$ from the sensor and stays on that side, so the arm never flips over halfway through a move.
 
 ## A straight line takes constant solving
 
-If both joints turn at a steady rate from their start angles to their end angles, the tip generally follows a curve. To keep it straight, the firmware moves the target point along the line in small steps and solves the inverse kinematics again 500 times a second.
+Say the tip has to move from $(140, 45)$ to $(60, 155)$. The easy way is to compute the first and last angles, then turn both joints at a steady rate. The tip does arrive, but along a curve.
 
-The speed of that point is planned as well. It ramps up, holds at 40 mm/s, and slows down before the end, so its speed graph is a trapezoid. I tested the effect on a 136 mm line, four runs without the profile and four with it.
+To keep it straight, the target itself has to move along the line in small steps, with the inverse kinematics solved again at every step.
+
+<ArmPath lang="en">
+The path used in all of my tests, 136 mm long. Press Play, or drag the time.
+</ArmPath>
+
+The speed of that target is planned as well. It speeds up at 80 mm/s², holds at 40 mm/s, and slows down before the end. The speed graph is a trapezoid, so it is called a **trapezoidal profile**. If the distance is too short to reach full speed, the shape becomes a triangle.
+
+Without the profile, the target changes more sharply and the arm falls behind it. The data shows the difference clearly.
 
 <Figure src="/blog/two-link-inverse-kinematics/path-en.webp" alt="Two plots of the tip's path. Without the trapezoidal profile it bows far away from the reference line. With it, the path stays much closer." wide>Measured path of the tip with the trapezoidal profile off and on.</Figure>
 
-| Mean of four runs | Without profile | With profile |
-| --- | --- | --- |
-| Tip position error (RMSE) | 15.01 ± 1.78 mm | 7.45 ± 1.79 mm |
-| Deviation from the line | 3.99 ± 2.31 mm | 1.43 ± 0.15 mm |
-| Travel time | 6.11 ± 0.48 s | 6.98 ± 0.91 s |
+The tip position error fell from 15.01 mm to 7.45 mm. The price was travel time, which rose from 6.11 to 6.98 seconds.
 
-The position error dropped by about half, for less than one extra second.
+## From a point to a turning motor
 
-## The right angles are not always reached
+Inverse kinematics is one step in a longer cycle. The firmware repeats the whole cycle 500 times a second.
 
-Inverse kinematics gives exact angles, yet the tip still misses by a few millimetres. The causes lie outside the geometry.
+<ArmLoop lang="en">
+One control cycle on the ESP32. Inverse kinematics is the fourth step.
+</ArmLoop>
 
-- **Sensing.** The angles come from potentiometers. The largest calibration error at the shoulder was 0.53°. With the arm fully stretched, that is 1.6 mm at the tip.
-- **Friction.** The shoulder belt is tightest when the first link is near 90°, so the motor needs a stronger push to start moving there.
-- **Gravity.** With the base tilted by 15° and the arm moving uphill, the robot stopped 97.77 mm from its target. Compensating for the gravity torque predicted by the model brought the final error down to 8.45 mm.
+The parameters can be changed from the browser while the robot is connected, without reprogramming the microcontroller. The interface talks to the robot over a USB cable with Web Serial, and shows the ideal path next to the real one.
 
-Inverse kinematics only says where the joints should go. Getting them there is the controller's job, and that is where most of my project went. The full results are on the [SCARA project page](/work/scara/).
+<Figure src="/work/scara/monitor.webp" alt="Web interface of the SCARA robot with its workspace, joint angle plot and control parameters" wide>The robot's interface. The ring in the middle is the same workspace as in the earlier diagram.</Figure>
+
+## A noisy sensor
+
+The controller needs to know how fast the joints turn, but a potentiometer only gives a position. The direct way is to divide the difference between two readings by the time between them. That time is only 2 milliseconds, so even 0.1° of noise turns into 50° per second.
+
+I replaced it with the **tracking differentiator** by Han (2009). Instead of taking differences, it keeps its own estimate of position and speed, and chases the sensor reading with an acceleration limited by a factor $r$. A sudden spike is over before the estimate can follow it.
+
+<ArmNoise lang="en">
+A simulation with artificial noise, not a recording from the robot. A small r smooths the noise but lags, a large r is quick but shakes along. The robot uses r = 25.
+</ArmNoise>
+
+On the robot, the effect is visible in the shape of the path.
+
+<Figure src="/blog/two-link-inverse-kinematics/filter-en.webp" alt="Two plots of the tip's path. Without the tracking differentiator the path is full of sharp breaks. With it, the path is smooth and close to the reference line." wide>Measured path with the tracking differentiator off and on.</Figure>
+
+The mean deviation from the line fell from 1.59 mm to 0.66 mm. Most of the gain was at the shoulder. The elbow's angle error actually rose slightly, from 3.22° to 3.49°.
+
+## Working against gravity
+
+On a flat table, gravity does not pull the arm along its direction of motion. Tilt the base, and the motors have to hold up part of the arm's weight. I tested tilts of 0°, 5°, 10° and 15°.
+
+At 15°, an arm moving uphill stopped almost 98 mm from its target. With the gravity torque computed from the model and added to the motor command, that distance came down to 8.45 mm.
+
+<ArmGravity lang="en">
+Final error when moving uphill, mean of two runs per condition. At 5°, compensation made the result slightly worse.
+</ArmGravity>
+
+## Not every compensation helps
+
+Gravity is not the only force a model can predict. I tested two more: **inertia**, the torque needed to accelerate the arm's mass, and **Coriolis**, which appears when both joints turn at once. Each feature can be switched on separately, so its effect can be seen on its own.
+
+<ArmResults lang="en">
+Mean and standard deviation of four runs per condition. Lower is better. Coriolis compensation was tested with inertia compensation left on.
+</ArmResults>
+
+Inertia compensation nearly doubled the deviation from the line, from 0.68 mm to 1.34 mm. That does not make the formula wrong. What was off were the numbers inside it: the centre of mass, friction, the pull of the cables, and how torque translates into motor voltage. An inaccurate model adds a push in the wrong amount.
+
+The effect of Coriolis could not be told apart from the spread between runs. That makes sense, because this force depends on joint speed and the robot moves slowly.
+
+## Why the tip still misses
+
+Inverse kinematics gives exact angles, yet the tip still misses by a few millimetres. Besides noise and an imperfect model, there are two more causes.
+
+- **Sensor calibration.** The largest error at the shoulder was 0.53°. With the arm fully stretched, that is 1.6 mm at the tip.
+- **Changing friction.** The shoulder belt is tightest when the first link is near 90°. The smallest push that gets the motor moving rises by about 30% there, so the firmware adjusts it with the angle.
+
+The next steps I suggested in the report are using an encoder to measure speed, identifying the model parameters more carefully, and testing more varied and faster paths. All the numbers here come from one path with few repeats, so read them as tendencies, not statistical proof.
+
+The triangle at the start answers where the joints should go. Getting them there is what most of my final-year project was about. There is a summary on the [SCARA project page](/work/scara/).
+
+## Reading
+
+- Lynch and Park (2017), *Modern Robotics: Mechanics, Planning, and Control*. Derivations of inverse kinematics and the trapezoidal profile.
+- Craig (2014), *Introduction to Robotics: Mechanics and Control*.
+- Han (2009), [From PID to active disturbance rejection control](https://doi.org/10.1109/TIE.2008.2011621). The origin of the tracking differentiator.
+- Nursyam (2026), *Modifikasi Kendali dan Human Machine Interface Robot Mini Dua Derajat Kebebasan untuk Praktikum Mandiri*, undergraduate thesis, ITB (in Indonesian). The source of all test data here.

@@ -8,10 +8,20 @@ import rehypeSlug from "rehype-slug";
 import rehypeShiki from "@shikijs/rehype";
 import "katex/dist/katex.min.css";
 import ArmIK from "./ArmIK";
+import * as ArmFigures from "./ArmFigures";
 
 // Everything an article can use besides plain Markdown. Add new figures here.
 const components = {
   ArmIK,
+  ArmGeometry: ArmFigures.ArmGeometry,
+  ArmSpeed: ArmFigures.ArmSpeed,
+  ArmWorkspace: ArmFigures.ArmWorkspace,
+  ArmPath: ArmFigures.ArmPath,
+  ArmNoise: ArmFigures.ArmNoise,
+  ArmResults: ArmFigures.ArmResults,
+  ArmGravity: ArmFigures.ArmGravity,
+  ArmLoop: ArmFigures.ArmLoop,
+  Pair: ({ children }: { children: ReactNode }) => <div className="wide photos">{children}</div>,
   Figure({ src, alt, children, wide }: { src: string; alt: string; children?: ReactNode; wide?: boolean }) {
     return (
       <figure className={wide ? "wide" : undefined}>

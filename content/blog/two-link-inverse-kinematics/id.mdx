@@ -1,19 +1,21 @@
 ---
 title: Cara lengan dua ruas menemukan targetnya
-description: Robot di halaman depan punya dua motor dan satu tugas, yaitu menaruh ujungnya di titik yang Anda tunjuk. Ini geometri di baliknya, dan yang berubah saat dipakai di robot sungguhan.
+description: Dari segitiga sederhana sampai robot sungguhan. Cara menghitung sudut sendinya, menggerakkannya lurus, dan alasan ujungnya tetap meleset.
 date: 2026-12-22
 tags: [Robotika, Kinematika]
 ---
 
 Lengan di halaman depan adalah model robot SCARA yang saya pakai di tugas akhir. Lengannya terdiri dari dua ruas, 100 mm dan 70 mm, dengan dua sendi putar. Saat kursor bergerak, situs ini tahu titik $(x, y)$ yang ditunjuk di atas meja kerja. Masalahnya, motor hanya mengenal sudut.
 
-Mengubah titik menjadi sudut disebut **kinematika balik** (*inverse kinematics*). Untuk robot dengan banyak sendi, perhitungannya sering perlu metode numerik. Untuk dua ruas di satu bidang, sebuah segitiga sudah cukup.
+Mengubah titik menjadi sudut disebut **kinematika balik** (*inverse kinematics*). Untuk robot dengan banyak sendi, perhitungannya sering perlu metode numerik. Untuk dua ruas di satu bidang, sebuah segitiga sudah cukup. Coba geser targetnya.
 
 <ArmIK lang="id" />
 
+Bagian pertama tulisan ini membahas geometrinya. Bagian kedua membahas yang terjadi saat rumus yang sama dipakai di robot sungguhan, lengkap dengan data ujinya.
+
 ## Mulai dari arah maju
 
-Kalau sudut kedua sendi diketahui, posisi ujung lengan tinggal ditelusuri ruas demi ruas. Sudut kedua diukur dari ruas pertama, jadi keduanya dijumlahkan.
+Kalau sudut kedua sendi diketahui, posisi ujung lengan tinggal ditelusuri ruas demi ruas. Sudut $\theta_2$ diukur dari ruas pertama, jadi arah ruas kedua adalah $\theta_1+\theta_2$.
 
 $$
 \begin{aligned}
@@ -24,6 +26,10 @@ $$
 
 Ke arah ini jawabannya selalu tepat satu. Ke arah sebaliknya tidak, dan di situlah bagian menariknya.
 
+<ArmGeometry lang="id">
+Arah maju: posisi ujung adalah jumlah bayangan kedua ruas. Arah balik: kedua ruas dan garis ke target membentuk segitiga.
+</ArmGeometry>
+
 ## Siku ditentukan oleh jarak
 
 Tarik garis dari pangkal ke target. Bersama kedua ruas, garis itu membentuk segitiga yang ketiga sisinya sudah diketahui: $L_1$, $L_2$, dan $r = \sqrt{x^2+y^2}$. Aturan kosinus langsung memberi sudut siku.
@@ -32,19 +38,29 @@ $$
 \cos\theta_2 = \frac{r^2 - L_1^2 - L_2^2}{2L_1L_2}
 $$
 
-Perhatikan bahwa arah target tidak muncul di rumus ini. Seberapa jauh siku menekuk hanya bergantung pada jarak target. Coba di gambar: putar target mengelilingi pangkal, dan $\theta_2$ tidak berubah.
+Perhatikan bahwa arah target tidak muncul di rumus ini. Seberapa jauh siku menekuk hanya bergantung pada jarak target. Coba di gambar pertama: putar target mengelilingi pangkal, dan $\theta_2$ tidak berubah.
 
 Satu nilai kosinus juga punya dua sudut, $+\theta_2$ dan $-\theta_2$. Itulah dua cara menekuk siku, dan keduanya menaruh ujung lengan di tempat yang sama. Tekan **Balik siku** untuk melihat yang satunya.
 
 ## Bahu yang mengarahkan
 
-Arah ke target adalah $\operatorname{atan2}(y, x)$. Namun kalau ruas pertama diarahkan lurus ke sana, ujungnya meleset karena ruas kedua yang menekuk menariknya ke samping. Selisih itu perlu dikurangkan.
+Arah ke target adalah $\gamma = \operatorname{atan2}(y, x)$. Namun kalau ruas pertama diarahkan lurus ke sana, ujungnya meleset karena ruas kedua yang menekuk menariknya ke samping. Selisihnya adalah sudut $\alpha$ pada diagram.
 
 $$
-\theta_1 = \operatorname{atan2}(y,x) - \operatorname{atan2}(L_2\sin\theta_2,\; L_1+L_2\cos\theta_2)
+\theta_1 = \underbrace{\operatorname{atan2}(y,x)}_{\gamma} - \underbrace{\operatorname{atan2}(L_2\sin\theta_2,\; L_1+L_2\cos\theta_2)}_{-\alpha}
 $$
 
-Untuk target $(120, 60)$ dengan sudut siku negatif, $r^2 = 18000$, sehingga $\cos\theta_2 \approx 0{,}221$ dan $\theta_2 \approx -77{,}2^\circ$. Sudut bahunya menjadi $\theta_1 \approx 57{,}2^\circ$. Itu nilai awal pada gambar di atas.
+Pada diagram, sikunya menekuk ke arah negatif, sehingga suku kedua bernilai negatif dan $\theta_1 = \gamma + \alpha$.
+
+### Contoh hitungan
+
+Ambil target $(120, 60)$ dengan sudut siku negatif.
+
+1. Jaraknya $r^2 = 120^2 + 60^2 = 18000$.
+2. Sikunya $\cos\theta_2 = 3100/14000 \approx 0{,}221$, jadi $\theta_2 \approx -77{,}2^\circ$.
+3. Arah target $\gamma \approx 26{,}57^\circ$ dan selisihnya $\alpha \approx 30{,}57^\circ$, jadi $\theta_1 \approx 57{,}1^\circ$.
+
+Cara memeriksanya mudah: masukkan kembali ke rumus arah maju. Hasilnya $100\cos 57{,}1^\circ + 70\cos(-20{,}1^\circ) \approx 120$ dan $100\sin 57{,}1^\circ + 70\sin(-20{,}1^\circ) \approx 60$. Cocok.
 
 ## Dalam kode
 
@@ -67,21 +83,44 @@ function solve(x: number, y: number, elbow: 1 | -1 = -1) {
 
 Pembatas di sekitar `c2` itu penting. Kalau target di luar jangkauan, segitiganya tidak bisa menutup dan nilai kosinusnya melewati 1. Tanpa pembatas, `Math.acos` menghasilkan `NaN` dan lengannya hilang dari layar.
 
-## Batas kemampuannya
+## Di dekat tepi, sendi harus ngebut
 
-Ujung lengan bisa mencapai semua titik di antara dua lingkaran, dengan jari-jari $L_1 - L_2 = 30$ mm dan $L_1 + L_2 = 170$ mm. Di dekat kedua batas itu lengan hampir lurus atau terlipat penuh. Akibatnya, pergeseran kecil pada target menuntut sendi berputar jauh dan cepat. Kondisi ini disebut **singularitas**.
+Ujung lengan bisa mencapai semua titik di antara dua lingkaran, dengan jari-jari $L_1 - L_2 = 30$ mm dan $L_1 + L_2 = 170$ mm. Namun titik yang bisa dicapai belum tentu mudah dilewati.
 
-Gambar di layar boleh mengabaikannya, tetapi motor tidak. Karena itu, lengan di halaman depan dibatasi pada jarak 36 mm sampai 165 mm supaya tidak pernah mendekati tepi.
+Hubungan antara kecepatan sendi dan kecepatan ujung diberikan oleh **matriks Jacobian**, yaitu turunan rumus arah maju terhadap kedua sudut. Determinannya ternyata ringkas.
+
+$$
+\det J = L_1L_2\sin\theta_2
+$$
+
+Saat lengan lurus atau terlipat penuh, $\sin\theta_2$ menjadi nol. Di situ tidak ada kecepatan sendi yang bisa menggerakkan ujung lengan searah lengannya. Kondisi ini disebut **singularitas**. Di sekitarnya, gerakan kecil pada ujung menuntut putaran sendi yang sangat cepat.
+
+<ArmSpeed lang="id">
+Kecepatan siku yang dibutuhkan supaya ujung lengan memanjang dengan laju tetap 40 mm/s. Dihitung dari geometri, bukan hasil pengukuran.
+</ArmSpeed>
+
+Di tengah ruang kerja, siku cukup berputar sekitar 40° per detik. Di jarak 169 mm, kebutuhannya melonjak menjadi sekitar 250° per detik. Gambar di layar boleh mengabaikan hal ini, tetapi motor tidak. Karena itu, lengan di halaman depan pun dibatasi pada jarak 36 mm sampai 165 mm.
 
 <Note>
-Lengan di halaman depan memakai fungsi yang sama untuk menulis nama saya. Hurufnya disimpan sebagai daftar titik, dan setiap titik dihitung lewat `solve` sebelum sendinya bergerak.
+Lengan di halaman depan memakai fungsi `solve` untuk menulis nama saya. Hurufnya disimpan sebagai daftar titik, dan setiap titik diubah menjadi sudut sebelum sendinya bergerak.
 </Note>
 
 ## Di robot sungguhan
 
-<Figure src="/work/scara/hardware.webp" alt="Robot SCARA dua sendi dengan lengan aluminium dan kotak kendali ESP32" wide>Robot SCARA yang dipakai dalam tugas akhir saya.</Figure>
+<Figure src="/work/scara/hardware.webp" alt="Robot SCARA dua sendi dengan lengan aluminium dan kotak kendali ESP32" wide>Robot SCARA yang dipakai dalam tugas akhir saya, di samping kotak elektroniknya.</Figure>
 
-Rumus yang sama berjalan di mikrokontroler ESP32 pada robotnya. Saya tidak memulai robot ini dari nol. Mekanik versi mininya dirancang Al-Farabi (2024), lalu diwujudkan dan dirangkai Mubarok (2025), melanjutkan karya Pandeka (2021) dan Abdul (2023). Bagian saya adalah kendali gerak di firmware dan antarmukanya di browser.
+Robot ini adalah alat peraga untuk praktikum Kendali Sistem Dinamik di ITB. Saya tidak memulainya dari nol. Mekanik versi mininya dirancang Al-Farabi (2024), lalu diwujudkan dan dirangkai Mubarok (2025), melanjutkan karya Pandeka (2021) dan Abdul (2023).
+
+Bagian saya adalah kendali gerak di firmware dan antarmukanya di browser. Untuk kebutuhan pengujian, saya juga merancang kotak elektronik baru, pelindung kabel, dan ganjal untuk memiringkan alasnya.
+
+<Pair>
+<Figure src="/blog/two-link-inverse-kinematics/box.webp" alt="Model 3D kotak elektronik dengan tutup terbuka dan dudukan komponen di dalamnya">Kotak elektronik dengan dudukan untuk setiap modul.</Figure>
+<Figure src="/blog/two-link-inverse-kinematics/guard.webp" alt="Model 3D robot SCARA dengan pelindung kabel terpasang pada lengan pertama">Pelindung kabel di ruas pertama, supaya kabel tidak tertekuk atau tertarik.</Figure>
+</Pair>
+
+Bahunya digerakkan motor DC dan sikunya motor stepper. Sudut keduanya dibaca dengan potensiometer, dan semua perhitungan berjalan di mikrokontroler ESP32.
+
+### Lubang yang lebih besar
 
 Robot ini punya batas yang tidak ada di segitiga tadi: sikunya hanya bisa menekuk sampai 135°. Masukkan sudut itu ke aturan kosinus, dan jarak terdekat yang bisa dicapai langsung ketemu.
 
@@ -89,32 +128,96 @@ $$
 r_{\min} = \sqrt{L_1^2 + L_2^2 + 2L_1L_2\cos 135^\circ} \approx 70{,}7\ \text{mm}
 $$
 
-Jadi lubang di tengah ruang kerjanya lebih dari dua kali lipat batas geometris 30 mm. Kalau garis lurus menuju target melewati lubang itu, firmware membelokkannya lewat satu titik antara yang berjarak 120 mm dari pangkal.
+Lubang di tengah ruang kerjanya jadi lebih dari dua kali lipat batas geometris 30 mm. Kalau garis lurus menuju target melewati lubang itu, firmware memecah gerakannya menjadi dua, lewat titik antara yang berjarak 120 mm dari pangkal.
+
+<ArmWorkspace lang="id">
+Ruang kerja yang diterima firmware, dari −30° sampai 210°. Garis dan titiknya hanya contoh.
+</ArmWorkspace>
 
 Pilihan siku juga perlu aturan. Firmware membaca tanda $\theta_2$ dari sensor dan mempertahankan sisi yang sedang dipakai, supaya lengan tidak tiba-tiba berbalik di tengah gerakan.
 
 ## Garis lurus perlu dihitung terus-menerus
 
-Kalau kedua sendi diputar dengan laju tetap dari sudut awal ke sudut akhir, ujung lengan umumnya bergerak melengkung. Supaya lurus, firmware menggeser titik target sedikit demi sedikit di sepanjang garis, lalu menghitung ulang kinematika baliknya 500 kali per detik.
+Misalkan ujung lengan harus pindah dari $(140, 45)$ ke $(60, 155)$. Cara termudah adalah menghitung sudut awal dan akhirnya, lalu memutar kedua sendi dengan laju tetap. Ujungnya memang sampai, tetapi lintasannya melengkung.
 
-Laju titik itu juga diatur. Ia dipercepat perlahan, bergerak tetap pada 40 mm/s, lalu diperlambat menjelang akhir. Grafik kecepatannya berbentuk trapesium. Saya menguji pengaruhnya pada garis sepanjang 136 mm, empat kali tanpa profil dan empat kali dengan profil.
+Supaya lurus, titik targetnya yang harus digeser sedikit demi sedikit di sepanjang garis, dan kinematika baliknya dihitung ulang di setiap titik.
+
+<ArmPath lang="id">
+Lintasan yang dipakai di semua pengujian saya, sepanjang 136 mm. Tekan Jalankan, atau geser waktunya.
+</ArmPath>
+
+Laju titik target itu juga diatur. Ia dipercepat dengan 80 mm/s², bergerak tetap pada 40 mm/s, lalu diperlambat menjelang akhir. Grafik kecepatannya berbentuk trapesium, jadi namanya **profil trapesium**. Kalau jaraknya terlalu pendek untuk mencapai laju penuh, bentuknya menjadi segitiga.
+
+Tanpa profil ini, target melompat lebih tajam dan lengan tertinggal di belakangnya. Bedanya terlihat jelas pada data.
 
 <Figure src="/blog/two-link-inverse-kinematics/path-id.webp" alt="Dua grafik lintasan ujung lengan. Tanpa profil trapesium, lintasan melengkung jauh dari garis acuan. Dengan profil, lintasan menempel lebih rapat." wide>Lintasan ujung lengan yang terukur, dengan profil trapesium mati dan nyala.</Figure>
 
-| Rata-rata empat pengujian | Tanpa profil | Dengan profil |
-| --- | --- | --- |
-| Galat posisi ujung lengan (RMSE) | 15,01 ± 1,78 mm | 7,45 ± 1,79 mm |
-| Penyimpangan dari garis | 3,99 ± 2,31 mm | 1,43 ± 0,15 mm |
-| Waktu tempuh | 6,11 ± 0,48 s | 6,98 ± 0,91 s |
+Galat posisi ujungnya turun dari 15,01 mm menjadi 7,45 mm. Harganya adalah waktu tempuh yang naik dari 6,11 menjadi 6,98 detik.
 
-Galat posisinya turun sekitar separuh, dengan tambahan waktu kurang dari satu detik.
+## Dari titik ke putaran motor
 
-## Sudut yang benar belum tentu tercapai
+Kinematika balik hanya satu langkah dari siklus yang lebih panjang. Firmware mengulang seluruh siklus ini 500 kali per detik.
 
-Kinematika balik memberi sudut yang tepat, tetapi ujung lengan tetap meleset beberapa milimeter. Penyebabnya ada di luar geometri.
+<ArmLoop lang="id">
+Satu siklus kendali di ESP32. Kinematika balik ada di langkah keempat.
+</ArmLoop>
 
-- **Sensor.** Sudut dibaca dengan potensiometer. Galat kalibrasi terbesar di sendi bahu adalah 0,53°. Saat lengan terentang penuh, itu setara dengan 1,6 mm di ujungnya.
-- **Gesekan.** Sabuk di bahu paling tegang saat ruas pertama berada di sekitar 90°, sehingga motor perlu dorongan lebih besar untuk mulai bergerak.
-- **Gravitasi.** Ketika alasnya dimiringkan 15° dan lengan bergerak menanjak, robot berhenti 97,77 mm dari target. Setelah torsi gravitasi dari model ikut dikompensasi, galat akhirnya menjadi 8,45 mm.
+Parameternya bisa diubah dari browser saat robot sedang terhubung, tanpa memprogram ulang mikrokontrolernya. Antarmukanya terhubung ke robot lewat kabel USB dengan Web Serial, dan menampilkan lintasan ideal di samping lintasan sebenarnya.
 
-Kinematika balik hanya menentukan ke mana sendi harus pergi. Membawa sendi sampai ke sana adalah tugas pengendali, dan itulah yang paling banyak saya kerjakan dalam tugas akhir ini. Hasil lengkapnya ada di [halaman proyek SCARA](/id/work/scara/).
+<Figure src="/work/scara/monitor.webp" alt="Antarmuka web robot SCARA dengan ruang kerja, grafik sudut sendi, dan panel parameter kendali" wide>Antarmuka robotnya. Cincin di tengah adalah ruang kerja yang sama dengan diagram sebelumnya.</Figure>
+
+## Sensor yang berderau
+
+Pengendali perlu tahu seberapa cepat sendi berputar, tetapi potensiometer hanya memberi posisi. Cara paling langsung adalah membagi selisih dua bacaan dengan selang waktunya. Masalahnya, selang waktunya cuma 2 milidetik. Derau sekecil 0,1° pun berubah menjadi 50° per detik.
+
+Saya menggantinya dengan **tracking differentiator** dari Han (2009). Alih-alih menghitung selisih, metode ini menyimpan taksiran posisi dan kecepatan, lalu mengejar bacaan sensor dengan percepatan yang dibatasi oleh faktor $r$. Lonjakan sesaat tidak sempat ikut terkejar.
+
+<ArmNoise lang="id">
+Simulasi dengan derau buatan, bukan rekaman robot. Nilai r yang kecil meredam derau tetapi terlambat, sedangkan r yang besar cepat tetapi ikut bergetar. Robotnya memakai r = 25.
+</ArmNoise>
+
+Di robotnya, pengaruhnya langsung terlihat pada bentuk lintasan.
+
+<Figure src="/blog/two-link-inverse-kinematics/filter-id.webp" alt="Dua grafik lintasan ujung lengan. Tanpa tracking differentiator, lintasan penuh patahan tajam. Dengan tracking differentiator, lintasan halus dan rapat dengan garis acuan." wide>Lintasan terukur dengan tracking differentiator mati dan nyala.</Figure>
+
+Penyimpangan rata-rata dari garis turun dari 1,59 mm menjadi 0,66 mm. Perbaikannya terutama terjadi di bahu. Galat sudut siku justru naik sedikit, dari 3,22° menjadi 3,49°.
+
+## Melawan gravitasi
+
+Di meja datar, gravitasi tidak menarik lengan ke arah geraknya. Begitu alasnya dimiringkan, motor harus menahan sebagian berat lengan. Saya mengujinya pada kemiringan 0°, 5°, 10°, dan 15°.
+
+Pada 15°, lengan yang bergerak menanjak berhenti hampir 98 mm dari targetnya. Setelah torsi gravitasi dihitung dari model dan ditambahkan ke perintah motor, jaraknya menjadi 8,45 mm.
+
+<ArmGravity lang="id">
+Galat akhir saat bergerak menanjak, rata-rata dua pengujian per kondisi. Pada 5°, kompensasi justru sedikit memperburuk hasilnya.
+</ArmGravity>
+
+## Tidak semua kompensasi membantu
+
+Gravitasi bukan satu-satunya gaya yang bisa dihitung dari model. Saya juga menguji dua yang lain: **inersia**, yaitu torsi untuk mempercepat massa lengan, dan **Coriolis**, yang muncul saat kedua sendi berputar bersamaan. Setiap fitur bisa dinyalakan terpisah supaya pengaruhnya terlihat sendiri-sendiri.
+
+<ArmResults lang="id">
+Rata-rata dan simpangan baku dari empat pengujian per kondisi. Lebih kecil berarti lebih baik. Kompensasi Coriolis diuji dengan kompensasi inersia tetap nyala.
+</ArmResults>
+
+Kompensasi inersia hampir menggandakan penyimpangan dari garis, dari 0,68 mm menjadi 1,34 mm. Rumusnya tidak otomatis salah. Yang belum tepat adalah angka di dalamnya: letak pusat massa, gesekan, pengaruh kabel, dan cara torsi diterjemahkan menjadi tegangan motor. Model yang meleset menambah dorongan dengan besar yang keliru.
+
+Pengaruh Coriolis tidak bisa dibedakan dari sebaran antar pengujian. Itu masuk akal, karena gaya ini bergantung pada kecepatan sendi dan robotnya bergerak pelan.
+
+## Mengapa ujungnya tetap meleset
+
+Kinematika balik memberi sudut yang tepat, tetapi ujung lengan tetap meleset beberapa milimeter. Selain derau dan model yang kurang tepat, ada dua penyebab lain.
+
+- **Kalibrasi sensor.** Galat terbesar di sendi bahu adalah 0,53°. Saat lengan terentang penuh, itu setara dengan 1,6 mm di ujungnya.
+- **Gesekan yang berubah.** Sabuk di bahu paling tegang saat ruas pertama berada di sekitar 90°. Dorongan minimum supaya motor mulai bergerak naik sekitar 30% di posisi itu, jadi firmware menyesuaikannya dengan sudut.
+
+Langkah berikutnya yang saya sarankan di laporan adalah memakai enkoder untuk mengukur kecepatan, mengidentifikasi parameter model dengan lebih teliti, dan menguji lintasan yang lebih beragam serta lebih cepat. Semua angka di sini berasal dari satu lintasan dengan sedikit pengulangan, jadi anggap sebagai kecenderungan, bukan bukti statistik.
+
+Segitiga di awal tulisan ini menjawab ke mana sendi harus pergi. Membawanya sampai ke sana adalah isi sebagian besar tugas akhir saya. Ringkasan proyeknya ada di [halaman SCARA](/id/work/scara/).
+
+## Bacaan
+
+- Lynch dan Park (2017), *Modern Robotics: Mechanics, Planning, and Control*. Penurunan kinematika balik dan profil trapesium.
+- Craig (2014), *Introduction to Robotics: Mechanics and Control*.
+- Han (2009), [From PID to active disturbance rejection control](https://doi.org/10.1109/TIE.2008.2011621). Asal *tracking differentiator*.
+- Nursyam (2026), *Modifikasi Kendali dan Human Machine Interface Robot Mini Dua Derajat Kebebasan untuk Praktikum Mandiri*, tugas sarjana, ITB. Sumber semua data uji di sini.
