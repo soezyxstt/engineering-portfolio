@@ -1,6 +1,7 @@
 import * as T from "three";
 import { Writer } from "./arm";
 import { Count, Hero } from "./letters";
+import { Library } from "./library";
 import { Beam, Chladni, Exchanger, SliderCrank } from "./lab";
 import { Maths } from "./maths";
 import { Gallery, Loop, Street, Torus, Turntable, Wind } from "./rooms";
@@ -74,6 +75,8 @@ export function find(name: string, info: Info): Place | null {
     case "blog": return spot([31, 0, 33, 250], () => new Rocket());
     // The configuration space of a two-link arm, for the article about it
     case "space": return spot([44, 0, 46, 250], () => new Torus());
+    // A library whose books are fed by one server, for the article about Anna's Archive
+    case "library": return spot([20, 0, 62, 250], () => new Library());
     case "contact": return spot([8, 0, 34, 270], () => new Whisper(slug === "id" ? "Mari berdiskusi" : "Let's talk"));
     case "table": return spot([-24, 0, -14, 300], () => new Turntable(info.table));
   }
