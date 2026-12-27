@@ -9,6 +9,7 @@ import rehypeShiki from "@shikijs/rehype";
 import "katex/dist/katex.min.css";
 import ArmIK from "./ArmIK";
 import * as ArmFigures from "./ArmFigures";
+import * as AnnaFigures from "./AnnaFigures";
 
 // Everything an article can use besides plain Markdown. Add new figures here.
 const components = {
@@ -21,6 +22,10 @@ const components = {
   ArmResults: ArmFigures.ArmResults,
   ArmGravity: ArmFigures.ArmGravity,
   ArmLoop: ArmFigures.ArmLoop,
+  AnnaLayers: AnnaFigures.AnnaLayers,
+  AnnaMeta: AnnaFigures.AnnaMeta,
+  AnnaSwarm: AnnaFigures.AnnaSwarm,
+  AnnaOdds: AnnaFigures.AnnaOdds,
   Pair: ({ children }: { children: ReactNode }) => <div className="wide photos">{children}</div>,
   Figure({ src, alt, children, wide }: { src: string; alt: string; children?: ReactNode; wide?: boolean }) {
     return (

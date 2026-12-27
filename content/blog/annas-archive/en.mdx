@@ -1,0 +1,172 @@
+---
+title: Why Anna's Archive fell with copies everywhere
+description: Its files were shared by torrent around the world, yet the site went dark the moment its servers were locked. A lesson in redundancy, with the court documents.
+date: 2026-12-27
+tags: [Distributed systems, Copyright, AI]
+scene: library
+---
+
+On 16 December 2026, the front page of Anna's Archive turned into a farewell letter. Its operators wrote that they were locked out of their own servers "due to what appears to be an enforcement action". When [TorrentFreak](https://torrentfreak.com/annas-archive-shuts-down-following-apparent-enforcement-action/) reported it that day, no agency or rightsholder had claimed responsibility.
+
+<Figure src="/blog/annas-archive/farewell.webp" alt="Part of the farewell letter from Anna's Archive. It says the team is locked out of its servers, most data has been backed up by volunteers and a few companies, and donations cannot be refunded." wide>The start of the farewell letter. Screenshot: TorrentFreak, cropped.</Figure>
+
+Anna's Archive was a **shadow library**: a site that opens up books and research papers without permission from the people who hold the rights. According to [Wikipedia](https://en.wikipedia.org/wiki/Anna%27s_Archive), it listed about 72 million books and 240 million papers on 8 December. Its torrents added up to roughly 1.1 petabytes.
+
+InGenius, a new channel from the Veritasium team, tells the full story well in [*Who Took Down Anna's Archive?*](https://www.youtube.com/watch?v=9C9BfaGgDDM). This article starts from that video and follows one technical question: if the copies were everywhere, how could the site go down all at once?
+
+## From thin paper to torrents
+
+The video begins with **samizdat**, the practice of secretly copying and passing on forbidden writing in the Soviet Union. A text was typed through several sheets of thin paper at once, and each reader passed a copy along. There was no central warehouse to raid.
+
+The same spirit carried over to the internet. Library Genesis (LibGen) came out of a circle of Russian scientists around 2008. In 2011, Alexandra Elbakyan founded Sci-Hub in Kazakhstan to open up paywalled papers. Z-Library grew out of LibGen, but did not share its new books back.
+
+An anonymous group then copied the Z-Library collection under the name Pirate Library Mirror. In early November 2022, US authorities seized more than 240 Z-Library domains, and two people accused of running it were arrested in Argentina. Shortly afterwards, the group behind the copy launched Anna's Archive.
+
+Surviving a seizure was the point from the start. The method was to separate the files from the site.
+
+## One site, three layers
+
+To a visitor, Anna's Archive was a single search box. Behind it were three things that could each fail on their own.
+
+- **The domain** is the address typed into a browser. It is recorded by a registry, the organisation that manages an ending such as `.org`.
+- **The servers and index** answer searches. The index is what knows that a certain title sits in a certain file.
+- **The torrents** share the files. Data is split into small pieces that travel directly between users' computers.
+
+A computer that holds the complete files and keeps sharing them is called a **seeder**. As long as one seeder is online, the files can still be fetched whole.
+
+Choose which part is lost to see what follows.
+
+<AnnaLayers lang="en">
+A simplified model. Each choice breaks one layer and assumes the other two are fine.
+</AnnaLayers>
+
+Strangers can share a torrent safely because every piece has a fingerprint. In the [BitTorrent specification](https://www.bittorrent.org/beps/bep_0003.html), that fingerprint is a 20-byte SHA-1 *hash*. The receiver computes the hash of each piece again and discards the piece if it does not match. Only the list of fingerprints has to be trusted, not the sender.
+
+## Domains: the layer that is easy to replace
+
+Legal pressure in 2026 fell mostly on the first layer. The likely trigger was an announcement in December 2025, when Anna's Archive said it had copied 86 million music files from Spotify. Spotify and the three big label groups sued, and the `.org` domain went dark in January. Four more followed over the next months.
+
+Nobody appeared in court for Anna's Archive. The judges therefore issued **default judgments**, rulings made when a defendant does not respond.
+
+| Plaintiff | Date of judgment | Damages |
+| --- | --- | --- |
+| OCLC, which runs the WorldCat catalogue | 15 January 2026 | None, only a ban and an order to delete |
+| Spotify and the record labels | 14 April 2026 | \$322.2 million |
+| Thirteen book publishers | 19 May 2026 | \$19.5 million |
+
+<Figure src="/blog/annas-archive/spotify-judgment.webp" alt="Paragraph 8 of the New York judgment. The defendant must pay Spotify 2,500 dollars for each of 120,000 music files, 300 million dollars in total." wide>Where the largest number in the Spotify judgment comes from: 2,500 dollars times 120,000 files. The other 22.2 million is for 148 recordings owned by the labels. Document 41, case 1:26-cv-00002.</Figure>
+
+That money will almost certainly never be collected, because the operators are anonymous. The orders to third parties matter more. The [Spotify judgment](https://torrentfreak.com/images/aadefault.pdf) tells registries, hosting companies and internet providers to cut off service, and names eleven organisations, Cloudflare among them.
+
+Still, the site stayed up. A new domain can be bought and pointed at the same servers. Its last domains ended in `.gl`, `.pk` and `.gd`, whose registries are outside the United States.
+
+<Figure src="/blog/annas-archive/oclc-judgment.webp" alt="The conclusion of the OCLC judgment. The defendant may not harvest, use, store or distribute WorldCat data and must delete every copy, including torrents." wide>The OCLC judgment also orders the torrents deleted. It binds Anna's Archive and those working with it, but does not erase copies that have already spread. Document 58, case 2:24-cv-00144.</Figure>
+
+## Servers: the layer with no spare
+
+What went in December was the second layer. TorrentFreak noted that all three remaining domains still worked when the letter appeared. The address was there, but the search was gone.
+
+Engineers call this a **single point of failure**: one part that stops the whole system when it breaks. However many copies the other layers hold, nobody can look up a book.
+
+The letter shows that the dependence went deeper than machines. The team lost its servers, its data and most of its donations at the same time. It does not say where the servers were or how access was cut.
+
+The source code was shared, so in theory someone else could rebuild the site. That is why the letter includes a public PGP key, which lets anyone check the digital signature on future official messages. An imitator can copy the name and the look, but cannot produce a valid signature without the private key.
+
+## Torrents: widespread but thin
+
+So what about the files? The letter says most of the data has been backed up by volunteers and "a small number of companies". The video, too, concludes that the collection lives on across its users' computers.
+
+The available data paints a more fragile picture. ATor, a community project, counted the seeders of every torrent after the shutdown. According to the project, the Anna's Archive servers had themselves been the main seeder for most torrents.
+
+<AnnaSwarm lang="en">
+Seeders for 25,386 torrents, from the README of the ATor project, read on 27 December 2026. The counts come from public trackers, the servers that help torrent users find one another, and keep changing. Percentages are recalculated from the number of torrents.
+</AnnaSwarm>
+
+About 90% of the torrents have five seeders or fewer, and a quarter have none at all. Zero does not always mean destroyed. A copy may sit on a hard drive that is not connected right now. But until its owner comes back, those files cannot be fetched by torrent.
+
+The symptoms had shown up long before, in an unexpected place: internal messages at Meta. In April 2024, an employee reported progress on downloading data from Anna's Archive. The message was later unsealed in a lawsuit brought by authors.
+
+<Figure src="/blog/annas-archive/meta-email.webp" alt="Internal Meta message reporting downloads of 46 of 126 TB from Internet Archive, 25.7 of 54 TB from Z-Library and 10 of 10 TB from LibGen, and saying the rest is hard to get because there are too few seeds." wide>Message dated 11 April 2024, from Kadrey v. Meta. "AA" is Anna's Archive. Image: TorrentFreak, cropped to leave out employees' names.</Figure>
+
+<AnnaMeta lang="en">
+How much Meta had downloaded by the date of that message. It adds up to 81.7 TB, the same figure the plaintiffs quote.
+</AnnaMeta>
+
+LibGen was done, while the other two collections stalled because too few people were seeding them. Even a company with Meta's resources cannot download faster than others are able to share.
+
+## How many copies are enough?
+
+The simple calculation goes like this. Suppose each copy has a probability $p$ of being lost over some period, and the fate of one copy does not affect the others. A file disappears only when all $n$ of its copies are lost.
+
+$$
+P_{\text{gone}} = p^{\,n}
+$$
+
+With $p = 30\%$, one copy means a 30% risk. Two copies bring it down to 9%, and five copies to about 0.24%. Each extra copy multiplies the risk by 0.3, so the first few copies cut it the most.
+
+The formula has a condition that is easy to miss: the copies must be **independent**. If one keeper holds them all, a single event can wipe out every one. Call the probability of that event $q$.
+
+$$
+P_{\text{gone}} = q + (1-q)\,p^{\,n}
+$$
+
+Now the risk never drops below $q$, no matter how many copies there are. Raise the number of copies, then compare the two options.
+
+<AnnaOdds lang="en">
+A calculation, not a measurement. "One keeper" assumes a 10% chance that all copies are lost together. The expected number of lost torrents treats every torrent as having the same number of copies.
+</AnnaOdds>
+
+This is the heart of the problem. Ten copies on servers run by one team can be more fragile than three copies held by three people who do not depend on each other. Counting copies is not enough. The other question is what could take them all down together: the same account, the same bill, the same building, or one court order.
+
+## Customers with plenty of money
+
+How well the system survives is only half the story. The other half is who used the collection, and who bore the cost.
+
+To a student who cannot afford a textbook, a site like this feels like help. To an author, it means work given away without permission or payment. The video cites a claim by the Authors Guild that pirate libraries cost authors and publishers about \$300 million a year.
+
+Then came AI companies, which need large amounts of good writing to train language models.
+
+<Figure src="/blog/annas-archive/nvidia-complaint.webp" alt="Paragraph 57 of the complaint against NVIDIA. The authors allege that NVIDIA management gave the green light within a week, and that Anna's Archive promised access to about 500 terabytes of data." wide>An allegation by authors against NVIDIA, not a finding by the court. Document 235, case 4:24-cv-01454, filed 16 January 2026.</Figure>
+
+According to [the complaint](https://torrentfreak.com/nvidia-contacted-annas-archive-to-secure-access-to-millions-of-pirated-books/), NVIDIA asked about high-speed access, which was priced in the tens of thousands of dollars. The document does not say whether any payment was made. Anna's Archive later denied ever dealing with NVIDIA directly.
+
+Anthropic was also sued, in August 2024, by Andrea Bartz, Charles Graeber and Kirk Wallace Johnson.
+
+<Figure src="/blog/annas-archive/bartz-complaint.webp" alt="Title section of the class action complaint by Andrea Bartz, Charles Graeber and Kirk Wallace Johnson against Anthropic PBC in federal court in San Francisco." wide>First page of the authors' complaint against Anthropic, 19 August 2024. Cropped to leave out the lawyers' contact details.</Figure>
+
+### Two judges, two emphases
+
+The AI companies' main defence is **fair use**, the US rule that allows copyrighted work to be used without permission in certain circumstances. In June 2025, two judges in the same court ruled on it within days of each other.
+
+In the [Anthropic case](https://storage.courtlistener.com/recap/gov.uscourts.cand.434709/gov.uscourts.cand.434709.231.0_2.pdf), Judge William Alsup separated two acts. Training a model on books was fair use. Downloading pirated books to build an internal library was not. His order counts more than seven million pirated copies, at least two million of them from Pirate Library Mirror, the forerunner of Anna's Archive. The case ended in a [\$1.5 billion settlement](https://techcrunch.com/2026/07/20/anthropics-landmark-1-5b-copyright-settlement-is-approved/), about \$3,000 per work, approved on 20 July 2026.
+
+In the Meta case, Judge Vince Chhabria held that the downloading could not be separated from its final purpose, training a model. Meta won that part. But he stressed that his ruling [does not mean](https://www.goodwinlaw.com/en/insights/publications/2025/06/alerts-practices-aiml-northern-district-of-california-judge-rules) training on copyrighted work is always lawful.
+
+What remains is the torrenting itself. While downloading, BitTorrent normally uploads pieces to other users as well. In the [latest motions](https://torrentfreak.com/meta-answered-annas-archives-call-for-seeders-rightsholders-say/), an expert for the plaintiffs estimates that Meta uploaded about 82 TiB (tebibytes, slightly larger than terabytes). Meta argues that any uploading was part and parcel of the download. The hearing is set for 25 February 2027.
+
+So the property that makes torrents last, that everyone who downloads also shares, is now at the centre of the legal dispute.
+
+## Lessons for lawful systems
+
+Anna's Archive infringed copyright on a huge scale, and this article is not an invitation to use it. But the way it fell applies to any system that has to last, from a university archive to a database backup.
+
+1. **Check every layer.** Safe files are of little use if the index that finds them exists in only one place.
+2. **Count independent copies.** Two backups in the same account are closer to one than to two.
+3. **Measure instead of assuming.** "It is backed up" is a claim that can be tested: how many copies can be read today?
+4. **Set up proof of authenticity before it is needed.** Hashes protect the contents of a file, and digital signatures protect the identity of its sender.
+
+Samizdat survived because every reader was also a keeper. Anna's Archive copied half of that idea. Anyone could copy the files, but the search, the money and most of the sharing still rested on one team.
+
+<Note>
+The video says a judge ruled for Spotify, for \$322 million, on 2 January. According to the judgment itself, 2 January is the date of the complaint and a temporary restraining order. The damages were awarded on 14 April 2026.
+</Note>
+
+## Reading
+
+- InGenius (2026), [*Who Took Down Anna's Archive?*](https://www.youtube.com/watch?v=9C9BfaGgDDM). Written and directed by Karin Shedd, presented by Latif Nasser. The starting point of this article and the source for the part on samizdat.
+- TorrentFreak, reports on [the shutdown](https://torrentfreak.com/annas-archive-shuts-down-following-apparent-enforcement-action/), [the Spotify judgment](https://torrentfreak.com/annas-archive-loses-322-million-spotify-piracy-case-without-a-fight/), [the publishers' judgment](https://torrentfreak.com/annas-archive-hit-with-19-5m-default-judgment-and-global-domain-takedown-order/) and [Meta's downloads](https://torrentfreak.com/meta-torrented-over-81-tb-of-data-through-annas-archive-despite-few-seeders-250206/).
+- [OCLC v. Anna's Archive](https://torrentfreak.com/images/anna-oclc-default-judgment.pdf), Southern District of Ohio, 15 January 2026.
+- [Complaint in Bartz v. Anthropic](https://storage.courtlistener.com/recap/gov.uscourts.cand.434709/gov.uscourts.cand.434709.1.0.pdf), 19 August 2024.
+- Project ELYX, ATor README, read on 27 December 2026. Source of the seeder counts. Not linked, because the page carries download links.
+- Wikipedia, articles on [LibGen](https://en.wikipedia.org/wiki/Library_Genesis), [Sci-Hub](https://en.wikipedia.org/wiki/Sci-Hub) and [Z-Library](https://en.wikipedia.org/wiki/Z-Library).
+- Cohen (2008), [The BitTorrent Protocol Specification](https://www.bittorrent.org/beps/bep_0003.html).

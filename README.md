@@ -68,6 +68,15 @@ The two-link arm article also has its own figures. Each takes `lang="en"` or `la
 | `ArmGravity` | Measured final error by tilt angle. Interactive. |
 | `ArmResults` | Measured error with each control feature off and on. Interactive. |
 
+The article about Anna's Archive has its own as well, in `app/AnnaFigures.tsx`. All take `lang` and a caption.
+
+| Component | Shows |
+| --- | --- |
+| `AnnaLayers` | What still works when one layer is lost. Interactive. |
+| `AnnaSwarm` | Torrents by number of seeders after the shutdown. |
+| `AnnaMeta` | How much of each collection Meta had downloaded. |
+| `AnnaOdds` | Chance of losing every copy, with separate keepers or one. Interactive. |
+
 To add a figure:
 
 1. Write it as a client component, like the ones in `app/ArmFigures.tsx`, and register it in `app/Article.tsx`.

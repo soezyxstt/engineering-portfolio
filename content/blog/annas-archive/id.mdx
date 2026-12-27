@@ -1,0 +1,172 @@
+---
+title: Mengapa Anna's Archive tumbang meski salinannya tersebar
+description: Berkasnya dibagikan lewat torrent ke seluruh dunia, tetapi situsnya padam begitu servernya terkunci. Sebuah pelajaran tentang redundansi, lengkap dengan dokumen pengadilannya.
+date: 2026-12-27
+tags: [Sistem terdistribusi, Hak cipta, AI]
+scene: library
+---
+
+Pada 16 Desember 2026, halaman depan Anna's Archive berganti menjadi surat perpisahan. Pengelolanya menulis bahwa mereka terkunci dari server sendiri, akibat sesuatu yang "tampaknya merupakan tindakan penegakan hukum". Sampai laporan [TorrentFreak](https://torrentfreak.com/annas-archive-shuts-down-following-apparent-enforcement-action/) pada hari itu terbit, belum ada lembaga atau pemegang hak cipta yang mengaku sebagai pelakunya.
+
+<Figure src="/blog/annas-archive/farewell.webp" alt="Potongan surat perpisahan Anna's Archive dalam bahasa Inggris. Isinya menyatakan tim terkunci dari server, sebagian besar data sudah dicadangkan sukarelawan dan beberapa perusahaan, dan donasi tidak dapat dikembalikan." wide>Bagian awal surat perpisahan. Tangkapan layar: TorrentFreak, dipotong.</Figure>
+
+Anna's Archive adalah **perpustakaan bayangan** (*shadow library*), yaitu situs yang membuka akses ke buku dan artikel ilmiah tanpa izin pemegang haknya. Menurut [Wikipedia](https://en.wikipedia.org/wiki/Anna%27s_Archive), pada 8 Desember situs ini mencantumkan sekitar 72 juta buku dan 240 juta artikel. Seluruh berkas dalam torrentnya berukuran total sekitar 1,1 petabita.
+
+Kisah lengkapnya diceritakan dengan baik oleh InGenius, kanal baru dari tim Veritasium, dalam video [*Who Took Down Anna's Archive?*](https://www.youtube.com/watch?v=9C9BfaGgDDM). Tulisan ini berangkat dari video tersebut, lalu mengejar satu pertanyaan teknis: kalau salinannya ada di mana-mana, mengapa situsnya bisa padam sekaligus?
+
+## Dari kertas tipis ke torrent
+
+Videonya memulai cerita dari **samizdat**, kebiasaan menyalin dan mengedarkan tulisan terlarang secara diam-diam di Uni Soviet. Satu naskah diketik di atas beberapa lembar kertas tipis sekaligus, lalu setiap pembaca meneruskan salinannya. Tidak ada gudang pusat yang bisa digerebek.
+
+Semangat itu berlanjut di internet. Library Genesis (LibGen) muncul sekitar 2008 dari kalangan ilmuwan Rusia. Pada 2011, Alexandra Elbakyan mendirikan Sci-Hub di Kazakhstan untuk membuka artikel ilmiah berbayar. Z-Library menyusul sebagai turunan LibGen, tetapi koleksi barunya tidak dibagikan kembali.
+
+Sekelompok orang anonim kemudian menyalin koleksi Z-Library dengan nama Pirate Library Mirror. Pada awal November 2022, otoritas Amerika Serikat menyita lebih dari 240 domain Z-Library, dan dua orang yang dituduh mengelolanya ditangkap di Argentina. Tidak lama kemudian, kelompok penyalin itu meluncurkan Anna's Archive.
+
+Sejak awal, tujuannya adalah bertahan dari penyitaan. Caranya dengan memisahkan berkas dari situs.
+
+## Satu situs, tiga lapisan
+
+Dari sisi pengunjung, Anna's Archive hanyalah satu kotak pencarian. Di baliknya ada tiga hal yang bisa rusak sendiri-sendiri.
+
+- **Domain** adalah alamat yang diketik di peramban. Pencatatannya dipegang registri, yaitu pengelola akhiran seperti `.org`.
+- **Server dan indeks** menjawab pencarian. Indeks inilah yang tahu bahwa judul tertentu berada di berkas tertentu.
+- **Torrent** membagikan berkasnya. Data dipecah menjadi potongan kecil dan dikirim langsung antarkomputer pengguna.
+
+Komputer yang memiliki berkas lengkap dan terus membagikannya disebut ***seeder***. Selama masih ada satu *seeder* yang menyala, berkasnya masih bisa diambil secara utuh.
+
+Pilih bagian yang hilang untuk melihat akibatnya.
+
+<AnnaLayers lang="id">
+Model yang disederhanakan. Setiap pilihan hanya merusak satu lapisan, sedangkan dua lapisan lainnya dianggap normal.
+</AnnaLayers>
+
+Torrent bisa dibagikan oleh orang yang tidak saling kenal karena setiap potongan punya sidik jari. Dalam [spesifikasi BitTorrent](https://www.bittorrent.org/beps/bep_0003.html), sidik jari itu berupa *hash* SHA-1 sepanjang 20 bita. Potongan yang diterima dihitung ulang *hash*-nya, lalu dibuang kalau tidak cocok. Jadi, yang perlu dipercaya cukup daftar sidik jarinya, bukan pengirimnya.
+
+## Domain: lapisan yang mudah diganti
+
+Tekanan hukum selama 2026 terutama mengenai lapisan pertama. Pemicunya diduga pengumuman pada Desember 2025, ketika Anna's Archive mengaku telah menyalin 86 juta berkas musik dari Spotify. Spotify dan tiga grup label besar menggugat, dan domain `.org` mati pada Januari. Empat domain lain menyusul dalam bulan-bulan berikutnya.
+
+Tidak ada yang hadir mewakili Anna's Archive di pengadilan. Hakim pun menjatuhkan **putusan verstek** (*default judgment*), yaitu putusan tanpa kehadiran tergugat.
+
+| Penggugat | Tanggal putusan | Ganti rugi |
+| --- | --- | --- |
+| OCLC, pengelola katalog WorldCat | 15 Januari 2026 | Tidak ada, hanya larangan dan perintah hapus |
+| Spotify dan label musik | 14 April 2026 | 322,2 juta dolar AS |
+| Tiga belas penerbit buku | 19 Mei 2026 | 19,5 juta dolar AS |
+
+<Figure src="/blog/annas-archive/spotify-judgment.webp" alt="Paragraf 8 putusan pengadilan New York. Tergugat diperintahkan membayar Spotify 2.500 dolar untuk masing-masing dari 120.000 berkas musik, dengan total 300 juta dolar." wide>Asal angka terbesar di putusan Spotify: 2.500 dolar dikali 120.000 berkas. Sisanya, 22,2 juta dolar, untuk 148 rekaman milik label. Dokumen 41, perkara 1:26-cv-00002.</Figure>
+
+Uang sebesar itu hampir pasti tidak tertagih karena pengelolanya anonim. Bagian yang lebih penting adalah perintah kepada pihak ketiga. [Putusan Spotify](https://torrentfreak.com/images/aadefault.pdf) memerintahkan registri, penyedia *hosting*, dan penyedia internet untuk memutus layanan, serta menyebut sebelas organisasi, termasuk Cloudflare.
+
+Meski begitu, situsnya tetap hidup. Domain baru bisa dibeli, lalu diarahkan ke server yang sama. Domain terakhirnya memakai akhiran `.gl`, `.pk`, dan `.gd`, yang registrinya berada di luar Amerika Serikat.
+
+<Figure src="/blog/annas-archive/oclc-judgment.webp" alt="Bagian kesimpulan putusan OCLC. Tergugat dilarang mengambil, memakai, menyimpan, atau membagikan data WorldCat dan harus menghapus semua salinannya, termasuk torrent." wide>Putusan OCLC juga memerintahkan penghapusan torrent. Perintah ini mengikat Anna's Archive dan pihak yang bekerja sama dengannya, tetapi salinan yang telanjur tersebar tidak ikut terhapus. Dokumen 58, perkara 2:24-cv-00144.</Figure>
+
+## Server: lapisan yang ternyata tunggal
+
+Pada bulan Desember, yang hilang adalah lapisan kedua. TorrentFreak mencatat bahwa ketiga domain terakhir masih aktif saat surat perpisahan muncul. Alamatnya ada, tetapi pencariannya tidak.
+
+Dalam rekayasa, komponen seperti ini disebut **titik kegagalan tunggal** (*single point of failure*): satu bagian yang kalau rusak akan menghentikan seluruh sistem. Berapa pun salinan yang dimiliki lapisan lain, pengguna tetap tidak bisa mencari buku.
+
+Suratnya memperlihatkan bahwa ketergantungan itu lebih dalam dari sekadar mesin. Tim kehilangan akses ke server, ke data, dan ke sebagian besar donasi secara bersamaan. Letak servernya dan cara aksesnya diputus tidak dijelaskan.
+
+Kode sumbernya memang dibagikan, jadi secara teori orang lain bisa membangun ulang situsnya. Karena itulah suratnya menyertakan kunci publik PGP. Dengan kunci itu, pesan resmi berikutnya bisa diperiksa tanda tangan digitalnya. Situs tiruan bisa meniru nama dan tampilannya, tetapi tidak bisa membuat tanda tangan yang sah tanpa kunci rahasianya.
+
+## Torrent: tersebar, tetapi tipis
+
+Lalu, bagaimana dengan berkasnya? Surat itu menyebut sebagian besar data sudah dicadangkan oleh sukarelawan dan "sejumlah kecil perusahaan". Videonya pun menyimpulkan bahwa koleksinya tetap hidup di komputer para pengguna.
+
+Data yang tersedia memberi gambaran yang lebih rapuh. Proyek komunitas ATor menghitung *seeder* setiap torrent setelah situsnya tutup. Menurut catatan proyek itu, server Anna's Archive sendirilah *seeder* utama bagi sebagian besar torrent.
+
+<AnnaSwarm lang="id">
+Jumlah *seeder* pada 25.386 torrent menurut README proyek ATor, dibaca pada 27 Desember 2026. Hitungannya berasal dari pelacak publik, yaitu server yang mempertemukan pengguna torrent, dan berubah terus. Persentase dihitung ulang dari jumlah torrentnya.
+</AnnaSwarm>
+
+Sekitar 90% torrent hanya punya lima *seeder* atau kurang, dan seperempatnya tidak punya sama sekali. Nol di sini tidak selalu berarti musnah. Bisa saja salinannya tersimpan di cakram keras yang sedang tidak tersambung. Namun selama pemiliknya tidak kembali, berkas itu tidak bisa diambil lewat torrent.
+
+Gejalanya sudah terlihat jauh sebelumnya, dari sumber yang tidak terduga: percakapan internal Meta. Pada April 2024, seorang karyawan melaporkan kemajuan pengunduhan data Anna's Archive. Pesan itu kemudian dibuka dalam gugatan para penulis.
+
+<Figure src="/blog/annas-archive/meta-email.webp" alt="Pesan internal Meta berbahasa Inggris. Isinya melaporkan unduhan Internet Archive 46 dari 126 TB, Z-Library 25,7 dari 54 TB, dan LibGen 10 dari 10 TB, dengan keterangan bahwa sisanya sulit diambil karena seeder terlalu sedikit." wide>Pesan tertanggal 11 April 2024 dalam perkara Kadrey v. Meta. "AA" adalah Anna's Archive. Gambar: TorrentFreak, dipotong agar nama karyawan tidak tampil.</Figure>
+
+<AnnaMeta lang="id">
+Bagian yang berhasil diunduh Meta sampai tanggal pesan itu. Jumlahnya 81,7 TB, sama dengan angka yang dikutip para penggugat.
+</AnnaMeta>
+
+LibGen selesai, sedangkan dua koleksi lain tersendat karena *seeder*-nya terlalu sedikit. Bahkan perusahaan dengan sumber daya sebesar Meta tidak bisa mengunduh lebih cepat daripada kemampuan orang yang membagikannya.
+
+## Berapa salinan yang cukup?
+
+Hitungan sederhananya begini. Misalkan setiap salinan punya peluang $p$ untuk hilang dalam satu kurun waktu, dan nasib tiap salinan tidak saling memengaruhi. Berkas baru lenyap kalau semua dari $n$ salinannya hilang.
+
+$$
+P_{\text{lenyap}} = p^{\,n}
+$$
+
+Dengan $p = 30\%$, satu salinan berarti risiko 30%. Dua salinan menurunkannya menjadi 9%, dan lima salinan menjadi sekitar 0,24%. Setiap tambahan salinan mengalikan risikonya dengan 0,3, jadi penyelamatan terbesar datang dari salinan-salinan pertama.
+
+Rumus itu punya satu syarat yang mudah terlewat: salinannya harus **independen**. Kalau semuanya disimpan oleh satu pengelola, ada kejadian yang bisa menghapus semuanya sekaligus. Sebut peluang kejadian itu $q$.
+
+$$
+P_{\text{lenyap}} = q + (1-q)\,p^{\,n}
+$$
+
+Sekarang risikonya tidak pernah turun di bawah $q$, sebanyak apa pun salinannya. Coba naikkan jumlah salinan, lalu bandingkan kedua pilihan di bawah.
+
+<AnnaOdds lang="id">
+Hasil hitungan, bukan pengukuran. Pada pilihan "Satu pengelola", peluang semua salinan hilang bersamaan diandaikan 10%. Perkiraan torrent yang hilang menganggap semua torrent punya jumlah salinan yang sama.
+</AnnaOdds>
+
+Inilah inti masalahnya. Sepuluh salinan di server milik satu tim bisa lebih rapuh daripada tiga salinan di tangan tiga orang yang tidak saling bergantung. Menghitung salinan saja tidak cukup. Perlu dicari tahu juga apa yang bisa menjatuhkan semuanya sekaligus: akun yang sama, tagihan yang sama, gedung yang sama, atau satu perintah pengadilan.
+
+## Pelanggan yang tidak kekurangan uang
+
+Ketahanan sistem hanya separuh cerita. Separuh lainnya adalah siapa yang memakai koleksi itu, dan siapa yang dirugikan.
+
+Bagi mahasiswa yang tidak mampu membeli buku teks, situs seperti ini terasa sebagai pertolongan. Bagi penulis, karyanya dibagikan tanpa izin dan tanpa bayaran. Videonya mengutip klaim Authors Guild bahwa perpustakaan bajakan merugikan penulis dan penerbit sekitar 300 juta dolar per tahun.
+
+Lalu datang perusahaan AI, yang membutuhkan teks bermutu dalam jumlah besar untuk melatih model bahasa.
+
+<Figure src="/blog/annas-archive/nvidia-complaint.webp" alt="Paragraf 57 gugatan terhadap NVIDIA. Para penulis menuduh manajemen NVIDIA memberi lampu hijau dalam seminggu, dan menyebut Anna's Archive menjanjikan akses ke sekitar 500 terabita data." wide>Tuduhan para penulis terhadap NVIDIA, bukan temuan pengadilan. Dokumen 235, perkara 4:24-cv-01454, diajukan 16 Januari 2026.</Figure>
+
+Menurut [gugatan itu](https://torrentfreak.com/nvidia-contacted-annas-archive-to-secure-access-to-millions-of-pirated-books/), NVIDIA menanyakan akses berkecepatan tinggi yang tarifnya puluhan ribu dolar. Dokumennya tidak menyebutkan apakah pembayaran pernah terjadi. Anna's Archive sendiri kemudian membantah pernah berurusan langsung dengan NVIDIA.
+
+Anthropic juga digugat, pada Agustus 2024, oleh Andrea Bartz, Charles Graeber, dan Kirk Wallace Johnson.
+
+<Figure src="/blog/annas-archive/bartz-complaint.webp" alt="Bagian judul gugatan perwakilan kelompok oleh Andrea Bartz, Charles Graeber, dan Kirk Wallace Johnson terhadap Anthropic PBC di pengadilan federal San Francisco." wide>Halaman pertama gugatan para penulis terhadap Anthropic, 19 Agustus 2024. Dipotong agar kontak para pengacara tidak tampil.</Figure>
+
+### Dua hakim, dua penekanan
+
+Pembelaan utama perusahaan AI adalah **penggunaan wajar** (*fair use*), aturan di Amerika Serikat yang mengizinkan pemakaian karya berhak cipta tanpa izin dalam keadaan tertentu. Pada Juni 2025, dua hakim di pengadilan yang sama menjawabnya hampir bersamaan.
+
+Dalam [perkara Anthropic](https://storage.courtlistener.com/recap/gov.uscourts.cand.434709/gov.uscourts.cand.434709.231.0_2.pdf), Hakim William Alsup memisahkan dua perbuatan. Melatih model dengan buku tergolong penggunaan wajar. Mengunduh buku bajakan untuk membangun perpustakaan internal tidak. Putusannya mencatat lebih dari tujuh juta salinan bajakan, termasuk sedikitnya dua juta dari Pirate Library Mirror, pendahulu Anna's Archive. Perkara itu berakhir dengan [kesepakatan damai senilai 1,5 miliar dolar](https://techcrunch.com/2026/07/20/anthropics-landmark-1-5b-copyright-settlement-is-approved/), sekitar 3.000 dolar per karya, yang disahkan pada 20 Juli 2026.
+
+Dalam perkara Meta, Hakim Vince Chhabria menilai pengunduhannya tidak bisa dipisahkan dari tujuan akhirnya, yaitu melatih model. Meta menang pada bagian itu. Namun hakim menegaskan bahwa putusannya [tidak berarti](https://www.goodwinlaw.com/en/insights/publications/2025/06/alerts-practices-aiml-northern-district-of-california-judge-rules) pelatihan dengan karya berhak cipta selalu sah.
+
+Yang tersisa justru soal torrent. Saat mengunduh, BitTorrent biasanya juga mengunggah potongan ke pengguna lain. Dalam [pengajuan terbaru ke pengadilan](https://torrentfreak.com/meta-answered-annas-archives-call-for-seeders-rightsholders-say/), ahli dari pihak penggugat memperkirakan Meta mengunggah sekitar 82 TiB (tebibita, sedikit lebih besar daripada terabita). Meta berpendapat unggahan itu bagian tak terpisahkan dari pengunduhan. Sidangnya dijadwalkan pada 25 Februari 2027.
+
+Jadi, sifat teknis yang membuat torrent tahan lama, yaitu setiap pengunduh ikut membagikan, kini menjadi inti sengketa hukumnya.
+
+## Pelajaran untuk sistem yang sah
+
+Anna's Archive melanggar hak cipta dalam skala besar, dan tulisan ini tidak mengajak siapa pun memakainya. Namun cara tumbangnya berlaku untuk sistem apa pun yang harus bertahan lama, dari arsip kampus sampai cadangan basis data.
+
+1. **Periksa setiap lapisan.** Berkas yang aman tidak banyak berguna kalau indeks untuk menemukannya hanya ada di satu tempat.
+2. **Hitung salinan yang independen.** Dua cadangan di akun yang sama lebih dekat ke satu daripada dua.
+3. **Ukur, jangan mengandaikan.** "Sudah dicadangkan" adalah pernyataan yang bisa diuji: berapa salinan yang bisa dibaca hari ini?
+4. **Siapkan bukti keaslian sebelum dibutuhkan.** *Hash* menjaga isi berkas, sedangkan tanda tangan digital menjaga identitas pengirimnya.
+
+Samizdat bertahan karena setiap pembaca juga menjadi penyimpan. Anna's Archive meniru separuhnya. Berkasnya boleh disalin siapa saja, tetapi pencarian, dana, dan sebagian besar pembagiannya tetap bertumpu pada satu tim.
+
+<Note>
+Videonya menyebut hakim memenangkan Spotify senilai 322 juta dolar pada 2 Januari. Menurut dokumen putusannya, 2 Januari adalah tanggal gugatan dan perintah pembatasan sementara (*temporary restraining order*). Putusan ganti ruginya terbit pada 14 April 2026.
+</Note>
+
+## Bacaan
+
+- InGenius (2026), [*Who Took Down Anna's Archive?*](https://www.youtube.com/watch?v=9C9BfaGgDDM). Ditulis dan disutradarai Karin Shedd, dibawakan Latif Nasser. Titik awal tulisan ini dan sumber bagian samizdat.
+- TorrentFreak, laporan tentang [penutupan situs](https://torrentfreak.com/annas-archive-shuts-down-following-apparent-enforcement-action/), [putusan Spotify](https://torrentfreak.com/annas-archive-loses-322-million-spotify-piracy-case-without-a-fight/), [putusan penerbit](https://torrentfreak.com/annas-archive-hit-with-19-5m-default-judgment-and-global-domain-takedown-order/), dan [unduhan Meta](https://torrentfreak.com/meta-torrented-over-81-tb-of-data-through-annas-archive-despite-few-seeders-250206/).
+- Putusan [OCLC v. Anna's Archive](https://torrentfreak.com/images/anna-oclc-default-judgment.pdf), Pengadilan Distrik Selatan Ohio, 15 Januari 2026.
+- [Gugatan Bartz v. Anthropic](https://storage.courtlistener.com/recap/gov.uscourts.cand.434709/gov.uscourts.cand.434709.1.0.pdf), 19 Agustus 2024.
+- Project ELYX, README ATor, dibaca 27 Desember 2026. Sumber jumlah *seeder*. Tidak ditautkan karena halamannya memuat tautan unduhan.
+- Wikipedia, artikel tentang [LibGen](https://en.wikipedia.org/wiki/Library_Genesis), [Sci-Hub](https://en.wikipedia.org/wiki/Sci-Hub), dan [Z-Library](https://en.wikipedia.org/wiki/Z-Library).
+- Cohen (2008), [The BitTorrent Protocol Specification](https://www.bittorrent.org/beps/bep_0003.html).
