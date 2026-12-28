@@ -7,7 +7,7 @@ import { find, type Info, type Place } from "./places";
 import { Signs } from "./signs";
 import type { Frame, Station } from "./station";
 
-// One 3D world behind every page. The page is a list of stops and scrolling walks between them.
+// One 3D world behind every page. The page is a list of stops and scrolling chooses between them.
 //
 // data-stop="zyx"      this section is a place in the world. Several names separated by spaces
 //                      are several steps with one text.
@@ -275,11 +275,13 @@ export function mountWorld(host: HTMLDivElement, info: Info): World {
     secs = Array.from(document.querySelectorAll<HTMLElement>("[data-stop]"), (el) => {
       const panel = el.querySelector<HTMLElement>(".panel");
       const had = old.get(el);
+      const pins = Array.from(el.querySelectorAll<HTMLElement>("[data-pin]"));
       return {
-        el, panel, inner: panel?.querySelector<HTMLElement>(".inner") ?? null, pins: Array.from(el.querySelectorAll<HTMLElement>("[data-pin]")),
+        el, panel, inner: panel?.querySelector<HTMLElement>(".inner") ?? null, pins,
         first: 0, last: 0, over: 0, room: 1, tall: 0, wide: panel?.clientWidth ?? 0, at: had?.at ?? -1, on: had?.on ?? -1, noted: 0,
         ground: new T.Color(el.dataset.tint || PAPER), dark: el.dataset.dark !== undefined ? 1 : 0,
-        wrote: { opacity: "", move: "", pins: [] },
+        // A label that is showing has to be known, or nobody takes it down
+        wrote: { opacity: "", move: "", pins: pins.map((pin) => pin.style.opacity) },
       };
     });
     sheet = document.querySelector<HTMLElement>(".sheet");
@@ -301,16 +303,16 @@ export function mountWorld(host: HTMLDivElement, info: Info): World {
       const views = (v.el.dataset.view ?? "").split("|");
       const next = secs[n + 1]?.el.dataset.stop?.split(" ")[0];
       const near = next === names.at(-1);
-      const away = n === secs.length - 1 ? 0 : Math.min(H * (near ? 0.5 : 0.92), r.height * 0.66);
+      const away = n === secs.length - 1 ? 0 : Math.min(H * (near ? 0.22 : 0.27), r.height * 0.4);
       const end = Math.max(top + 1, Math.min(top + r.height - away, document.documentElement.scrollHeight - H));
       const len = (end - top) / names.length;
       v.first = keys.length;
       names.forEach((name, k) => {
         // Between two steps of one section half of the road is for walking
-        const w = names.length > 1 ? len * (names[k] === names[k + 1] ? 0.2 : 0.3) : 0;
+        const road = (j: number) => len * (names[j] === names[j + 1] ? 0.2 : 0.3);
         keys.push({
           sec: v, step: k, name, view: (views[k] ?? views.at(-1) ?? "").trim(),
-          a: top + k * len + (k ? w : 0), b: top + (k + 1) * len - (k < names.length - 1 ? w : 0),
+          a: top + k * len + (k ? road(k - 1) : 0), b: top + (k + 1) * len - (k < names.length - 1 ? road(k) : 0),
         });
       });
       v.last = keys.length - 1;
@@ -326,6 +328,78 @@ export function mountWorld(host: HTMLDivElement, info: Info): World {
     if (at <= k.b || i === keys.length - 1) return { i, u: 0, h: clamp01((at - k.a) / Math.max(1, k.b - k.a)) };
     const u = clamp01((at - k.b) / Math.max(1, keys[i + 1].a - k.b));
     return reduced ? { i: u > 0.5 ? i + 1 : i, u: 0, h: 0 } : { i, u, h: 1 };
+  };
+
+  // ---------------------------------------------------------------- walking
+  // Scrolling chooses a stop, and the walk there finishes on its own. The page may come to rest
+  // anywhere, the visitor only ever comes to rest in front of a scene.
+  let stood = 0; // the stop that is chosen
+  let pace = 0; // roads per second
+  let rested = 1; // seconds since the last road
+  let lastY = 0; // where the page was in the last frame
+  let pushed = 0; // when it last moved
+  let way = 1; // the direction it moves in
+  let turnedAt = 0; // the furthest it came in that direction
+  const COMMIT = 0.2; // share of a road that has to be scrolled before the walk begins
+  const LEAN = 0.06; // how far the visitor leans into it until then
+
+  /** Read the page: where it is, and which way it goes. A small slip back is not a change of mind. */
+  const follow = (y: number, now: number) => {
+    if (y !== lastY) pushed = now;
+    lastY = y;
+    if ((y - turnedAt) * way >= 0) turnedAt = y;
+    else if (Math.abs(y - turnedAt) > 40) {
+      way = -way;
+      turnedAt = y;
+    }
+  };
+
+  /** Where to be when the page is at y. */
+  const choose = (y: number, lean: boolean) => {
+    const { i, u } = locate(y);
+    if (reduced || !u) {
+      stood = i;
+      return y;
+    }
+    stood = clamp(stood, i, i + 1);
+    const done = way > 0 ? u : 1 - u;
+    const [here, there] = way > 0 ? [i, i + 1] : [i + 1, i];
+    if (done > COMMIT) stood = there;
+    const [b, a] = [keys[i].b, keys[i + 1].a];
+    const give = lean && stood === here ? (done / COMMIT) * LEAN * (a - b) : 0;
+    return stood === i ? b + give : a - give;
+  };
+
+  /** Seconds from key i to the next */
+  const roadTime = (i: number) => {
+    const [a, b] = [get(keys[i].name), get(keys[i + 1].name)];
+    return !a || !b || a === b ? 0.5 : clamp(0.55 + a.middle.distanceTo(b.middle) * 0.02, 0.65, 0.95);
+  };
+
+  const walk = (goal: number, dt: number) => {
+    const dir = Math.sign(goal - s);
+    let { i } = locate(s);
+    if (dir < 0 && i > 0 && s <= keys[i].a) i--;
+    const [b, a] = [keys[i].b, keys[i + 1]?.a ?? Infinity];
+    if (dir && i < keys.length - 1 && (dir > 0 ? s >= b : s > b)) {
+      rested = 0;
+      if (goal > b && goal < a) {
+        // Leaning, or leaning back
+        pace = 0;
+        s += (goal - s) * damp(9, dt);
+        if (Math.abs(goal - s) < 0.4) s = goal;
+        return;
+      }
+      // Stops that are only passed are passed faster
+      const more = Math.max(0, dir > 0 ? stood - i - 1 : i - stood);
+      pace += ((dir * (1 + more * 0.9)) / roadTime(i) - pace) * damp(14, dt);
+      s = clamp(s + pace * (a - b) * dt, b, a);
+      return;
+    }
+    pace = 0;
+    rested += dt;
+    const next = s + (goal - s) * damp(stood === i ? 3 + 13 * smooth(rested / 0.7) : 16, dt);
+    s = Math.abs(goal - next) < 0.4 ? goal : clamp(next, keys[i].a, Math.max(b, keys[i].a));
   };
 
   // ---------------------------------------------------------------- camera
@@ -356,7 +430,7 @@ export function mountWorld(host: HTMLDivElement, info: Info): World {
     const { st } = b;
     let [w, half, yaw, pitch] = [st.w, st.h, st.yaw, st.pitch];
     let near = 1;
-    v.copy(st.focus?.(k.step) ?? st.center);
+    v.copy(st.focus?.(k.step, k.sec.el.dataset) ?? st.center);
     if (k.view === "screen" && st.slab) {
       st.group.updateMatrixWorld(true);
       const m = st.slab.mesh;
@@ -376,12 +450,12 @@ export function mountWorld(host: HTMLDivElement, info: Info): World {
     out.wide = st.w;
     out.over = k.name === "hero";
     out.dist = Math.max(w / (rw * TAN * aspect), half / (rh * TAN));
-    // Standing still is never quite still
-    yaw += (h - 0.5) * 0.17;
+    // Scrolling is felt while standing as well, but it must not look like walking
+    yaw += (h - 0.5) * 0.06;
     aim(yaw, pitch, out.eye).applyQuaternion(b.quat);
     const hull = st.hull ?? b.hull;
     if (hull?.length && k.view !== "screen") snug(hull, st.group.matrixWorld, out, rw * near, rh * near);
-    out.eye.multiplyScalar(out.dist * (1.03 - h * 0.06)).add(out.at);
+    out.eye.multiplyScalar(out.dist * (1.01 - h * 0.02)).add(out.at);
   };
   const across = new T.Vector3();
   const above = new T.Vector3();
@@ -485,7 +559,7 @@ export function mountWorld(host: HTMLDivElement, info: Info): World {
   let lineAt: Float32Array | null = null;
   const drawLine = () => {
     const pts = [new T.Vector3(-2.5, 0, 0.9), new T.Vector3(-4.6, 0, 1.3), new T.Vector3(-7.4, 0, -0.6), new T.Vector3(-7.6, 0, -6)];
-    const stops: [number, number][] = [[-0.2, -13.6], [0.4, -22], [-1.4, -27.2], [-1.2, -36], [1.2, -41.6], [0.8, -50], [-1, -55.6], [-0.6, -64], [-2.8, -70.6], [2, -72.6], [9, -72.6], [16, -72.6], [23, -72.6], [30, -71.4], [36, -72.6]];
+    const stops: [number, number][] = [[-0.2, -13.6], [0.4, -22], [-1.4, -27.2], [-1.2, -36], [1.2, -41.6], [0.8, -50], [-1, -55.6], [-0.6, -64], [1.2, -69.6], [0.8, -78], [2, -86.6], [9, -86.6], [16, -86.6], [23, -86.6], [30, -85.4], [36, -86.6]];
     for (const [x, z] of stops) pts.push(new T.Vector3(x, 0, z));
     const curve = new T.CatmullRomCurve3(pts, false, "centripetal");
     const n = 900;
@@ -718,12 +792,14 @@ export function mountWorld(host: HTMLDivElement, info: Info): World {
     if (!keys.length) return;
     const t = reduced ? 3 : now / 1000;
     const y = window.scrollY;
-    if (reduced || flight < 1 || up) s = y;
-    else if (Math.abs(y - s) > H * 1.5) {
-      s = y;
+    const jump = Math.abs(y - lastY) > H * 1.2;
+    follow(y, now);
+    const goal = choose(y, now - pushed < 120);
+    if (reduced || up) s = goal;
+    else if (jump) {
+      s = goal;
       takeOff();
-    } else s += (y - s) * damp(16, dt);
-    if (Math.abs(y - s) < 0.4) s = y;
+    } else walk(goal, dt);
     place = locate(s);
     const { i, u, h } = place;
     flight = reduced ? 1 : Math.min(1, flight + dt / flightTime);
@@ -739,6 +815,11 @@ export function mountWorld(host: HTMLDivElement, info: Info): World {
     if (flight < 1) travel(cut, road, flight, cam, true);
     else copyPose(cam, road);
     const main = u > 0.5 ? i + 1 : i;
+    const id = keys[main].sec.el.id;
+    if (id !== root.dataset.stand) {
+      root.dataset.stand = id;
+      window.dispatchEvent(new Event("world:stand"));
+    }
     const here = up ? signs!.name : keys[main].name;
     if (here !== now_) turn.a = turn.tip = turn.spin = 0;
     now_ = here;
@@ -757,7 +838,7 @@ export function mountWorld(host: HTMLDivElement, info: Info): World {
       const [yaw, pitch] = heading(cam.eye, cam.at);
       const d = cam.eye.distanceTo(cam.at);
       const a = yaw + swing;
-      const p = clamp(pitch - nod, -1.45, 0.02);
+      const p = clamp(pitch - nod, -1.45, Math.max(0.02, pitch));
       cam.eye.set(cam.at.x - Math.sin(a) * Math.cos(p) * d, cam.at.y - Math.sin(p) * d, cam.at.z + Math.cos(a) * Math.cos(p) * d);
     }
     cam.eye.y = Math.max(0.35, cam.eye.y);
@@ -901,7 +982,7 @@ export function mountWorld(host: HTMLDivElement, info: Info): World {
         veilIn.side.value = narrow || door ? 2 : right_ ? 1 : 0;
         if (narrow) veilIn.edge.value.set(door ? 0.26 : 0.49, (door ? 0.26 : 0.49) + 34 / H);
         else if (door) veilIn.edge.value.set(0.165, 0.215);
-        else veilIn.edge.value.set((o.wide * 0.72) / W, o.wide / W);
+        else veilIn.edge.value.set((o.wide * 0.84) / W, (o.wide * 1.04) / W);
       }
       o.on = on;
       if (on > 0 || o.wrote.pins.length) o.pins.forEach((pin, n) => {
@@ -917,7 +998,7 @@ export function mountWorld(host: HTMLDivElement, info: Info): World {
       });
       if (!on) o.wrote.pins.length = 0;
     }
-    veilIn.on.value = words * (narrow ? 1 : 0.92);
+    veilIn.on.value = words * (narrow ? 1 : 0.97);
     // The same behind the menu, where something tall stands
     const { sky } = veilIn;
     sky.value.z = flood.visible ? 0 : sky.value.z + ((built.get(now_)?.st.rises ? 0.96 : 0) - sky.value.z) * damp(6, dt);
@@ -1118,8 +1199,9 @@ export function mountWorld(host: HTMLDivElement, info: Info): World {
     }
     read();
     if (!keys.length) return;
+    lastY = turnedAt = window.scrollY;
+    s = choose(lastY, false);
     if (fly) {
-      s = window.scrollY;
       if (first) {
         // Arrive from a little above
         first = false;
@@ -1245,7 +1327,12 @@ export function mountWorld(host: HTMLDivElement, info: Info): World {
       window.removeEventListener("pointercancel", onUp);
       document.removeEventListener("pointerleave", onLeave);
       document.removeEventListener("focusin", onFocus);
-      built.forEach((b) => b.st.group.traverse((o) => (o as T.Mesh).geometry?.dispose()));
+      built.forEach((b) => b.st.group.traverse((o) => {
+        const m = o as T.Mesh;
+        m.geometry?.dispose();
+        // The graphics card builds a shared material again when another world needs it
+        for (const mat of [m.material ?? []].flat()) mat.dispose();
+      }));
       field.dispose();
       env.dispose();
       renderer.dispose();

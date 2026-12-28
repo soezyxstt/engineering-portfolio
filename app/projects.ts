@@ -30,28 +30,28 @@ export const projects: readonly Project[] = [
     tier: "featured",
     category: ["AI Learning Platform", "Platform Belajar AI"],
     summary: [
-      "A learning app for web, Android, and desktop with offline lessons, math practice, and an AI tutor.",
-      "Aplikasi belajar untuk web, Android, dan desktop dengan modul offline, latihan matematika, dan tutor AI.",
+      "A learning app for ITB students on web, Android, and desktop, with offline lessons, math practice, and an AI tutor.",
+      "Aplikasi belajar untuk mahasiswa ITB di web, Android, dan desktop, dengan modul offline, latihan matematika, dan tutor AI.",
     ],
     role: [
-      "Founder & CEO · Product and engineering lead",
-      "Pendiri & CEO · Pemimpin produk dan teknis",
+      "Founder & CEO, product and engineering lead",
+      "Pendiri & CEO, memimpin produk dan engineering",
     ],
     detail: [
       "Students can work through lessons, interactive math exercises, and quizzes even without steady internet, while the Zyra AI tutor answers questions from structured course material.",
-      "Siswa tetap bisa mempelajari modul serta mengerjakan latihan matematika interaktif dan kuis meski koneksi internet tidak stabil, sementara tutor AI Zyra menjawab pertanyaan dari materi pelajaran yang terstruktur.",
+      "Mahasiswa tetap bisa mempelajari modul serta mengerjakan latihan matematika interaktif dan kuis meski koneksi internet tidak stabil, sementara tutor AI Zyra menjawab pertanyaan dari materi kuliah yang terstruktur.",
     ],
     challenge: [
-      "Turn fragmented learning content, practice, progress, and tutoring into one coherent product that supports students between live sessions.",
-      "Menyatukan materi belajar, latihan, pelacakan progres, dan bimbingan tutor yang sebelumnya terpisah ke dalam satu produk utuh yang tetap bisa dipakai siswa di luar sesi tatap muka.",
+      "Bring scattered lessons, practice, progress tracking, and tutoring into one app that students can use between classes.",
+      "Menyatukan materi, latihan, pelacakan progres, dan bimbingan yang sebelumnya terpisah ke satu aplikasi yang tetap berguna di luar jam les.",
     ],
     response: [
-      "Product architecture and full-stack development across learner apps, relational and vector data, cloud infrastructure, AI workflows, and internal authoring systems.",
-      "Arsitektur produk dan pengembangan full-stack untuk aplikasi belajar siswa, data relasional dan vektor, infrastruktur cloud, alur kerja AI, serta sistem penyusunan materi internal.",
+      "Built the web, Android, and desktop apps, the course database, the search behind the Zyra tutor, the cloud setup, and internal tools for writing lessons.",
+      "Membangun aplikasi web, Android, dan desktop, basis data materi, pencarian untuk tutor Zyra, infrastruktur cloud, serta alat internal untuk menyusun materi.",
     ],
     outcome: [
-      "A live learning platform and operating education initiative with ongoing ownership across product, engineering, content operations, and delivery.",
-      "Platform belajar aktif sekaligus inisiatif pendidikan yang terus berjalan, dikelola langsung dari sisi produk, pengembangan teknis, operasional materi, hingga rilis.",
+      "A live platform with 100+ study materials for 30+ learners, with quizzes, flashcards, and the Zyra AI tutor.",
+      "Platform yang sudah berjalan dengan 100+ materi untuk 30+ mahasiswa, lengkap dengan kuis, flashcard, dan tutor AI Zyra.",
     ],
     highlights: [
       ["Founder & CEO", "Pendiri & CEO"],
@@ -61,7 +61,7 @@ export const projects: readonly Project[] = [
     ],
     architecture: [
       {
-        label: ["Learner", "Siswa"],
+        label: ["Learner", "Mahasiswa"],
         detail: [
           "Structured lessons, offline modules, interactive math practice, quizzes, progress tracking, and tutor support.",
           "Materi terstruktur, modul offline, latihan matematika interaktif, kuis, pelacakan progres, dan pendampingan tutor.",
@@ -70,41 +70,41 @@ export const projects: readonly Project[] = [
       {
         label: ["Application", "Aplikasi"],
         detail: [
-          "Full-stack flows connecting web, Android, and desktop learning with operational workflows.",
-          "Alur aplikasi full-stack yang menghubungkan pengalaman belajar di web, Android, dan desktop dengan operasional harian.",
+          "One system behind the web, Android, and desktop apps and the team's daily work.",
+          "Satu sistem di balik aplikasi web, Android, dan desktop serta pekerjaan harian tim.",
         ],
       },
       {
         label: ["Knowledge", "Pengetahuan"],
         detail: [
-          "Relational records and vector retrieval keep learning material structured and grounded.",
-          "Basis data relasional dan pencarian vektor menjaga materi belajar tetap terstruktur dan konsisten.",
+          "Lessons are stored in order, and a vector search finds the parts that match a question.",
+          "Materi disimpan terstruktur, dan pencarian vektor menemukan bagian yang sesuai dengan pertanyaan.",
         ],
       },
       {
         label: ["AI workflow", "Alur AI"],
         detail: [
-          "Retrieval-backed tutoring and internal authoring systems extend the core platform.",
-          "Tutor berbasis pencarian materi dan sistem penyusunan konten internal memperluas kemampuan platform.",
+          "Zyra answers from the lessons it finds, and internal tools help the team write new ones.",
+          "Zyra menjawab dari materi yang ditemukan, dan alat internal membantu tim menyusun materi baru.",
         ],
       },
       {
         label: ["Operations", "Operasional"],
         detail: [
-          "Teaching, content decisions, and platform iteration continuously inform one another.",
-          "Kegiatan mengajar, penyusunan materi, dan pembaruan platform saling memberi masukan secara berkelanjutan.",
+          "What comes up in class decides which lessons and features come next.",
+          "Hal yang muncul di kelas menentukan materi dan fitur berikutnya.",
         ],
       },
     ],
     decisions: [
       {
         title: [
-          "Build around a real learning operation",
-          "Dibangun dari operasional belajar yang nyata",
+          "Start from real classes",
+          "Berangkat dari kelas yang nyata",
         ],
         detail: [
-          "The platform is shaped by the needs of an operating tutoring initiative rather than a hypothetical product brief.",
-          "Arah produk dibentuk langsung dari kebutuhan operasional bimbingan belajar yang berjalan, bukan dari skenario buatan.",
+          "Features come from the needs of tutoring classes that are already running, not from an imagined brief.",
+          "Fitur lahir dari kebutuhan kelas yang sudah berjalan, bukan dari skenario rekaan.",
         ],
       },
       {
@@ -113,8 +113,8 @@ export const projects: readonly Project[] = [
           "Mengikat jawaban AI pada materi terstruktur",
         ],
         detail: [
-          "Retrieval and authoring workflows are designed around maintained course material rather than an unbounded general-purpose chat.",
-          "Alur pencarian materi dan penyusunan konten dirancang agar tutor menjawab berdasarkan bahan ajar yang dirawat, bukan percakapan umum tanpa batas.",
+          "Zyra looks for the answer in the course material first, instead of replying like a general chatbot.",
+          "Zyra mencari jawaban di materi kuliah dulu, tidak menjawab bebas seperti chatbot umum.",
         ],
       },
     ],
@@ -131,6 +131,134 @@ export const projects: readonly Project[] = [
     repo: "https://github.com/soezyxstt/zyx-academy-showcase",
   },
   {
+    slug: "stemblocks",
+    name: "StemBlocks",
+    year: "2026–now",
+    tier: "featured",
+    category: ["Open Source Physics Simulations", "Simulasi Fisika Open Source"],
+    summary: [
+      "Interactive physics models that teachers and students can build by hand or with their own AI assistant, then change and discuss in class.",
+      "Model fisika interaktif yang bisa dibuat pengajar maupun pelajar, sendiri atau dengan asisten AI, lalu diubah dan dibahas di kelas.",
+    ],
+    role: ["Creator and lead developer", "Penggagas dan pengembang utama"],
+    detail: [
+      "A gyroscope or a heat exchanger is hard to show on a whiteboard. StemBlocks turns it into a 3D model that runs from its own equations in the browser. Making one takes no CAD or programming skills: describe it to an AI assistant, or start from one of 111 finished models and change it in the Studio.",
+      "Giroskop atau penukar panas sulit digambarkan di papan tulis. StemBlocks mengubahnya menjadi model 3D di browser yang digerakkan langsung oleh persamaannya. Membuatnya tidak perlu keahlian CAD atau pemrograman: jelaskan ke asisten AI, atau pilih dari 111 model siap pakai lalu ubah di Studio.",
+    ],
+    challenge: [
+      "A good simulation usually needs someone who knows the physics, 3D modeling, and programming. Most teachers do not have that person, or the time.",
+      "Simulasi yang baik biasanya butuh orang yang paham fisika, pemodelan 3D, dan pemrograman sekaligus. Kebanyakan pengajar tidak punya tenaga seperti itu, apalagi waktunya.",
+    ],
+    response: [
+      "Every model is one JSON document with its equations, parts, and explanation. People edit it in the Studio, AI assistants edit it through tools, and a checker tests its units and the laws it names before it reaches a class.",
+      "Setiap model berupa satu dokumen JSON berisi persamaan, komponen, dan penjelasannya. Pengajar menyuntingnya di Studio, asisten AI lewat tool, lalu pemeriksa otomatis menguji satuan dan hukum yang tertulis di dalamnya sebelum dipakai di kelas.",
+    ],
+    outcome: [
+      "Version 0.1 is public under the MIT license, with 111 models from mechanics to medicine, a Studio in the browser, and a desktop app in beta for Windows, macOS, and Linux.",
+      "Versi 0.1 sudah dirilis terbuka dengan lisensi MIT, berisi 111 model dari mekanika sampai kedokteran, Studio di browser, dan aplikasi desktop versi beta untuk Windows, macOS, dan Linux.",
+    ],
+    highlights: [
+      ["111 models that can be changed", "111 model yang bisa diubah"],
+      ["First AI draft in about a minute, the full model in one to five", "Draf awal dari AI muncul sekitar semenit, model utuhnya 1–5 menit"],
+      ["Desktop app uses an AI subscription people already have", "Aplikasi desktop memakai langganan AI yang sudah ada"],
+      ["Teaching mode with questions, pen, and pointer", "Mode mengajar dengan pertanyaan, pena, dan penunjuk"],
+    ],
+    architecture: [
+      {
+        label: ["Document", "Dokumen"],
+        detail: [
+          "One JSON file holds the equations, the parts, the steps of the explanation, and the laws that must stay true.",
+          "Satu berkas JSON menyimpan persamaan, bagian model, langkah penjelasan, dan hukum yang harus selalu berlaku.",
+        ],
+      },
+      {
+        label: ["AI assistant", "Asisten AI"],
+        detail: [
+          "Claude Code, Codex, Antigravity, or OpenCode writes and edits models with the user's own account. No API key is needed in the desktop app.",
+          "Claude Code, Codex, Antigravity, atau OpenCode membuat dan mengubah model dengan akun pengguna sendiri. Di aplikasi desktop, API key tidak diperlukan.",
+        ],
+      },
+      {
+        label: ["Studio", "Studio"],
+        detail: [
+          "Teachers edit values, names, colors, and steps without code, and choose what students may adjust.",
+          "Pengajar mengubah nilai, nama, warna, dan langkah tanpa menyentuh kode, serta memilih apa yang boleh diatur pelajar.",
+        ],
+      },
+      {
+        label: ["Checker", "Pemeriksa otomatis"],
+        detail: [
+          "Catches unknown names, mismatched units, and overlapping labels, then tests the laws in the document across many settings.",
+          "Menemukan nama yang tidak dikenal, satuan yang tidak cocok, dan label bertumpuk, lalu menguji hukum di dalam dokumen pada berbagai nilai.",
+        ],
+      },
+      {
+        label: ["Engine", "Mesin simulasi"],
+        detail: [
+          "Solves the equations in the browser and draws the result with WebGL2, or as an SVG when WebGL2 is missing.",
+          "Menyelesaikan persamaan di browser dan menggambar hasilnya dengan WebGL2, atau SVG jika WebGL2 tidak tersedia.",
+        ],
+      },
+      {
+        label: ["Classroom", "Kelas"],
+        detail: [
+          "Fills the screen with the model and large text. The class predicts first, and the answer stays hidden until the teacher shows it.",
+          "Menampilkan model layar penuh dengan teks besar. Peserta memprediksi dulu, dan jawabannya baru muncul saat pengajar membukanya.",
+        ],
+      },
+    ],
+    decisions: [
+      {
+        title: ["Make a model data, not code", "Jadikan model sebagai data, bukan kode"],
+        detail: [
+          "A document cannot run scripts, so it can be shared, checked, and edited by people and AI in the same way.",
+          "Dokumen tidak bisa menjalankan skrip, sehingga bisa dibagikan, diperiksa, dan diubah dengan cara yang sama oleh pengguna maupun AI.",
+        ],
+      },
+      {
+        title: ["Let people bring their own AI", "Pakai AI milik pengguna"],
+        detail: [
+          "The desktop app starts the assistant that the user has already signed in to. It never reads the password or token.",
+          "Aplikasi desktop menjalankan asisten yang sudah terhubung ke akun pengguna, tanpa membaca kata sandi atau tokennya.",
+        ],
+      },
+      {
+        title: ["Send only what changes", "Kirim yang berubah saja"],
+        detail: [
+          "An agent reads parts of a document and sends an edit of a few lines. All errors come back at once, so it needs fewer steps and tokens.",
+          "Agen AI membaca bagian yang diperlukan lalu mengirim perubahan beberapa baris. Semua kesalahan dilaporkan sekaligus, sehingga langkah dan token lebih hemat.",
+        ],
+      },
+      {
+        title: ["Draw only when needed", "Render hanya saat perlu"],
+        detail: [
+          "An off-screen model pauses, and a still one is not redrawn. A slower device lowers the resolution before losing smooth motion.",
+          "Model di luar layar dijeda, dan yang diam tidak dirender ulang. Di perangkat yang lebih lambat, ketajaman diturunkan lebih dulu agar gerakannya tetap mulus.",
+        ],
+      },
+    ],
+    stack: ["React 19", "TypeScript", "UI SDK", "WebGL2", "MCP", "Tauri"],
+    image: "/work/stemblocks/home.webp",
+    gallery: [
+      {
+        src: "/work/stemblocks/studio.webp",
+        caption: [
+          "The Studio with a gyroscope: what students can change, the steps of the explanation, and a live chart.",
+          "Studio dengan model giroskop: nilai yang bisa diatur pelajar, langkah penjelasan, dan grafik yang ikut bergerak.",
+        ],
+      },
+      {
+        src: "/work/stemblocks/teach.webp",
+        caption: [
+          "Teaching mode asks the class to predict before the wheel moves.",
+          "Mode mengajar meminta peserta memprediksi gerakannya sebelum roda bergerak.",
+        ],
+      },
+    ],
+    url: "https://stemblocks.org",
+    repo: "https://github.com/STEM-Blocks/stemblocks",
+  },
+  {
     slug: "tampiloka",
     name: "Tampiloka",
     year: "2026",
@@ -138,15 +266,15 @@ export const projects: readonly Project[] = [
     category: ["Web Platform & Templates", "Platform Web & Template"],
     summary: [
       "Ready-to-use website templates for digital invitations, booking sites, cafes, and schools, managed through one portal.",
-      "Template situs siap pakai untuk undangan digital, pemesanan, kafe, dan sekolah yang dikelola lewat satu portal.",
+      "Template situs siap pakai untuk undangan digital, reservasi, kafe, dan sekolah yang dikelola lewat satu portal.",
     ],
     role: [
       "Design and full-stack development",
       "Desain dan pengembangan full-stack",
     ],
     detail: [
-      "Tampiloka turns recurring client requests into reusable website templates. Each template is quick to adapt to a business's layout, so visitors can browse and send inquiries without confusion. Behind the sites, a central app portal and shared login manage access and workspace operations from one place.",
-      "Tampiloka mengubah kebutuhan situs klien yang berulang menjadi template yang bisa dipakai ulang. Setiap template cepat disesuaikan dengan tata letak usaha, sehingga pengunjung bisa menelusuri halaman dan mengirim pertanyaan atau pemesanan dengan jelas. Di balik situs-situs itu, portal aplikasi terpusat dan sistem akun bersama mengatur akses serta operasional dari satu tempat.",
+      "Tampiloka turns recurring client requests into reusable website templates. Each template is quick to adapt to a business, and visitors can easily look around, ask, or book. Behind the sites, owners run the business from one portal, on the web or in an app for Android and Windows.",
+      "Tampiloka mengubah kebutuhan situs klien yang berulang menjadi template yang bisa dipakai ulang. Setiap template cepat disesuaikan dengan usahanya, dan pengunjung mudah melihat-lihat, bertanya, atau memesan. Di baliknya, pemilik menjalankan usahanya dari satu portal, lewat web atau aplikasi Android dan Windows.",
     ],
     challenge: [
       "Turn recurring website requests across different businesses into reusable templates without making sites hard to adapt or confusing for visitors.",
@@ -154,23 +282,23 @@ export const projects: readonly Project[] = [
     ],
     response: [
       "Built adaptable website templates for digital invitations, booking sites, cafes, and schools, backed by a central app portal and shared login.",
-      "Membangun template situs yang mudah disesuaikan untuk undangan digital, pemesanan, kafe, dan sekolah, didukung portal aplikasi terpusat dan sistem akun bersama.",
+      "Membangun template situs yang mudah disesuaikan untuk undangan digital, reservasi, kafe, dan sekolah, didukung satu portal dan satu akun bersama.",
     ],
     outcome: [
-      "A live platform where businesses can adopt ready-to-use layouts and manage access and workspace operations from one portal.",
-      "Platform aktif yang memungkinkan pelaku usaha memakai tata letak siap pakai sekaligus mengatur akses dan operasional ruang kerja dari satu portal.",
+      "A live platform. A cafe, for example, can handle orders, the cashier, the kitchen, the menu, and table requests from one app.",
+      "Platform yang sudah berjalan. Kafe, misalnya, bisa mengurus pesanan, kasir, dapur, menu, dan permintaan bantuan meja dari satu aplikasi.",
     ],
     highlights: [
       ["Templates for four business categories", "Template untuk empat kategori usaha"],
-      ["Central app portal", "Portal aplikasi terpusat"],
-      ["Shared login and workspace access", "Akun bersama dan pengelolaan akses"],
+      ["Portal on the web, Android, and Windows", "Portal di web, Android, dan Windows"],
+      ["One login, with access by role and outlet", "Satu akun, dengan akses sesuai peran dan outlet"],
     ],
     architecture: [
       {
         label: ["Templates", "Template"],
         detail: [
           "Ready-to-use layouts for digital invitations, booking sites, cafes, and schools that adapt quickly to each business.",
-          "Tata letak siap pakai untuk undangan digital, pemesanan, kafe, dan sekolah yang cepat disesuaikan dengan kebutuhan tiap usaha.",
+          "Tata letak siap pakai untuk undangan digital, reservasi, kafe, dan sekolah yang cepat disesuaikan dengan kebutuhan tiap usaha.",
         ],
       },
       {
@@ -183,15 +311,15 @@ export const projects: readonly Project[] = [
       {
         label: ["Portal", "Portal"],
         detail: [
-          "A central app portal manages access and workspace operations from one place.",
-          "Portal aplikasi terpusat mengatur akses serta operasional ruang kerja dari satu tempat.",
+          "Owners and staff open their business, service, and outlet here. For a cafe that means orders, cashier, kitchen, and menu.",
+          "Pemilik dan staf membuka usaha, layanan, dan outletnya di sini. Untuk kafe, isinya pesanan, kasir, dapur, dan menu.",
         ],
       },
       {
         label: ["Identity", "Akun"],
         detail: [
-          "Shared login connects the central portal with client workspaces.",
-          "Sistem akun bersama menghubungkan portal utama dengan ruang kerja tiap situs.",
+          "One login for every service. Each person sees only the outlets and tools of their role.",
+          "Satu akun untuk semua layanan. Setiap orang hanya melihat outlet dan alat sesuai perannya.",
         ],
       },
     ],
@@ -217,18 +345,18 @@ export const projects: readonly Project[] = [
         ],
       },
     ],
-    stack: ["Next.js", "TypeScript", "Tailwind CSS"],
+    stack: ["Next.js", "TypeScript", "Tailwind CSS", "Hono", "Capacitor", "Tauri"],
     image: "/current/tampiloka.webp",
     url: "https://tampiloka.site",
   },
   {
     slug: "pamoka",
     name: "Pamoka Garut",
-    year: "2026",
+    year: "2023–2026",
     tier: "featured",
     category: ["Event & Voting Platform", "Platform Acara & Voting"],
     summary: [
-      "The official website for the 2026 Pasanggiri Mojang Jajaka Kabupaten Garut, covering participant registration, finalist profiles, and public voting.",
+      "The official website of the 2026 Pasanggiri Mojang Jajaka, Garut's cultural ambassador competition, with registration, finalist profiles, and public voting.",
       "Situs resmi Pasanggiri Mojang Jajaka Kabupaten Garut 2026 untuk pendaftaran peserta, profil finalis, dan voting publik.",
     ],
     role: [
@@ -244,12 +372,12 @@ export const projects: readonly Project[] = [
       "Menyatukan pendaftaran peserta, profil finalis, voting publik, dan informasi acara ke dalam satu situs responsif untuk Pasanggiri 2026.",
     ],
     response: [
-      "Built a responsive Next.js platform with direct participant registration, finalist profiles across four teen and adult categories, public voting, agenda, photo gallery, and news pages.",
-      "Membangun platform Next.js responsif dengan pendaftaran peserta langsung, profil finalis untuk empat kategori remaja dan dewasa, voting publik, agenda, galeri foto, dan halaman berita.",
+      "Built the public Next.js site together with organizer tools for selecting participants, publishing content, and running the vote, with Google sign-in and admin access controls.",
+      "Membangun situs publik dengan Next.js beserta alat panitia untuk seleksi peserta, publikasi konten, dan voting, lengkap dengan login Google dan pengaturan akses admin.",
     ],
     outcome: [
-      "A live official competition website that keeps public voting, event updates, and participant entries in one maintainable home.",
-      "Situs resmi acara yang aktif dan menyatukan voting publik, pembaruan acara, serta pendaftaran peserta di satu tempat yang mudah dikelola.",
+      "A live official site that keeps registration, event news, and public voting in one place for organizers and the audience.",
+      "Situs resmi yang sudah berjalan. Pendaftaran, kabar acara, dan voting publik berada di satu tempat bagi panitia dan penonton.",
     ],
     highlights: [
       ["Direct participant registration", "Pendaftaran peserta langsung"],
@@ -314,8 +442,8 @@ export const projects: readonly Project[] = [
     tier: "featured",
     category: ["Robotics & Control", "Robotika & Kendali"],
     summary: [
-      "New motion control and a browser HMI for a two-DOF planar SCARA teaching robot, a final-year project on ESP32.",
-      "Kendali gerak baru dan HMI di browser untuk robot peraga SCARA planar 2-DOF, tugas akhir berbasis ESP32.",
+      "New ESP32 motion control and a browser control panel for a two-joint SCARA teaching robot, a final-year project.",
+      "Kendali gerak baru berbasis ESP32 dan panel kontrol di browser untuk robot peraga SCARA dua sendi, sebuah tugas akhir.",
     ],
     role: [
       "Control, firmware, and HMI engineering",
@@ -326,8 +454,8 @@ export const projects: readonly Project[] = [
       "Perangkat keras robot ini berasal dari tugas akhir mahasiswa ITB sebelumnya. Proyek ini menulis ulang kendali geraknya, menghubungkan HMI Next.js lewat Web Serial, serta menambahkan ganjal kemiringan, kotak elektronik, dan pelindung kabel untuk pengujian. Format telemetri yang sama menjaga grafik di browser sesuai dengan data kendali untuk lima kelompok eksperimen dan analisis CSV di Python. Dalam pengujian, tracking differentiator menurunkan rata-rata galat pelacakan sebesar 38,7%, dan profil gerak trapesium menurunkan RMSE ujung lengan sebesar 50,4%. Karena kompensasi inersia, Coriolis, dan gravitasi bisa dinyalakan terpisah, perilaku model terlihat langsung: kompensasi gravitasi menurunkan galat akhir di tanjakan dari 97,77 mm menjadi 8,45 mm, sedangkan kompensasi inersia memperbesar galat kontur dan menunjukkan ketidaksesuaian model.",
     ],
     challenge: [
-      "Make a two-joint physical system understandable and testable across mechanics, actuation, motion control, sensing, and experimental analysis.",
-      "Membuat sistem fisik dua sendi mudah dipahami dan diuji secara menyeluruh, mulai dari mekanik, aktuasi, kendali gerak, pembacaan sensor, hingga analisis eksperimen.",
+      "Make an existing two-joint robot easy to run and test, so each control method can be switched on, recorded, and compared.",
+      "Membuat robot dua sendi yang sudah ada mudah dijalankan dan diuji, sehingga tiap metode kendali bisa dinyalakan, direkam, dan dibandingkan.",
     ],
     response: [
       "Built a shared telemetry contract between ESP32 firmware and a Next.js HMI, then tested a tracking differentiator, a trapezoidal motion profile, and independently switchable inertia, Coriolis, and gravity compensation.",
@@ -387,8 +515,8 @@ export const projects: readonly Project[] = [
           "Pisahkan setiap suku kompensasi",
         ],
         detail: [
-          "Inertia, Coriolis, and gravity compensation are independently switchable so experiments can make causal comparisons rather than treating feedforward as one opaque feature.",
-          "Kompensasi inersia, Coriolis, dan gravitasi bisa dinyalakan secara terpisah agar eksperimen dapat melihat pengaruh masing-masing, bukan memperlakukan feedforward sebagai satu blok tertutup.",
+          "Inertia, Coriolis, and gravity compensation are independently switchable so each test shows what a single term does.",
+          "Kompensasi inersia, Coriolis, dan gravitasi bisa dinyalakan secara terpisah sehingga setiap pengujian memperlihatkan pengaruh satu suku saja.",
         ],
       },
       {
@@ -407,8 +535,8 @@ export const projects: readonly Project[] = [
           "Jadikan perekaman data bagian dari sistem",
         ],
         detail: [
-          "Experiment records and export scripts live beside the operating software, making validation a first-class system layer.",
-          "Rekaman eksperimen dan skrip ekspor berada langsung di sisi perangkat operasi, sehingga validasi menjadi bagian utama sistem.",
+          "Experiment records and export scripts live beside the control software, so every run can be checked again later.",
+          "Rekaman eksperimen dan skrip ekspor disimpan bersama software kendalinya, sehingga setiap percobaan bisa diperiksa ulang.",
         ],
       },
       {
@@ -417,8 +545,8 @@ export const projects: readonly Project[] = [
           "Laporkan hasil apa adanya",
         ],
         detail: [
-          "Inertia compensation increased mean contour error by 95.7% under the tested model. Keeping that negative result visible made model mismatch an engineering finding instead of hiding it behind aggregate performance claims.",
-          "Kompensasi inersia meningkatkan rata-rata galat kontur sebesar 95,7% pada model yang diuji. Menampilkan hasil negatif ini menjadikan ketidaksesuaian model sebagai temuan teknis yang nyata, bukan disembunyikan di balik angka rata-rata.",
+          "Inertia compensation raised mean contour error by 95.7% with the tested model. The result stays in because it shows where the model does not match the robot.",
+          "Kompensasi inersia menaikkan rata-rata galat kontur sebesar 95,7% pada model yang diuji. Hasil ini tetap ditampilkan karena menunjukkan bagian model yang tidak cocok dengan robotnya.",
         ],
       },
     ],
@@ -448,25 +576,25 @@ export const projects: readonly Project[] = [
     name: "HMM ITB Platform",
     year: "2025–2026",
     tier: "case",
-    category: ["Community Infrastructure", "Infrastruktur Komunitas"],
+    category: ["Community Platform", "Platform Komunitas"],
     summary: [
-      "A learning and community platform that grew from course management into shared digital infrastructure for HMM ITB.",
-      "Platform belajar dan komunitas yang berkembang dari manajemen materi kuliah menjadi infrastruktur digital bersama untuk HMM ITB.",
+      "Courses, assessments, discussions, and events for ITB's mechanical engineering student association.",
+      "Platform web Himpunan Mahasiswa Mesin (HMM) ITB untuk materi kuliah, penilaian, diskusi, dan acara.",
     ],
     role: [
       "Technical lead and full-stack development",
       "Pemimpin teknis dan pengembangan full-stack",
     ],
     challenge: [
-      "Unify academic resources, community information, administrative workflows, and member-facing tools without turning the product into disconnected microsites.",
-      "Menyatukan sumber belajar akademik, informasi komunitas, alur administrasi, dan alat bagi anggota tanpa memecahnya menjadi banyak situs kecil yang terpisah.",
+      "Bring study resources, community news, admin work, and member tools into one place instead of many separate small sites.",
+      "Menyatukan sumber belajar, informasi komunitas, administrasi, dan alat untuk anggota di satu tempat, bukan di banyak situs kecil yang terpisah.",
     ],
     response: [
-      "Developed a typed Next.js platform with authentication, Prisma-backed data, file storage, rich content tooling, notifications, and a worker layer.",
-      "Mengembangkan platform Next.js bertipe kuat dengan autentikasi, basis data berbasis Prisma, penyimpanan berkas, editor konten, notifikasi, dan lapisan worker latar belakang.",
+      "Built a Next.js and TypeScript platform with role-based access, a Prisma database, file storage, a content editor, notifications, and background jobs.",
+      "Membangun platform Next.js dan TypeScript dengan akses berbasis peran, basis data Prisma, penyimpanan berkas, editor konten, notifikasi, dan proses latar belakang.",
     ],
     outcome: [
-      "A deployed platform with a broad application surface, documented setup, database migrations, tests, and ongoing organizational use.",
+      "A live platform in regular use by the organization, with setup docs, database migrations, and automated tests.",
       "Platform aktif yang dipakai rutin oleh organisasi, lengkap dengan dokumentasi instalasi, migrasi basis data, dan pengujian otomatis.",
     ],
     highlights: [
@@ -485,15 +613,15 @@ export const projects: readonly Project[] = [
       {
         label: ["Application", "Aplikasi"],
         detail: [
-          "Typed server and client flows built with Next.js and tRPC.",
-          "Alur server dan klien bertipe kuat yang dibangun dengan Next.js dan tRPC.",
+          "Pages and server functions share the same types through Next.js and tRPC.",
+          "Halaman dan fungsi server memakai tipe data yang sama lewat Next.js dan tRPC.",
         ],
       },
       {
         label: ["Identity", "Identitas"],
         detail: [
-          "Authenticated access with an Auth.js and Prisma integration.",
-          "Akses terautentikasi menggunakan integrasi Auth.js dan Prisma.",
+          "Sign-in with Auth.js and Prisma, with access based on each member's role.",
+          "Login dengan Auth.js dan Prisma, dengan hak akses sesuai peran.",
         ],
       },
       {
@@ -506,8 +634,8 @@ export const projects: readonly Project[] = [
       {
         label: ["Services", "Layanan"],
         detail: [
-          "Object storage, notifications, calendar data, and background worker concerns.",
-          "Penyimpanan objek, notifikasi, data kalender, dan proses worker latar belakang.",
+          "File storage, notifications, calendar data, and background jobs.",
+          "Penyimpanan berkas, notifikasi, data kalender, dan proses latar belakang.",
         ],
       },
     ],
@@ -518,8 +646,8 @@ export const projects: readonly Project[] = [
           "Biarkan platform tumbuh mengikuti kebutuhan",
         ],
         detail: [
-          "The repository documents its transition from a learning-management tool into a broader community application instead of hiding that product history.",
-          "Repositori mencatat secara terbuka pergeseran sistem ini dari aplikasi manajemen belajar menjadi platform komunitas yang lebih luas.",
+          "It started as a site for course materials and grew into the platform for the whole organization.",
+          "Awalnya situs materi kuliah, lalu berkembang menjadi platform untuk seluruh organisasi.",
         ],
       },
       {
@@ -528,8 +656,8 @@ export const projects: readonly Project[] = [
           "Simpan alat operasional di sistem yang sama",
         ],
         detail: [
-          "Member-facing experiences and administrative workflows share the same data and identity foundations.",
-          "Halaman untuk anggota dan alur kerja pengurus berbagi fondasi data serta akun yang sama.",
+          "Member pages and admin pages use the same data and the same accounts.",
+          "Halaman anggota dan halaman pengurus memakai data dan akun yang sama.",
         ],
       },
     ],
@@ -562,21 +690,24 @@ export const projects: readonly Project[] = [
     tier: "case",
     category: ["Content Platform", "Platform Konten"],
     summary: [
-      "A content-managed digital platform for the ITB mechanical engineering alumni organization, with editorial workflows and migration tooling.",
-      "Platform digital berbasis CMS untuk Ikatan Alumni Mesin ITB, lengkap dengan alur kerja redaksi dan perangkat migrasi data.",
+      "The website of ITB's mechanical engineering alumni association, with a searchable alumni directory, job listings, and news.",
+      "Situs Ikatan Alumni Mesin ITB dengan direktori alumni yang bisa dicari, lowongan kerja, dan berita.",
     ],
-    role: ["Platform engineering", "Rekayasa platform"],
+    role: [
+      "Full-stack engineer and UI/UX designer",
+      "Full-stack engineer dan desainer UI/UX",
+    ],
     challenge: [
-      "Create a maintainable publishing system for organizational information rather than a static brochure site.",
-      "Membangun sistem penerbitan yang mudah dirawat untuk informasi organisasi, bukan sekadar situs profil statis.",
+      "Give the association a site that its own editors can keep up to date, not a static brochure.",
+      "Memberi organisasi situs yang bisa terus diperbarui oleh pengelolanya sendiri, bukan sekadar profil statis.",
     ],
     response: [
-      "Built on Payload CMS with structured content, search and SEO capabilities, form workflows, storage integration, migrations, and automated tests.",
-      "Dibangun di atas Payload CMS dengan konten terstruktur, fitur pencarian dan SEO, alur formulir, integrasi penyimpanan berkas, migrasi basis data, serta pengujian otomatis.",
+      "Built with Next.js and Payload CMS, with search, forms, file storage, database migrations, and automated tests.",
+      "Dibangun dengan Next.js dan Payload CMS, dilengkapi pencarian, formulir, penyimpanan berkas, migrasi basis data, dan pengujian otomatis.",
     ],
     outcome: [
-      "An actively developed public codebase with deployment, database migration, moderation, and content-authoring concerns represented explicitly.",
-      "Basis kode publik yang aktif dikembangkan dengan cakupan deployment, migrasi basis data, moderasi, dan alur penyusunan konten yang terkelola jelas.",
+      "A live site where editors save drafts, preview pages, and schedule posts without a developer.",
+      "Situs yang sudah berjalan. Pengelola bisa menyimpan draf, melihat pratinjau, dan menjadwalkan tulisan tanpa bantuan developer.",
     ],
     highlights: [
       ["Headless CMS (Payload)", "Headless CMS (Payload)"],
@@ -587,8 +718,8 @@ export const projects: readonly Project[] = [
       {
         label: ["Publishing", "Penerbitan"],
         detail: [
-          "Structured editorial content and authoring workflows.",
-          "Konten redaksi terstruktur beserta alur penyuntingannya.",
+          "Drafts, live previews, and scheduled posts for editors.",
+          "Draf, pratinjau langsung, dan jadwal terbit untuk pengelola konten.",
         ],
       },
       {
@@ -610,8 +741,8 @@ export const projects: readonly Project[] = [
       {
         title: ["Design for editors", "Dirancang untuk pengelola konten"],
         detail: [
-          "Development focuses on moderation, authoring guidance, and operational content quality, not only the public UI.",
-          "Pengembangan difokuskan pada moderasi, panduan penulisan, dan kualitas pengelolaan konten sehari-hari, bukan hanya tampilan publik.",
+          "The editing side got as much attention as the public pages, with moderation and writing guidance built in.",
+          "Sisi pengelola digarap seserius halaman publiknya, lengkap dengan moderasi dan panduan penulisan.",
         ],
       },
     ],
@@ -624,7 +755,7 @@ export const projects: readonly Project[] = [
       "Playwright",
     ],
     image: "/work/iam-itb.webp",
-    url: "https://iam-omega.vercel.app",
+    url: "https://iamitb.org",
     repo: "https://github.com/soezyxstt/iam",
   },
   {
@@ -632,26 +763,26 @@ export const projects: readonly Project[] = [
     name: "PEMIRA KM ITB Platform",
     year: "2023–2024",
     tier: "case",
-    category: ["Election Infrastructure", "Infrastruktur Pemilu"],
+    category: ["Election Website", "Situs Pemilu"],
     summary: [
-      "The official web platform for the 2023/2024 ITB student election, delivered as a team project with identity, data, statistics, and containerized deployment.",
-      "Platform web resmi Pemilu Raya KM ITB 2023/2024 yang dibangun bersama tim, mencakup identitas pengguna, pengelolaan data, statistik, dan deployment berbasis container.",
+      "The official 2023/2024 ITB student election site, built by a team, with candidate profiles, voting, and statistics.",
+      "Situs resmi Pemilu Raya KM ITB 2023/2024 yang dibangun bersama tim, dengan profil calon, halaman voting, dan statistik.",
     ],
     role: [
-      "Head of Information Technology",
-      "Kepala Divisi Teknologi Informasi",
+      "Head of IT, team project",
+      "Kepala Divisi TI, proyek tim",
     ],
     challenge: [
-      "Support a visible campus election with clear candidate information and reliable application foundations.",
-      "Mendukung pemilihan raya kampus yang diawasi banyak pihak dengan informasi kandidat yang jelas dan fondasi aplikasi yang andal.",
+      "Give a campus-wide election clear candidate information and a voting system that people can rely on.",
+      "Menyediakan informasi calon yang jelas dan sistem voting yang bisa diandalkan untuk pemilihan se-kampus.",
     ],
     response: [
-      "Contributed technical leadership and implementation within a Next.js, tRPC, Prisma, NextAuth, and Docker stack.",
-      "Memimpin arah teknis sekaligus ikut mengerjakan implementasi dengan tumpukan teknologi Next.js, tRPC, Prisma, NextAuth, dan Docker.",
+      "Led the technical work and built parts of the site with the team, using Next.js, tRPC, Prisma, NextAuth, and Docker.",
+      "Memimpin sisi teknis dan ikut membangun situsnya bersama tim dengan Next.js, tRPC, Prisma, NextAuth, dan Docker.",
     ],
     outcome: [
-      "A deployed election website with a public team repository and documented production configuration.",
-      "Situs pemilu aktif dengan repositori tim yang terbuka dan konfigurasi produksi terdokumentasi.",
+      "The site served the 2024 election. Its pages and the team's code are still public.",
+      "Situs ini dipakai pada pemilihan 2024. Halaman dan kode timnya masih bisa dilihat publik.",
     ],
     highlights: [
       ["Team-delivered university platform", "Platform kampus hasil kerja tim"],
@@ -669,12 +800,12 @@ export const projects: readonly Project[] = [
       {
         label: ["Application", "Aplikasi"],
         detail: [
-          "Typed API flows, identity, and relational data.",
-          "Alur API bertipe kuat, manajemen identitas, dan basis data relasional.",
+          "Voter and admin sign-in, the voting rules, and the database behind them.",
+          "Login pemilih dan admin, aturan voting, serta basis datanya.",
         ],
       },
       {
-        label: ["Delivery", "Deployment"],
+        label: ["Deployment", "Deployment"],
         detail: [
           "Separate development and production container configuration.",
           "Konfigurasi container terpisah untuk lingkungan pengembangan dan produksi.",
@@ -683,10 +814,10 @@ export const projects: readonly Project[] = [
     ],
     decisions: [
       {
-        title: ["Credit the team context", "Menjelaskan peran tim secara jelas"],
+        title: ["Keep ballots apart from voters", "Pisahkan surat suara dari pemilih"],
         detail: [
-          "A team built this platform. The contribution here was technical leadership, not solo work.",
-          "Platform ini hasil kerja tim. Kontribusinya di sini memimpin sisi teknis, bukan kerja sendiri.",
+          "A ballot is saved without the student number. The voter list only records who has voted, to stop anyone voting twice.",
+          "Surat suara disimpan tanpa NIM. Daftar pemilih hanya mencatat siapa yang sudah memilih, agar tidak ada yang memilih dua kali.",
         ],
       },
     ],
@@ -702,24 +833,24 @@ export const projects: readonly Project[] = [
     tier: "case",
     category: ["Event & Competition Platform", "Platform Acara & Kompetisi"],
     summary: [
-      "A full-stack event platform combining public program information with authentication, participant registration, team workflows, and administrative tooling.",
-      "Platform acara full-stack yang menggabungkan informasi program publik dengan autentikasi, pendaftaran peserta, alur tim, dan alat bantu panitia.",
+      "The website of an engineering event with competitions, talks, and an expo, including team registration.",
+      "Situs acara teknik dengan kompetisi, gelar wicara, dan pameran, termasuk pendaftaran timnya.",
     ],
     role: ["Full-stack development", "Pengembangan full-stack"],
     challenge: [
-      "Bring promotion, participant onboarding, competition registration, and organizer operations into one coherent experience for a public engineering event.",
-      "Menyatukan promosi acara, pendaftaran peserta, alur kompetisi, dan operasional panitia ke dalam satu sistem untuk acara teknik terbuka.",
+      "Bring promotion, participant sign-up, competition registration, and the organizers' work into one site.",
+      "Menyatukan promosi acara, akun peserta, pendaftaran lomba, dan kerja panitia di satu situs.",
     ],
     response: [
-      "Built a typed Next.js application with authenticated participant flows, relational data, managed media, and organizer tooling for the competition lifecycle.",
-      "Membangun aplikasi Next.js bertipe kuat dengan alur peserta terautentikasi, basis data relasional, pengelolaan media, dan alat panitia untuk seluruh tahapan kompetisi.",
+      "Built a Next.js and TypeScript app with participant accounts, team and registration data, image storage, and an admin area.",
+      "Membangun aplikasi Next.js dan TypeScript dengan akun peserta, data tim dan pendaftaran, penyimpanan gambar, serta halaman admin.",
     ],
     outcome: [
-      "A deployed platform serving both the public event presence and the operational workflows behind registration and team management.",
-      "Platform aktif yang melayani halaman informasi publik sekaligus alur operasional pendaftaran dan manajemen tim.",
+      "One deployed site for both the public pages and the registration and team management behind them.",
+      "Satu situs aktif untuk halaman publik sekaligus pendaftaran dan pengelolaan tim di belakangnya.",
     ],
     highlights: [
-      ["Authenticated participant workflows", "Alur peserta terautentikasi"],
+      ["Participant accounts and dashboard", "Akun dan dashboard peserta"],
       ["Team registration management", "Pengelolaan pendaftaran tim"],
       ["Organizer tooling", "Alat bantu panitia"],
     ],
@@ -734,8 +865,8 @@ export const projects: readonly Project[] = [
       {
         label: ["Identity", "Identitas"],
         detail: [
-          "Authenticated access connects participants to their registration state.",
-          "Akses terautentikasi menghubungkan setiap peserta dengan status pendaftarannya.",
+          "Participants sign in to see and continue their registration.",
+          "Peserta masuk untuk melihat dan melanjutkan pendaftarannya.",
         ],
       },
       {
@@ -769,21 +900,21 @@ export const projects: readonly Project[] = [
     tier: "case",
     category: ["Industrial Automation", "Otomasi Industri"],
     summary: [
-      "A browser-based conveyor HMI connecting MQTT machine data, operator controls, diagnostics, and persisted application state.",
-      "HMI konveyor berbasis browser yang menghubungkan data mesin lewat MQTT, kendali operator, diagnostik, dan penyimpanan status aplikasi.",
+      "A control panel in the browser for a conveyor used in lab classes, with live machine data, operator controls, and diagnostics.",
+      "Panel kontrol di browser untuk konveyor praktikum, dengan data mesin langsung, kendali operator, dan diagnostik.",
     ],
-    role: ["Full-stack HMI engineering", "Rekayasa HMI full-stack"],
+    role: ["Full-stack HMI engineering", "Pengembangan HMI full-stack"],
     challenge: [
-      "Translate sensor and actuator state into an interface that supports both normal operation and troubleshooting.",
-      "Menerjemahkan status sensor dan aktuator menjadi antarmuka yang mendukung pengoperasian harian sekaligus penelusuran gangguan.",
+      "Turn sensor and actuator signals into a screen that works for daily operation and for finding faults.",
+      "Mengubah sinyal sensor dan aktuator menjadi tampilan yang berguna untuk operasi harian sekaligus mencari gangguan.",
     ],
     response: [
-      "Separated monitoring, control, and diagnostic concerns while using MQTT, React Query, Zustand, validation, and a Drizzle-backed data layer.",
-      "Memisahkan fungsi pemantauan, kendali, dan diagnostik dengan MQTT, React Query, Zustand, validasi data, serta lapisan basis data berbasis Drizzle.",
+      "Split monitoring, controls, and diagnostics into separate views, connected to the machine over MQTT, a lightweight messaging protocol for devices.",
+      "Memisahkan pemantauan, kendali, dan diagnostik ke tampilan masing-masing, terhubung ke mesin lewat MQTT, protokol pesan ringan untuk perangkat.",
     ],
     outcome: [
-      "A public deployed interface and broker companion demonstrating hardware-to-web system integration.",
-      "Antarmuka publik yang aktif bersama layanan broker pendamping untuk menunjukkan integrasi sistem dari perangkat keras ke web.",
+      "A public interface and its own message broker that show the full path from hardware to the web.",
+      "Antarmuka publik beserta broker pesannya sendiri, yang memperlihatkan jalur lengkap dari perangkat keras ke web.",
     ],
     highlights: [
       ["Live operator controls", "Kendali operator langsung"],
@@ -801,8 +932,8 @@ export const projects: readonly Project[] = [
       {
         label: ["Broker", "Broker"],
         detail: [
-          "MQTT provides the real-time messaging boundary.",
-          "MQTT menjadi penghubung pertukaran pesan secara waktu nyata.",
+          "Passes MQTT messages between the machine and the browser as they happen.",
+          "Meneruskan pesan MQTT antara mesin dan browser secara langsung.",
         ],
       },
       {
@@ -817,8 +948,8 @@ export const projects: readonly Project[] = [
       {
         title: ["Separate operational modes", "Pisahkan mode operasi"],
         detail: [
-          "The interface distinguishes routine control from diagnostic actions to keep risky controls contextual.",
-          "Antarmuka memisahkan kendali rutin dari tindakan diagnostik agar tombol yang berisiko hanya muncul pada konteks yang tepat.",
+          "Diagnostic actions sit apart from the everyday controls, so a risky one is harder to press by mistake.",
+          "Tindakan diagnostik dipisah dari kendali harian agar tombol yang berisiko tidak mudah tertekan tanpa sengaja.",
         ],
       },
     ],
@@ -832,10 +963,13 @@ export const projects: readonly Project[] = [
     name: "Tutor Platform",
     year: "2026",
     tier: "build",
-    category: ["Interactive Course Monorepo", "Monorepo Materi Kuliah"],
+    category: [
+      "Interactive Course Sites",
+      "Situs Belajar Interaktif",
+    ],
     summary: [
-      "A monorepo of seven bilingual ITB engineering course sites with step-by-step exam walkthroughs, interactive simulations, and an AI tutor on Cloudflare Workers.",
-      "Monorepo berisi tujuh situs mata kuliah teknik ITB dalam dua bahasa dengan pembahasan ujian bertahap, simulasi interaktif, dan tutor AI di Cloudflare Workers.",
+      "Seven bilingual sites for ITB engineering courses, with step-by-step exam solutions, interactive simulations, and an AI tutor.",
+      "Tujuh situs mata kuliah teknik ITB dalam dua bahasa, dengan pembahasan ujian bertahap, simulasi interaktif, dan tutor AI.",
     ],
     role: [
       "Architecture and full-stack development",
@@ -859,8 +993,8 @@ export const projects: readonly Project[] = [
     tier: "build",
     category: ["Community Platform", "Platform Komunitas"],
     summary: [
-      "A public-facing collaboration and information hub for a Garut student organizations initiative, covering shared programs and event communication.",
-      "Situs koordinasi dan informasi publik untuk kolaborasi organisasi mahasiswa daerah Garut, mencakup program bersama dan komunikasi acara.",
+      "Website for a collaboration of Garut student organizations across 10+ universities, with shared programs and event news.",
+      "Situs kolaborasi organisasi mahasiswa daerah Garut dari 10+ kampus, berisi program bersama dan kabar acara.",
     ],
     role: ["Web development", "Pengembangan web"],
     stack: ["Next.js", "TypeScript", "Framer Motion"],
@@ -874,8 +1008,8 @@ export const projects: readonly Project[] = [
     tier: "build",
     category: ["Election Platform", "Platform Pemilu"],
     summary: [
-      "An authenticated, database-backed voting workflow with typed APIs for an internal HMM ITB election.",
-      "Alur pemungutan suara terautentikasi berbasis basis data dengan API bertipe kuat untuk pemilu internal HMM ITB.",
+      "An online voting site with voter sign-in for an internal HMM ITB election.",
+      "Situs pemungutan suara dengan login pemilih untuk pemilu internal HMM ITB.",
     ],
     role: ["Full-stack development", "Pengembangan full-stack"],
     stack: ["Next.js", "tRPC", "Prisma", "NextAuth"],
@@ -884,12 +1018,12 @@ export const projects: readonly Project[] = [
   {
     slug: "futuregen-prototype",
     name: "FutureGen for Change, v0",
-    year: "",
+    year: "2024",
     tier: "build",
     category: ["Web Prototype", "Prototipe Web"],
     summary: [
-      "A motion-led early prototype for a sustainability and social-impact initiative.",
-      "Prototipe awal berbasis animasi untuk inisiatif keberlanjutan dan dampak sosial.",
+      "An early animated website for an initiative that looks for technology solutions to sustainability and social problems in Indonesia.",
+      "Versi awal situs beranimasi untuk inisiatif yang mencari solusi teknologi bagi masalah keberlanjutan dan sosial di Indonesia.",
     ],
     role: ["Front-end development", "Pengembangan front-end"],
     stack: ["Next.js", "Motion", "Lenis"],

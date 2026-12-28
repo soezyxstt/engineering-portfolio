@@ -15,6 +15,7 @@ export default function Motion() {
   const [chapters, setChapters] = useState<Chapter[]>([]);
   const [active, setActive] = useState("");
   const bar = useRef<HTMLDivElement>(null);
+  const rail = useRef<HTMLElement>(null);
   const timer = useRef(0);
 
   // Links inside the site. In the world the text fades and the camera flies to the next page;
@@ -107,7 +108,15 @@ export default function Motion() {
         if (top <= y + window.innerHeight * 0.34) current = els[k].id;
       });
       if (y >= max - 2) current = els.at(-1)?.id ?? current;
+      // In the world a chapter begins when the visitor walks there, not when the page passes it
+      const { gl, stand } = document.documentElement.dataset;
+      if (gl === "on" && stand && els.some((el) => el.id === stand) && document.getElementById(current)?.matches("[data-stop]")) current = stand;
       if (current !== shown) setActive((shown = current));
+      // How much of the chapter is left before the next one
+      const k = Math.max(0, els.findIndex((el) => el.id === current));
+      const end = tops[k + 1] ?? max;
+      const done = Math.min(1, Math.max(0, (y - tops[k]) / Math.max(1, end - tops[k])));
+      rail.current?.style.setProperty("--done", done.toFixed(3));
     };
     const onScroll = () => {
       raf ||= requestAnimationFrame(update);
@@ -118,10 +127,12 @@ export default function Motion() {
     });
     ro.observe(document.body);
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("world:stand", onScroll);
     return () => {
       cancelAnimationFrame(first);
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("world:stand", onScroll);
       ro.disconnect();
     };
   }, [pathname]);
@@ -136,7 +147,7 @@ export default function Motion() {
         <span className="shutter-bottom" />
       </div>
       {chapters.length > 1 && (
-        <aside className="chapter-rail" aria-label="Page sections">
+        <aside className="chapter-rail" ref={rail} aria-label="Page sections">
           {chapters.map((ch) => (
             <a key={ch.id} href={`#${ch.id}`} data-active={active === ch.id}>
               <span className="tick" />

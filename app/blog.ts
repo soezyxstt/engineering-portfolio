@@ -113,7 +113,7 @@ export function feed(lang: Lang) {
       return `<item><title>${xml(p.title)}</title><link>${url}</link><guid>${url}</guid><description>${xml(p.description)}</description><pubDate>${new Date(p.date + "T00:00:00Z").toUTCString()}</pubDate></item>`;
     });
   return new Response(
-    `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Adi Haditya Nursyam</title><link>${base}/blog/</link><description>${lang === "id" ? "Tulisan tentang teknik, software, dan mengajar" : "Notes on engineering, software and teaching"}</description><language>${lang}</language><atom:link href="${base}/feed.xml" rel="self" type="application/rss+xml"/>${items.join("")}</channel></rss>\n`,
+    `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Adi Haditya Nursyam</title><link>${base}/blog/</link><description>${lang === "id" ? "Catatan tentang robotika, software, dan mengajar." : "Notes on robotics, software, and teaching."}</description><language>${lang}</language><atom:link href="${base}/feed.xml" rel="self" type="application/rss+xml"/>${items.join("")}</channel></rss>\n`,
     { headers: { "Content-Type": "application/rss+xml; charset=utf-8" } },
   );
 }
