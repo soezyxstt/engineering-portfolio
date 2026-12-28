@@ -120,8 +120,8 @@ export const about = {
     {
       period: "2024–now",
       role: [
-        "Founder & Lead Full-Stack Engineer",
-        "Pendiri & Lead Full-Stack Engineer",
+        "Founder & CEO",
+        "Pendiri & CEO",
       ],
       org: "Zyx Academy",
       note: [
@@ -131,7 +131,7 @@ export const about = {
       kind: "software",
     },
     {
-      period: "2025–2026",
+      period: "2023–2026",
       role: [
         "Software Engineer (project contract)",
         "Software Engineer (kontrak proyek)",

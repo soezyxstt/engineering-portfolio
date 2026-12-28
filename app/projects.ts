@@ -273,8 +273,8 @@ export const projects: readonly Project[] = [
       "Desain dan pengembangan full-stack",
     ],
     detail: [
-      "Tampiloka turns recurring client requests into reusable website templates. Each template is quick to adapt to a business, and visitors can easily look around, ask, or book. Behind the sites, one portal and one shared login manage access.",
-      "Tampiloka mengubah kebutuhan situs klien yang berulang menjadi template yang bisa dipakai ulang. Setiap template cepat disesuaikan dengan usahanya, dan pengunjung mudah melihat-lihat, bertanya, atau memesan. Di baliknya, satu portal dan satu akun bersama mengatur aksesnya.",
+      "Tampiloka turns recurring client requests into reusable website templates. Each template is quick to adapt to a business, and visitors can easily look around, ask, or book. Behind the sites, owners run the business from one portal, on the web or in an app for Android and Windows.",
+      "Tampiloka mengubah kebutuhan situs klien yang berulang menjadi template yang bisa dipakai ulang. Setiap template cepat disesuaikan dengan usahanya, dan pengunjung mudah melihat-lihat, bertanya, atau memesan. Di baliknya, pemilik menjalankan usahanya dari satu portal, lewat web atau aplikasi Android dan Windows.",
     ],
     challenge: [
       "Turn recurring website requests across different businesses into reusable templates without making sites hard to adapt or confusing for visitors.",
@@ -285,13 +285,13 @@ export const projects: readonly Project[] = [
       "Membangun template situs yang mudah disesuaikan untuk undangan digital, reservasi, kafe, dan sekolah, didukung satu portal dan satu akun bersama.",
     ],
     outcome: [
-      "A live platform where businesses start from a ready-made layout and manage access to their site from one portal.",
-      "Platform yang sudah berjalan. Usaha bisa mulai dari tata letak siap pakai dan mengatur akses situsnya lewat satu portal.",
+      "A live platform. A cafe, for example, can handle orders, the cashier, the kitchen, the menu, and table requests from one app.",
+      "Platform yang sudah berjalan. Kafe, misalnya, bisa mengurus pesanan, kasir, dapur, menu, dan permintaan bantuan meja dari satu aplikasi.",
     ],
     highlights: [
       ["Templates for four business categories", "Template untuk empat kategori usaha"],
-      ["Central app portal", "Portal aplikasi terpusat"],
-      ["Shared login and workspace access", "Akun bersama dan pengelolaan akses"],
+      ["Portal on the web, Android, and Windows", "Portal di web, Android, dan Windows"],
+      ["One login, with access by role and outlet", "Satu akun, dengan akses sesuai peran dan outlet"],
     ],
     architecture: [
       {
@@ -311,15 +311,15 @@ export const projects: readonly Project[] = [
       {
         label: ["Portal", "Portal"],
         detail: [
-          "One place to open every site and decide who can manage it.",
-          "Satu tempat untuk membuka semua situs dan mengatur siapa yang boleh mengelolanya.",
+          "Owners and staff open their business, service, and outlet here. For a cafe that means orders, cashier, kitchen, and menu.",
+          "Pemilik dan staf membuka usaha, layanan, dan outletnya di sini. Untuk kafe, isinya pesanan, kasir, dapur, dan menu.",
         ],
       },
       {
         label: ["Identity", "Akun"],
         detail: [
-          "One login works for the portal and for each client site.",
-          "Satu akun berlaku untuk portal dan situs tiap klien.",
+          "One login for every service. Each person sees only the outlets and tools of their role.",
+          "Satu akun untuk semua layanan. Setiap orang hanya melihat outlet dan alat sesuai perannya.",
         ],
       },
     ],
@@ -345,14 +345,14 @@ export const projects: readonly Project[] = [
         ],
       },
     ],
-    stack: ["Next.js", "TypeScript", "Tailwind CSS"],
+    stack: ["Next.js", "TypeScript", "Tailwind CSS", "Hono", "Capacitor", "Tauri"],
     image: "/current/tampiloka.webp",
     url: "https://tampiloka.site",
   },
   {
     slug: "pamoka",
     name: "Pamoka Garut",
-    year: "2025–2026",
+    year: "2023–2026",
     tier: "featured",
     category: ["Event & Voting Platform", "Platform Acara & Voting"],
     summary: [
@@ -900,8 +900,8 @@ export const projects: readonly Project[] = [
     tier: "case",
     category: ["Industrial Automation", "Otomasi Industri"],
     summary: [
-      "A control panel in the browser for an industrial conveyor, with live machine data, operator controls, and diagnostics.",
-      "Panel kontrol di browser untuk konveyor industri, dengan data mesin langsung, kendali operator, dan diagnostik.",
+      "A control panel in the browser for a conveyor used in lab classes, with live machine data, operator controls, and diagnostics.",
+      "Panel kontrol di browser untuk konveyor praktikum, dengan data mesin langsung, kendali operator, dan diagnostik.",
     ],
     role: ["Full-stack HMI engineering", "Pengembangan HMI full-stack"],
     challenge: [

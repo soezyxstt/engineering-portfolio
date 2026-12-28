@@ -379,24 +379,41 @@ function Facts({ items, i }: { items: readonly { label: readonly string[]; value
   );
 }
 
-function Testimonials() {
+// The students wrote in Indonesian; the English page shows a translation and says so.
+const QUOTES = [
+  {
+    name: "Yomi Gita",
+    from: ["Mechanical Engineering ’24", "Teknik Mesin ’24"],
+    text: [
+      "The material he teaches is easy to understand too :D. And Adi is super patient and super kind about teaching things slowly.",
+      "Materi yang diajarin nya juga mudah buat dipahami :D. Di tambah kak Adi yang super sabar dan super baik buat ngajarin suatu hal pelan-pelan.",
+    ],
+  },
+  {
+    name: "Agatha",
+    from: ["Geodetic Engineering ’25", "Teknik Geodesi ’25"],
+    text: [
+      "it actually made me braver about asking and learning, and in the end I understood... he really makes sure you actually learn, not just memorize problems and notes :D",
+      "malah bikin aku lebih berani nanya belajar dan akhirnya paham... he really makes sure you actually learn, bukan cuma ngapalin soal dan catatan :D",
+    ],
+  },
+] as const;
+
+function Testimonials({ i }: { i: number }) {
   return (
-    <div className="cards" lang="id">
-      <blockquote>
-        “Materi yang diajarin nya juga mudah buat dipahami :D. Di tambah kak Adi
-        yang super sabar dan super baik buat ngajarin suatu hal pelan-pelan.”
-        <cite>
-          Yomi Gita <span>MS’24 / Bandung</span>
-        </cite>
-      </blockquote>
-      <blockquote>
-        “malah bikin aku lebih berani nanya belajar dan akhirnya paham... he
-        really makes sure you actually learn, bukan cuma ngapalin soal dan
-        catatan :D”
-        <cite>
-          Agatha <span>GD’25 / Bandung</span>
-        </cite>
-      </blockquote>
+    <div className="cards">
+      {QUOTES.map((q) => (
+        <blockquote key={q.name}>
+          “{q.text[i]}”
+          <cite>
+            {q.name}{" "}
+            <span>
+              {q.from[i]}
+              {!i && ", translated"}
+            </span>
+          </cite>
+        </blockquote>
+      ))}
     </div>
   );
 }
@@ -544,7 +561,7 @@ function Home({ i, c, home }: View) {
 
       <Stop id="testimonials" chapter={c.testimonialsTitle} at="street" len={80} side="right">
         <h2>{c.testimonialsTitle}</h2>
-        <Testimonials />
+        <Testimonials i={i} />
       </Stop>
 
       {posts.length > 0 && (
@@ -636,7 +653,7 @@ function TeachingPage({ i, c, home }: View) {
       </Stop>
       <Stop id="testimonials" chapter={c.testimonialsTitle} at="street" len={80} side="right">
         <h2>{c.testimonialsTitle}</h2>
-        <Testimonials />
+        <Testimonials i={i} />
       </Stop>
     </>
   );

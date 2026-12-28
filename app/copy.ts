@@ -14,7 +14,7 @@ export const copy = [
       "From across ITB and other universities, including the University of Malaya. STEM and major-specific courses, one-on-one or in groups, online or in person.",
     talk: "Let's talk",
     invite:
-      "For a software project or a tutoring schedule, email works best.",
+      "For a job, a software project, or a tutoring schedule, email works best.",
     back: "Back to projects",
     visit: "Visit website",
     source: "View code",
@@ -96,7 +96,7 @@ export const copy = [
       "Dari berbagai jurusan di ITB hingga kampus lain seperti University of Malaya. Mata kuliah STEM dan mata kuliah jurusan, privat atau kelompok, daring atau tatap muka.",
     talk: "Mari berdiskusi",
     invite:
-      "Untuk proyek software atau jadwal bimbingan, kirim saja email.",
+      "Untuk peluang kerja, proyek software, atau jadwal bimbingan, kirim saja email.",
     back: "Kembali ke proyek",
     visit: "Kunjungi situs",
     source: "Lihat kode",
