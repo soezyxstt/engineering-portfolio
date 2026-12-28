@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import {
+  ArrowDown,
   ArrowUpRight,
   ArrowUp,
   ArrowLeft,
@@ -191,7 +192,7 @@ export default async function Page(props: Props) {
   return (
     <>
       <header id="top" className="masthead">
-        <a aria-label="Adi Haditya Nursyam" className="brand" href={home}>
+        <a aria-label={"Adi Haditya Nursyam, " + (i ? "Beranda" : "Home")} className="brand" href={home}>
           <Image src={logo} alt="" width={39} height={35} />
         </a>
         <nav>{links}</nav>
@@ -206,7 +207,7 @@ export default async function Page(props: Props) {
         </div>
         <a className="contact" href="#contact">
           {c.contact}
-          <ArrowUpRight size={17} />
+          <ArrowDown size={17} aria-hidden />
         </a>
         <SiteMenu open={c.openMenu} close={c.closeMenu}>
           {links}
@@ -253,7 +254,7 @@ export default async function Page(props: Props) {
                   download
                   href={href}
                   hrefLang={language.toLowerCase()}
-                  aria-label={"Resume " + language + " (PDF)"}
+                  aria-label={(i ? "Unduh resume " : "Download resume ") + language + " (PDF)"}
                 >
                   {language}
                   <Download size={15} aria-hidden />
@@ -683,10 +684,10 @@ const repeat = (n: number, s: string) => Array.from({ length: n }, () => s).join
 
 // The numbers on the bars of the results scene, from the tests in projects.ts
 const RESULTS: Record<string, readonly [en: string, id: string]> = {
-  td: ["Tracking error\n−38.7%", "Galat pelacakan\n−38,7%"],
-  trapezoid: ["End-effector RMSE\n−50.4%", "RMSE ujung lengan\n−50,4%"],
-  gravity: ["Uphill error, mm\n97.77 to 8.45", "Galat tanjakan, mm\n97,77 ke 8,45"],
-  inertia: ["Contour error\n+95.7%", "Galat kontur\n+95,7%"],
+  td: ["Tracking differentiator\n−38.7% error", "Tracking differentiator\nGalat −38,7%"],
+  trapezoid: ["Trapezoidal motion\n−50.4% RMSE", "Gerak trapesium\nRMSE −50,4%"],
+  gravity: ["Gravity compensation\n97.77 to 8.45 mm", "Kompensasi gravitasi\n97,77 ke 8,45 mm"],
+  inertia: ["Inertia compensation\n+95.7% error", "Kompensasi inersia\nGalat +95,7%"],
 };
 function Detail({ p, i, c, home }: View & { p: Project }) {
   const next = documented[(documented.indexOf(p) + 1) % documented.length];
@@ -718,7 +719,7 @@ function Detail({ p, i, c, home }: View & { p: Project }) {
           </>
         }
       >
-        <Back href={home + "work/"} label={c.all} />
+        <Back href={home + "work/"} label={c.back} />
         <h1>{p.name}</h1>
         <p className="sum">{p.summary[i]}</p>
         {scara && <Arm c={c} />}

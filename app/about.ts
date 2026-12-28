@@ -29,11 +29,11 @@ export const about = {
   bio: [
     [
       "Mechanical engineering graduate from Institut Teknologi Bandung who builds software for education, community organizations, and industrial systems. That includes founding Zyx Academy, delivering web applications for clients, and writing the motion control and browser interface for a laboratory robot.",
-      "Lulusan Teknik Mesin Institut Teknologi Bandung yang membangun software untuk pendidikan, organisasi komunitas, dan sistem industri. Mulai dari mendirikan Zyx Academy, mengerjakan aplikasi web untuk klien, hingga mengembangkan kendali gerak dan antarmuka browser untuk robot laboratorium.",
+      "Lulusan Teknik Mesin Institut Teknologi Bandung yang membangun software untuk pendidikan, organisasi, komunitas, dan sistem industri. Mulai dari mendirikan Zyx Academy, mengerjakan aplikasi web untuk klien, hingga mengembangkan kendali gerak dan antarmuka browser untuk robot laboratorium.",
     ],
     [
-      "Teaching shows where people get stuck and shapes the tools and study materials that follow.",
-      "Mengajar memperlihatkan bagian yang sering membingungkan dan menjadi acuan dalam membuat alat bantu serta materi belajar.",
+      "Teaching shows where people get stuck. The next tools and study materials start from there.",
+      "Dari mengajar, terlihat bagian mana yang sering membingungkan. Dari sana alat dan materi belajar berikutnya dibuat.",
     ],
   ],
   facts: [
@@ -65,7 +65,7 @@ export const about = {
   ],
   skills: [
     {
-      label: ["Software", "Perangkat Lunak"],
+      label: ["Software", "Software"],
       items: [
         "TypeScript",
         "JavaScript",
@@ -126,7 +126,7 @@ export const about = {
       org: "Zyx Academy",
       note: [
         "Built a platform with 100+ study materials for 30+ learners, featuring assessments, spaced flashcards, the Zyra AI tutor, and Cloud Run deploys via GitHub Actions.",
-        "Membangun platform dengan 100+ materi belajar untuk 30+ siswa, dilengkapi kuis, flashcard berulang, tutor AI Zyra, serta deployment Cloud Run lewat GitHub Actions.",
+        "Membangun platform dengan 100+ materi belajar untuk 30+ mahasiswa, dilengkapi kuis, flashcard berulang, tutor AI Zyra, serta deployment Cloud Run lewat GitHub Actions.",
       ],
       kind: "software",
     },
@@ -152,7 +152,7 @@ export const about = {
       org: "IAM ITB",
       note: [
         "Designed and built iamitb.org with a searchable alumni directory, job listings, and Payload CMS drafts, live previews, and scheduled publishing for independent editors.",
-        "Merancang dan membangun iamitb.org dengan direktori alumni, lowongan kerja, serta draf, pratinjau langsung, dan penerbitan terjadwal di Payload CMS agar editor bekerja mandiri.",
+        "Merancang dan membangun iamitb.org dengan direktori alumni yang bisa dicari, lowongan kerja, serta draf, pratinjau langsung, dan penerbitan terjadwal di Payload CMS agar editor bekerja mandiri.",
       ],
       kind: "software",
     },
@@ -172,7 +172,7 @@ export const about = {
       org: "PLN Indonesia Power (Cilegon)",
       note: [
         "Inspected coal-handling equipment at Suralaya Unit 8 and analyzed recurring BC-54 idler failures with ANSYS FEA (68.77 MPa peak stress, 1.74 safety factor), recommending ultrasonic thickness checks.",
-        "Memeriksa peralatan batu bara Suralaya Unit 8 dan menganalisis kerusakan idler BC-54 lewat ANSYS FEA (tegangan puncak 68,77 MPa, faktor keamanan 1,74), lalu menyarankan uji ketebalan ultrasonik.",
+        "Memeriksa peralatan penanganan batu bara Suralaya Unit 8 dan menganalisis kerusakan idler BC-54 lewat ANSYS FEA (tegangan puncak 68,77 MPa, faktor keamanan 1,74), lalu menyarankan uji ketebalan ultrasonik.",
       ],
       kind: "engineering",
     },
@@ -182,7 +182,7 @@ export const about = {
       org: "Unit Robotika ITB",
       note: [
         "Designed robot parts and assemblies in SOLIDWORKS, coordinated mechanical, electrical, and software interfaces, and led internal technical training at Sekolah URO.",
-        "Merancang komponen dan rakitan robot di SOLIDWORKS, menyelaraskan antarmuka mekanik, elektrikal, dan software, serta memimpin pelatihan teknis internal Sekolah URO.",
+        "Merancang komponen dan rakitan robot di SOLIDWORKS, menyelaraskan bagian mekanik, elektrikal, dan software, serta memimpin pelatihan teknis internal Sekolah URO.",
       ],
       kind: "engineering",
     },
@@ -236,7 +236,7 @@ export const teaching = {
       label: ["Subjects", "Mata kuliah"],
       value: [
         "STEM fundamentals and major-specific engineering courses",
-        "Mata kuliah dasar STEM dan mata kuliah khusus jurusan",
+        "Dasar STEM dan mata kuliah jurusan teknik",
       ],
     },
     {
