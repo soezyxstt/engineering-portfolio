@@ -59,15 +59,20 @@ const KINDS = {
     page(g, 0.5, 0.32, [-0.28, 0.23, 0.13], [[0.08, 0.14, 0.5, 0.12], [0.08, 0.38, 0.7, 0.1], [0.08, 0.6, 0.6, 0.1]]);
     page(g, 0.2, 0.4, [0.36, 0.24, 0.3], [[0.12, 0.08, 0.76, 0.24, copper], [0.12, 0.4, 0.6, 0.06], [0.12, 0.52, 0.7, 0.06], [0.12, 0.76, 0.76, 0.12, iron]], -0.25);
   },
-  /** Modules at work */
+  /** What people see on top, the rules in the middle, the records below. Requests go down and up. */
   app(g) {
-    g.add(box(0.94, 0.08, 0.94, iron, [0, 0.06, 0]));
+    for (const [k, y] of [0.12, 0.46, 0.8].entries()) g.add(box(0.92, 0.05, 0.72, k === 1 ? iron : alu, [0, y, 0]));
+    for (const x of [-0.42, 0.42]) for (const z of [-0.32, 0.32]) g.add(rod(0.016, 0.7, steel, [x, 0.46, z]));
+    g.add(box(0.4, 0.03, 0.4, copper, [-0.2, 0.84, 0]), box(0.3, 0.03, 0.1, iron, [0.24, 0.84, -0.18]), box(0.3, 0.03, 0.1, paper, [0.24, 0.84, 0]), box(0.3, 0.03, 0.1, paper, [0.24, 0.84, 0.18]));
+    for (const x of [-0.24, 0, 0.24]) g.add(box(0.17, 0.13, 0.4, x ? alu : copper, [x, 0.55, 0]));
+    for (const x of [-0.24, 0, 0.24]) g.add(rod(0.1, 0.14, steel, [x, 0.215, 0]));
     return {
       dots(t, put) {
-        for (let k = 0; k < 16; k++) {
-          const busy = Math.max(0, Math.sin(t * 1.5 + k * 2.4)) ** 3;
-          const h = 0.24 + rand(k, 4) * 0.26 + busy * 0.18;
-          put(-0.33 + (k % 4) * 0.22, 0.1 + h / 2, -0.33 + Math.floor(k / 4) * 0.22, 0.18, h, 0.18, busy > 0.5 ? 1 : k % 5 ? 0 : -0.8);
+        for (let k = 0; k < 6; k++) {
+          const u = (t * 0.3 + k / 6) % 1;
+          const down = k % 2;
+          const d = 0.07 * smooth(Math.min(u, 1 - u) * 8);
+          put(-0.36 + (k / 5) * 0.72, mix(0.16, 0.8, down ? 1 - u : u), 0.42, d, d, d, down ? 1 : -1, 0);
         }
       },
     };
@@ -403,6 +408,131 @@ const KINDS = {
       },
     };
   },
+  /** Pages and news from the editor */
+  cms(g) {
+    page(g, 0.96, 0.74, [0, 0.74, -0.16], [[0.04, 0.06, 0.92, 0.1, iron], [0.04, 0.24, 0.92, 0.26, copper], [0.04, 0.58, 0.28, 0.2], [0.36, 0.58, 0.28, 0.2], [0.68, 0.58, 0.28, 0.2], [0.04, 0.84, 0.28, 0.05], [0.36, 0.84, 0.28, 0.05], [0.68, 0.84, 0.28, 0.05]]);
+    stand(g, 0, -0.2, 0.42);
+    page(g, 0.24, 0.44, [0.3, 0.26, 0.28], [[0.1, 0.06, 0.8, 0.08, iron], [0.1, 0.2, 0.8, 0.26, copper], [0.1, 0.54, 0.8, 0.07], [0.1, 0.68, 0.6, 0.07]], -0.15);
+  },
+  /** Teams with their records, and an organizer who looks after them */
+  teams(g) {
+    page(g, 0.7, 0.62, [0.14, 0.72, -0.34], [[0, 0, 1, 0.16, iron], ...[0, 1, 2].map((k): Block => [0.08, 0.26 + k * 0.23, 0.14, 0.14, copper]), ...[0, 1, 2].map((k): Block => [0.3, 0.29 + k * 0.23, 0.6, 0.08])]);
+    stand(g, 0.14, -0.38, 0.42);
+    const p = someone(g, carbon, -0.42, -0.16, 0.62, 0.6);
+    for (let k = 0; k < 6; k++) someone(g, k < 3 ? white : steel, -0.3 + (k % 3) * 0.16 + (k < 3 ? 0 : 0.36), k < 3 ? 0.34 : 0.14, 0.34, Math.PI);
+    return { tick: (t) => void (p.arm.rotation.x = -1.4 + Math.sin(t * 1.1) * 0.35) };
+  },
+  /** One text with all of the model in it. A line changes now and then. */
+  document(g) {
+    g.add(box(0.84, 1.02, 0.05, carbon, [0, 0.6, -0.1], [-0.12, 0, 0]), box(0.9, 0.06, 0.24, alu, [0, 0.04, -0.04]));
+    return {
+      dots(t, put) {
+        for (let k = 0; k < 11; k++) {
+          const deep = k === 0 || k === 10 ? 0 : k % 4 === 1 ? 1 : 2;
+          const at = Math.floor(t * 0.7) % 11 === k ? 1 : 0;
+          const long = deep ? 0.22 + rand(k + (at ? Math.floor(t * 6) : 0), 12) * 0.3 : 0.06;
+          const y = 0.98 - k * 0.075;
+          put(-0.34 + deep * 0.08 + long / 2, y, -0.066 + (0.6 - y) * 0.12 + at * 0.03, long, 0.034, 0.03, at || deep === 1 ? 1 : 2);
+        }
+      },
+    };
+  },
+  /** Two sides of a law, weighed until they agree */
+  scales(g) {
+    g.add(rod(0.26, 0.05, iron, [0, 0.03, 0]), rod(0.03, 0.86, steel, [0, 0.46, 0]), mesh(new T.SphereGeometry(0.055, 24, 16), copper, [0, 0.9, 0]));
+    const beam = new T.Group();
+    beam.position.y = 0.86;
+    beam.add(box(0.96, 0.035, 0.05, alu));
+    g.add(beam);
+    const pans = [-0.44, 0.44].map((x) => {
+      const pan = new T.Group();
+      pan.add(rod(0.2, 0.025, alu, [0, -0.42, 0]), rod(0.008, 0.42, steel, [0, -0.21, 0]), x < 0 ? box(0.17, 0.17, 0.17, copper, [0, -0.32, 0]) : mesh(new T.SphereGeometry(0.105, 24, 16), iron, [0, -0.31, 0]));
+      g.add(pan);
+      return { pan, x };
+    });
+    return {
+      tick(t) {
+        const u = t % 7;
+        const a = 0.32 * Math.exp(-u * 0.8) * Math.cos(u * 3.4);
+        beam.rotation.z = a;
+        for (const { pan, x } of pans) pan.position.set(x * Math.cos(a), 0.86 + x * Math.sin(a), 0);
+      },
+    };
+  },
+  /** The model runs: a spinning wheel goes around its post */
+  gyro(g) {
+    g.add(rod(0.26, 0.05, carbon, [0, 0.03, 0]), rod(0.03, 0.74, carbon, [0, 0.4, 0]), mesh(new T.SphereGeometry(0.05, 24, 16), copper, [0, 0.78, 0]));
+    const around = new T.Group();
+    around.position.y = 0.78;
+    const wheel = new T.Group();
+    wheel.position.x = 0.3;
+    wheel.add(ring(0.32, 0.035, alu, [0, 0, 0], [0, Math.PI / 2, 0]), box(0.09, 0.1, 0.12, copper, [0, 0.32, 0]));
+    for (let k = 0; k < 3; k++) wheel.add(rod(0.012, 0.62, steel, [0, 0, 0], [(k / 3) * Math.PI, 0, 0]));
+    around.add(wheel, rod(0.018, 0.44, steel, [0.2, 0, 0], [0, 0, Math.PI / 2]));
+    g.add(around);
+    return {
+      tick(t) {
+        wheel.rotation.x = t * 5;
+        around.rotation.y = -t * 0.5;
+      },
+    };
+  },
+  /** The model on the screen, and what students may change beside it */
+  studio(g) {
+    page(g, 1.02, 0.7, [0.04, 0.72, -0.2], [[0, 0, 1, 0.1, iron], [0.66, 0.1, 0.012, 0.9, iron], [0.72, 0.8, 0.22, 0.12, copper]]);
+    stand(g, 0.04, -0.24, 0.4);
+    const wheel = ring(0.17, 0.022, copper, [-0.17, 0.72, -0.13], [0, 0, 0]);
+    g.add(wheel, rod(0.014, 0.4, iron, [-0.17, 0.55, -0.15]));
+    const knobs = [0, 1, 2].map((k) => {
+      const y = 0.92 - k * 0.12;
+      g.add(box(0.24, 0.016, 0.02, iron, [0.41, y, -0.165]));
+      const m = mesh(new T.SphereGeometry(0.032, 20, 14), copper, [0.4, y, -0.14]);
+      g.add(m);
+      return m;
+    });
+    someone(g, white, -0.4, 0.26, 0.62, Math.PI - 0.5).arm.rotation.x = -1.4;
+    return {
+      tick(t) {
+        knobs.forEach((m, k) => (m.position.x = 0.41 + 0.09 * Math.sin(t * (0.5 + k * 0.23) + k * 2)));
+        wheel.scale.setScalar(1 + 0.25 * Math.sin(t * 0.5));
+      },
+    };
+  },
+  /** A question in plain words, and an answer that comes as a few lines */
+  chat(g) {
+    page(g, 0.66, 0.3, [-0.12, 1, -0.2], [[0.08, 0.22, 0.8, 0.16, iron], [0.08, 0.56, 0.5, 0.16, iron]]);
+    g.add(box(0.7, 0.42, 0.05, copper, [0.12, 0.58, -0.08]));
+    page(g, 0.36, 0.16, [-0.24, 0.24, 0.06], [[0.12, 0.36, 0.76, 0.28, iron]]);
+    stand(g, 0.38, -0.2, 0.9);
+    stand(g, -0.38, -0.24, 0.9);
+    return {
+      dots(t, put) {
+        const u = (t * 0.35) % 1.5;
+        for (let k = 0; k < 4; k++) {
+          const long = (0.52 - k * 0.09) * smooth(u * 4 - k * 0.8);
+          put(-0.16 + long / 2, 0.71 - k * 0.088, -0.045, long, 0.04, 0.03, 2);
+        }
+      },
+    };
+  },
+  /** The class answers first. Then the right one lights up. */
+  question(g) {
+    page(g, 1, 0.7, [0, 0.8, -0.36], [[0.05, 0.1, 0.36, 0.7, iron], [0.48, 0.1, 0.46, 0.1, iron]]);
+    for (const x of [-0.36, 0.36]) stand(g, x, -0.4, 0.5);
+    const bars = [0, 1, 2].map((k) => {
+      const m = box(0.46, 0.1, 0.04, grey, [0.22, 0.9 - k * 0.15, -0.31]);
+      g.add(m);
+      return m;
+    });
+    const all = [0, 1, 2, 3, 4].map((k) => someone(g, k % 2 ? white : steel, -0.42 + k * 0.21, k % 2 ? 0.42 : 0.18, 0.44, Math.PI));
+    return {
+      tick(t) {
+        const u = (t * 0.2) % 1;
+        bars[2].material = u > 0.55 ? copper : grey;
+        all.forEach((p, k) => (p.arm.rotation.x = -2.7 * smooth(u * 9 - 1 - k * 0.5) * (1 - smooth(u * 9 - 5))));
+      },
+    };
+  },
 } satisfies Record<string, Make>;
 
 /** In the order of `architecture` in projects.ts: what it is, and where it stands */
@@ -411,8 +541,13 @@ type Plan = { nodes: readonly Node[]; links: readonly (readonly [from: number, t
 const PLANS: Record<string, Plan> = {
   zyx: {
     nodes: [["devices", -2.1, 0.8], ["app", 0, 1.1], ["knowledge", 2.1, 0.8], ["tutor", 1.15, -1.2], ["class", -1.15, -1.2]],
-    links: [[0, 1], [1, 2], [2, 3], [3, 1], [4, 1], [0, 4]],
-    decisions: [[4, 0], [2, 3]],
+    links: [[0, 1], [1, 2], [2, 3], [3, 1], [4, 1], [1, 4]],
+    decisions: [[4, 1], [2, 3]],
+  },
+  stemblocks: {
+    nodes: [["document", -0.6, 0.35], ["chat", -2.3, -0.75], ["studio", -2.2, 1.2], ["scales", 0.5, -1.35], ["gyro", 1.35, 0.95], ["question", 2.6, -0.45]],
+    links: [[1, 0], [2, 0], [0, 3], [3, 4], [4, 5]],
+    decisions: [[0, 3], [1, 0], [1, 0, 3], [4]],
   },
   tampiloka: {
     nodes: [["templates", -1.75, 0.8], ["path", 0.5, 1.15], ["portal", 1.75, -0.7], ["lock", -0.5, -1.15]],
@@ -420,8 +555,8 @@ const PLANS: Record<string, Plan> = {
     decisions: [[0], [0, 1]],
   },
   pamoka: {
-    nodes: [["site", -1.8, 0.3], ["vote", 0, 0.9], ["form", 1.8, -0.2]],
-    links: [[2, 1], [1, 0]],
+    nodes: [["site", -1.8, 0.3], ["vote", 0, 1.15], ["form", 1.8, -0.2]],
+    links: [[2, 0], [1, 0]],
     decisions: [[0, 1, 2], [0]],
   },
   scara: {
@@ -431,26 +566,26 @@ const PLANS: Record<string, Plan> = {
   },
   "hmm-itb-platform": {
     nodes: [["devices", -2, 0.8], ["app", 0, 0.7], ["lock", -1, -1.2], ["data", 2, 0.8], ["services", 1.1, -1.2]],
-    links: [[0, 1], [2, 1], [1, 3], [1, 4]],
-    decisions: [[0, 1], [0, 2, 3]],
+    links: [[0, 1], [2, 1], [1, 3], [1, 4], [2, 3]],
+    decisions: [[0, 1], [0, 1, 2, 3]],
   },
   "iam-itb": {
-    nodes: [["editor", -1.75, 0.6], ["site", 0.1, -0.7], ["media", 1.8, 0.6]],
+    nodes: [["editor", -1.75, 0.6], ["cms", 0.1, -0.7], ["media", 1.8, 0.6]],
     links: [[0, 1], [0, 2], [2, 1]],
     decisions: [[0]],
   },
   "pemira-platform": {
-    nodes: [["candidates", -1.75, 0.5], ["app", 0, -0.5], ["containers", 1.75, 0.5]],
+    nodes: [["candidates", -1.7, 1], ["app", 0, 0], ["containers", 1.7, -1]],
     links: [[2, 1], [1, 0]],
     decisions: [[0, 1, 2]],
   },
   "mechanical-festival": {
-    nodes: [["site", -1.75, 0.4], ["lock", 0, -0.6], ["form", 1.75, 0.5]],
+    nodes: [["site", -1.75, -0.6], ["lock", 0, 0.9], ["teams", 1.75, -0.5]],
     links: [[0, 1], [1, 2]],
-    decisions: [[0, 2]],
+    decisions: [[0, 1, 2]],
   },
   "iiot-conveyor": {
-    nodes: [["belt", -1.75, 0.5], ["broker", 0, -0.4], ["hmi", 1.75, 0.5]],
+    nodes: [["belt", -1.95, 0.1], ["broker", 0, 0.1], ["hmi", 1.95, 0.1]],
     links: [[0, 1], [1, 2], [2, 1], [1, 0]],
     decisions: [[2]],
   },
@@ -472,6 +607,8 @@ export class System implements Station {
   readonly yaw = -0.32;
   readonly pins: T.Vector3[];
   private readonly plan: Plan;
+  private readonly every: readonly number[];
+  private readonly spot = new T.Vector3();
   private readonly parts: Part[];
   private readonly links: Link[];
   private narrow = false;
@@ -484,6 +621,7 @@ export class System implements Station {
   constructor(slug: string) {
     this.plan = PLANS[slug];
     const { nodes, links } = this.plan;
+    this.every = nodes.map((_, k) => k);
     this.w = Math.max(...nodes.map((n) => Math.abs(n[1]))) + 0.75;
     this.parts = nodes.map(([kind, x, z], k) => {
       const g = new T.Group();
@@ -523,21 +661,22 @@ export class System implements Station {
     if (lit.length === this.parts.length) return v;
     for (const k of lit) v.addScaledVector(this.parts[k].home, 0.6 / lit.length);
     // The words are on the left of a wide screen: do not walk so far that the first parts end up behind them
-    if (!this.narrow && v.x > 0) v.x *= 0.62;
+    if (!this.narrow && v.x > 0) v.x *= 0.5;
     return v.setY(0.62);
   }
   private which(at: number, mode?: string): readonly number[] {
     const { nodes, decisions } = this.plan;
     if (mode === "parts") return [Math.min(at, nodes.length - 1)];
     if (mode === "decisions" && decisions[at]) return decisions[at];
-    return nodes.map((_, k) => k);
+    return this.every;
   }
 
   tick(f: Frame) {
     const { mode } = f.data;
     const story = mode === "story";
     this.lit = this.which(f.at, mode);
-    this.whole = this.lit.length === this.parts.length;
+    // A decision about all parts still lights them, so it does not look like the end
+    this.whole = mode !== "decisions" && this.lit.length === this.parts.length;
     const go = f.reduced ? 1 : damp(3.2, f.dt);
     this.apart += ((story && f.at === 0 ? 1 : 0) - this.apart) * go;
     this.joined += ((story && f.at === 0 ? 0 : 1) - this.joined) * go;
@@ -558,7 +697,7 @@ export class System implements Station {
       // Names of the front row lie before the part, so they never cover what stands behind it
       const front = p.home.z > 0;
       this.pins[k].copy(p.g.position);
-      this.pins[k].y += front ? (this.narrow ? -0.6 : -0.3) : 1.3 + p.on * 0.12;
+      this.pins[k].y += front ? (this.narrow ? -0.6 : -0.3) : 1.45 + p.on * 0.12;
       if (front) this.pins[k].z += 1.02 + p.on * 0.12;
     });
     for (const l of this.links) {
@@ -578,7 +717,7 @@ export class System implements Station {
   beads(b: Beads, f: Frame) {
     let i = 0;
     const t = f.reduced ? 1.7 : f.t;
-    const v = new T.Vector3();
+    const v = this.spot;
     for (const p of this.parts) {
       const s = p.g.scale.x;
       p.alive.dots?.(t, (x, y, z, sx, sy, sz, tone = 0, round = 0) => {

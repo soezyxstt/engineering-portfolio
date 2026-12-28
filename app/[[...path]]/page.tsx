@@ -291,6 +291,7 @@ type View = { i: number; c: C; home: string };
 // The colour of the ground around each project
 const TINTS: Record<string, string> = {
   zyx: "#d9e2f4",
+  stemblocks: "#e4def0",
   tampiloka: "#cfe6d3",
   pamoka: "#ecd9b8",
   scara: "#f0c9b4",
@@ -403,7 +404,14 @@ const Arm = ({ c }: { c: C }) => (
   <ArmControls label={c.model} guide={c.draw} erase={c.erase} collapse={c.collapse} expand={c.expand} />
 );
 
-const labels = (slug: string, c: C) => (slug === "tampiloka" ? <TemplateName names={c.templates} /> : slug === "scara" ? <Tags count={1} /> : null);
+// The models that take turns in the StemBlocks scene
+const MODELS: Record<string, readonly [en: string, id: string]> = {
+  gyroscope: ["Gyroscope", "Giroskop"],
+  carts: ["Coupled carts", "Kereta berpegas"],
+  gears: ["Planetary gears", "Roda gigi planet"],
+};
+
+const labels = (slug: string, c: C) => (slug === "tampiloka" ? <TemplateName names={c.templates} /> : slug === "scara" ? <Tags count={1} /> : slug === "stemblocks" ? <Tags count={1} words={MODELS} /> : null);
 
 const Loop = ({ c }: { c: C }) => (
   <>
@@ -821,7 +829,7 @@ function Detail({ p, i, c, home }: View & { p: Project }) {
         <p className="tags">{p.stack.join(", ")}</p>
       </Stop>
 
-      <Stop id="next" chapter={c.next} at={next.slug} tint={TINTS[next.slug]} len={130} className="project" outside={<Still src={next.image} />}>
+      <Stop id="next" chapter={c.next} at={next.slug} tint={TINTS[next.slug]} len={80} className="project" outside={<Still src={next.image} />}>
         <p>{c.next}</p>
         <h2>
           <a data-open href={href(home, next)}>

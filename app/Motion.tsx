@@ -110,10 +110,10 @@ export default function Motion() {
       if (y >= max - 2) current = els.at(-1)?.id ?? current;
       // In the world a chapter begins when the visitor walks there, not when the page passes it
       const { gl, stand } = document.documentElement.dataset;
-      if (gl === "on" && stand && document.getElementById(current)?.matches("[data-stop]")) current = stand;
+      if (gl === "on" && stand && els.some((el) => el.id === stand) && document.getElementById(current)?.matches("[data-stop]")) current = stand;
       if (current !== shown) setActive((shown = current));
       // How much of the chapter is left before the next one
-      const k = els.findIndex((el) => el.id === current);
+      const k = Math.max(0, els.findIndex((el) => el.id === current));
       const end = tops[k + 1] ?? max;
       const done = Math.min(1, Math.max(0, (y - tops[k]) / Math.max(1, end - tops[k])));
       rail.current?.style.setProperty("--done", done.toFixed(3));

@@ -309,10 +309,10 @@ export function mountWorld(host: HTMLDivElement, info: Info): World {
       v.first = keys.length;
       names.forEach((name, k) => {
         // Between two steps of one section half of the road is for walking
-        const w = names.length > 1 ? len * (names[k] === names[k + 1] ? 0.2 : 0.3) : 0;
+        const road = (j: number) => len * (names[j] === names[j + 1] ? 0.2 : 0.3);
         keys.push({
           sec: v, step: k, name, view: (views[k] ?? views.at(-1) ?? "").trim(),
-          a: top + k * len + (k ? w : 0), b: top + (k + 1) * len - (k < names.length - 1 ? w : 0),
+          a: top + k * len + (k ? road(k - 1) : 0), b: top + (k + 1) * len - (k < names.length - 1 ? road(k) : 0),
         });
       });
       v.last = keys.length - 1;
@@ -559,7 +559,7 @@ export function mountWorld(host: HTMLDivElement, info: Info): World {
   let lineAt: Float32Array | null = null;
   const drawLine = () => {
     const pts = [new T.Vector3(-2.5, 0, 0.9), new T.Vector3(-4.6, 0, 1.3), new T.Vector3(-7.4, 0, -0.6), new T.Vector3(-7.6, 0, -6)];
-    const stops: [number, number][] = [[-0.2, -13.6], [0.4, -22], [-1.4, -27.2], [-1.2, -36], [1.2, -41.6], [0.8, -50], [-1, -55.6], [-0.6, -64], [-2.8, -70.6], [2, -72.6], [9, -72.6], [16, -72.6], [23, -72.6], [30, -71.4], [36, -72.6]];
+    const stops: [number, number][] = [[-0.2, -13.6], [0.4, -22], [-1.4, -27.2], [-1.2, -36], [1.2, -41.6], [0.8, -50], [-1, -55.6], [-0.6, -64], [1.2, -69.6], [0.8, -78], [2, -86.6], [9, -86.6], [16, -86.6], [23, -86.6], [30, -85.4], [36, -86.6]];
     for (const [x, z] of stops) pts.push(new T.Vector3(x, 0, z));
     const curve = new T.CatmullRomCurve3(pts, false, "centripetal");
     const n = 900;
@@ -982,7 +982,7 @@ export function mountWorld(host: HTMLDivElement, info: Info): World {
         veilIn.side.value = narrow || door ? 2 : right_ ? 1 : 0;
         if (narrow) veilIn.edge.value.set(door ? 0.26 : 0.49, (door ? 0.26 : 0.49) + 34 / H);
         else if (door) veilIn.edge.value.set(0.165, 0.215);
-        else veilIn.edge.value.set((o.wide * 0.72) / W, o.wide / W);
+        else veilIn.edge.value.set((o.wide * 0.84) / W, (o.wide * 1.04) / W);
       }
       o.on = on;
       if (on > 0 || o.wrote.pins.length) o.pins.forEach((pin, n) => {
@@ -998,7 +998,7 @@ export function mountWorld(host: HTMLDivElement, info: Info): World {
       });
       if (!on) o.wrote.pins.length = 0;
     }
-    veilIn.on.value = words * (narrow ? 1 : 0.92);
+    veilIn.on.value = words * (narrow ? 1 : 0.97);
     // The same behind the menu, where something tall stands
     const { sky } = veilIn;
     sky.value.z = flood.visible ? 0 : sky.value.z + ((built.get(now_)?.st.rises ? 0.96 : 0) - sky.value.z) * damp(6, dt);
@@ -1327,7 +1327,12 @@ export function mountWorld(host: HTMLDivElement, info: Info): World {
       window.removeEventListener("pointercancel", onUp);
       document.removeEventListener("pointerleave", onLeave);
       document.removeEventListener("focusin", onFocus);
-      built.forEach((b) => b.st.group.traverse((o) => (o as T.Mesh).geometry?.dispose()));
+      built.forEach((b) => b.st.group.traverse((o) => {
+        const m = o as T.Mesh;
+        m.geometry?.dispose();
+        // The graphics card builds a shared material again when another world needs it
+        for (const mat of [m.material ?? []].flat()) mat.dispose();
+      }));
       field.dispose();
       env.dispose();
       renderer.dispose();

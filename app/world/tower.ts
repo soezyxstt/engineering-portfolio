@@ -91,6 +91,7 @@ export class Tower implements Station {
   private readonly loose = new Float32Array(N);
   private built = FIRST;
   private clock = 0;
+  private still = false;
   private readonly spot = new T.Vector3();
 
   constructor(private readonly text: string) {
@@ -158,11 +159,10 @@ export class Tower implements Station {
     const narrow = aspect < 1;
     if (narrow === this.narrow) return;
     this.narrow = narrow;
-    if (this.words) this.group.remove(this.words.group);
     const z = 2.3;
-    this.words = new Words([{ text: this.text, size: this.text.length > 12 ? 0.52 : 0.62, y: 0.1, z }], true);
+    this.words ??= new Words([{ text: this.text, size: this.text.length > 12 ? 0.52 : 0.62, y: 0.1, z }], true);
     this.group.add(this.words.group);
-    const half = this.words.width / 2 + 0.1;
+    const half = this.words.width / 2 + (narrow ? 0.3 : 0.1);
     this.far.position.x = narrow ? 1 : 3.4;
     // The tower is left out on purpose: it does not fit
     const top = narrow ? 4 : 5.2;
@@ -170,7 +170,7 @@ export class Tower implements Station {
   }
   press(ray: T.Ray) {
     if (this.words?.touch(ray, true)) return true;
-    return this.push(ray, 3.4, 2.2);
+    return !this.still && this.push(ray, 3.4, 2.2);
   }
   /** Pieces near the pointer come loose, and find their place again. */
   private push(ray: T.Ray, reach: number, much: number) {
@@ -190,6 +190,7 @@ export class Tower implements Station {
   tick(f: Frame) {
     const { words } = this;
     this.kit.pose(f.p);
+    this.still = f.reduced;
     if (f.ray && f.moved) {
       words?.touch(f.ray, false);
       if (!f.reduced) this.push(f.ray, 2.2, 1.1);

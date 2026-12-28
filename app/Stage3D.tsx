@@ -129,11 +129,16 @@ function Loader({ label }: { label: string }) {
     let told = 1;
     let raf = 0;
     const steer = () => {
+      // The page went on without the world
+      if (document.documentElement.dataset.gl !== "boot") return;
       const goal = engine?.done ?? 0;
       const at = parts.length ? Number(parts[0].currentTime ?? whole) / whole : 1;
-      if (goal >= 1 && at >= 1) return engine?.open();
-      // Shares of the circle per second. It never stands still, and never closes too early.
-      const speed = goal >= 1 ? Math.max(0.55, (1 - at) / 0.6) : clamp((Math.min(goal + 0.08, 0.97) - at) / 1.1, 0.015, 0.34);
+      if (goal >= 1 && at >= 1) {
+        el.setAttribute("aria-valuenow", "100");
+        return engine?.open();
+      }
+      // Shares of the circle per second. It slows down before the end, and never closes too early.
+      const speed = goal >= 1 ? Math.max(0.55, (1 - at) / 0.6) : clamp((Math.min(goal + 0.08, 0.97) - at) / 1.1, at > 0.96 ? 0.0004 : 0.015, 0.34);
       rate += ((speed * whole) / 1000 - rate) * 0.07;
       if (Math.abs(rate / told - 1) > 0.1) {
         told = rate;

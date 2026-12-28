@@ -2122,13 +2122,17 @@ footer :focus-visible {
     column-gap: 36px;
     width: 100vw;
     margin-inline: calc(var(--gutter) * -1);
-    padding-inline: var(--gutter);
+    padding-inline: var(--gutter) calc(var(--gutter) + 26px);
     overflow-x: auto;
     scrollbar-width: none;
   }
   [data-gl] .walk:not(.story, .captions) .name {
     grid-row: 1;
+    max-width: calc(100vw - var(--gutter) * 2 - 22px);
     padding-block: 0.3em;
+    /* The longest titles still fit beside their dot */
+    letter-spacing: -0.02em;
+    font-size: clamp(14px, 3.9vw, 16px);
     white-space: nowrap;
   }
   [data-gl] .walk .more {

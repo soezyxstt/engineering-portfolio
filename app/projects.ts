@@ -131,6 +131,134 @@ export const projects: readonly Project[] = [
     repo: "https://github.com/soezyxstt/zyx-academy-showcase",
   },
   {
+    slug: "stemblocks",
+    name: "StemBlocks",
+    year: "2026–now",
+    tier: "featured",
+    category: ["Open Source Physics Simulations", "Simulasi Fisika Open Source"],
+    summary: [
+      "Interactive physics models that teachers and students can build by hand or with their own AI assistant, then change and discuss in class.",
+      "Model fisika interaktif yang bisa dibuat pengajar maupun pelajar, sendiri atau dengan asisten AI, lalu diubah dan dibahas di kelas.",
+    ],
+    role: ["Creator and lead developer", "Penggagas dan pengembang utama"],
+    detail: [
+      "A gyroscope or a heat exchanger is hard to show on a whiteboard. StemBlocks turns it into a 3D model that runs from its own equations in the browser. Making one takes no CAD or programming skills: describe it to an AI assistant, or start from one of 111 finished models and change it in the Studio.",
+      "Giroskop atau penukar panas sulit digambarkan di papan tulis. StemBlocks mengubahnya menjadi model 3D di browser yang digerakkan langsung oleh persamaannya. Membuatnya tidak perlu keahlian CAD atau pemrograman: jelaskan ke asisten AI, atau pilih dari 111 model siap pakai lalu ubah di Studio.",
+    ],
+    challenge: [
+      "A good simulation usually needs someone who knows the physics, 3D modeling, and programming. Most teachers do not have that person, or the time.",
+      "Simulasi yang baik biasanya butuh orang yang paham fisika, pemodelan 3D, dan pemrograman sekaligus. Kebanyakan pengajar tidak punya tenaga seperti itu, apalagi waktunya.",
+    ],
+    response: [
+      "Every model is one JSON document with its equations, parts, and explanation. People edit it in the Studio, AI assistants edit it through tools, and a checker tests its units and the laws it names before it reaches a class.",
+      "Setiap model berupa satu dokumen JSON berisi persamaan, komponen, dan penjelasannya. Pengajar menyuntingnya di Studio, asisten AI lewat tool, lalu pemeriksa otomatis menguji satuan dan hukum yang tertulis di dalamnya sebelum dipakai di kelas.",
+    ],
+    outcome: [
+      "Version 0.1 is public under the MIT license, with 111 models from mechanics to medicine, a Studio in the browser, and a desktop app in beta for Windows, macOS, and Linux.",
+      "Versi 0.1 sudah dirilis terbuka dengan lisensi MIT, berisi 111 model dari mekanika sampai kedokteran, Studio di browser, dan aplikasi desktop versi beta untuk Windows, macOS, dan Linux.",
+    ],
+    highlights: [
+      ["111 models that can be changed", "111 model yang bisa diubah"],
+      ["First AI draft in about a minute, the full model in one to five", "Draf awal dari AI muncul sekitar semenit, model utuhnya 1–5 menit"],
+      ["Desktop app uses an AI subscription people already have", "Aplikasi desktop memakai langganan AI yang sudah ada"],
+      ["Teaching mode with questions, pen, and pointer", "Mode mengajar dengan pertanyaan, pena, dan penunjuk"],
+    ],
+    architecture: [
+      {
+        label: ["Document", "Dokumen"],
+        detail: [
+          "One JSON file holds the equations, the parts, the steps of the explanation, and the laws that must stay true.",
+          "Satu berkas JSON menyimpan persamaan, bagian model, langkah penjelasan, dan hukum yang harus selalu berlaku.",
+        ],
+      },
+      {
+        label: ["AI assistant", "Asisten AI"],
+        detail: [
+          "Claude Code, Codex, Antigravity, or OpenCode writes and edits models with the user's own account. No API key is needed in the desktop app.",
+          "Claude Code, Codex, Antigravity, atau OpenCode membuat dan mengubah model dengan akun pengguna sendiri. Di aplikasi desktop, API key tidak diperlukan.",
+        ],
+      },
+      {
+        label: ["Studio", "Studio"],
+        detail: [
+          "Teachers edit values, names, colors, and steps without code, and choose what students may adjust.",
+          "Pengajar mengubah nilai, nama, warna, dan langkah tanpa menyentuh kode, serta memilih apa yang boleh diatur pelajar.",
+        ],
+      },
+      {
+        label: ["Checker", "Pemeriksa otomatis"],
+        detail: [
+          "Catches unknown names, mismatched units, and overlapping labels, then tests the laws in the document across many settings.",
+          "Menemukan nama yang tidak dikenal, satuan yang tidak cocok, dan label bertumpuk, lalu menguji hukum di dalam dokumen pada berbagai nilai.",
+        ],
+      },
+      {
+        label: ["Engine", "Mesin simulasi"],
+        detail: [
+          "Solves the equations in the browser and draws the result with WebGL2, or as an SVG when WebGL2 is missing.",
+          "Menyelesaikan persamaan di browser dan menggambar hasilnya dengan WebGL2, atau SVG jika WebGL2 tidak tersedia.",
+        ],
+      },
+      {
+        label: ["Classroom", "Kelas"],
+        detail: [
+          "Fills the screen with the model and large text. The class predicts first, and the answer stays hidden until the teacher shows it.",
+          "Menampilkan model layar penuh dengan teks besar. Peserta memprediksi dulu, dan jawabannya baru muncul saat pengajar membukanya.",
+        ],
+      },
+    ],
+    decisions: [
+      {
+        title: ["Make a model data, not code", "Jadikan model sebagai data, bukan kode"],
+        detail: [
+          "A document cannot run scripts, so it can be shared, checked, and edited by people and AI in the same way.",
+          "Dokumen tidak bisa menjalankan skrip, sehingga bisa dibagikan, diperiksa, dan diubah dengan cara yang sama oleh pengguna maupun AI.",
+        ],
+      },
+      {
+        title: ["Let people bring their own AI", "Pakai AI milik pengguna"],
+        detail: [
+          "The desktop app starts the assistant that the user has already signed in to. It never reads the password or token.",
+          "Aplikasi desktop menjalankan asisten yang sudah terhubung ke akun pengguna, tanpa membaca kata sandi atau tokennya.",
+        ],
+      },
+      {
+        title: ["Send only what changes", "Kirim yang berubah saja"],
+        detail: [
+          "An agent reads parts of a document and sends an edit of a few lines. All errors come back at once, so it needs fewer steps and tokens.",
+          "Agen AI membaca bagian yang diperlukan lalu mengirim perubahan beberapa baris. Semua kesalahan dilaporkan sekaligus, sehingga langkah dan token lebih hemat.",
+        ],
+      },
+      {
+        title: ["Draw only when needed", "Render hanya saat perlu"],
+        detail: [
+          "An off-screen model pauses, and a still one is not redrawn. A slower device lowers the resolution before losing smooth motion.",
+          "Model di luar layar dijeda, dan yang diam tidak dirender ulang. Di perangkat yang lebih lambat, ketajaman diturunkan lebih dulu agar gerakannya tetap mulus.",
+        ],
+      },
+    ],
+    stack: ["React 19", "TypeScript", "UI SDK", "WebGL2", "MCP", "Tauri"],
+    image: "/work/stemblocks/home.webp",
+    gallery: [
+      {
+        src: "/work/stemblocks/studio.webp",
+        caption: [
+          "The Studio with a gyroscope: what students can change, the steps of the explanation, and a live chart.",
+          "Studio dengan model giroskop: nilai yang bisa diatur pelajar, langkah penjelasan, dan grafik yang ikut bergerak.",
+        ],
+      },
+      {
+        src: "/work/stemblocks/teach.webp",
+        caption: [
+          "Teaching mode asks the class to predict before the wheel moves.",
+          "Mode mengajar meminta peserta memprediksi gerakannya sebelum roda bergerak.",
+        ],
+      },
+    ],
+    url: "https://stemblocks.org",
+    repo: "https://github.com/STEM-Blocks/stemblocks",
+  },
+  {
     slug: "tampiloka",
     name: "Tampiloka",
     year: "2026",

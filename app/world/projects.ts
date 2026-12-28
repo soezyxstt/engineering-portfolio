@@ -12,7 +12,7 @@ import type { Frame, Station } from "./station";
 const SCREEN_W = 3.5;
 const SCREEN_H = SCREEN_W / 1.6;
 
-abstract class Bench implements Station {
+export abstract class Bench implements Station {
   readonly group: T.Group;
   readonly w: number;
   readonly h: number;
