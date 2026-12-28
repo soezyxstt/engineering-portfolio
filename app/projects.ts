@@ -154,11 +154,11 @@ export const projects: readonly Project[] = [
       "Setiap model berupa satu dokumen JSON berisi persamaan, komponen, dan penjelasannya. Pengajar menyuntingnya di Studio, asisten AI lewat tool, lalu pemeriksa otomatis menguji satuan dan hukum yang tertulis di dalamnya sebelum dipakai di kelas.",
     ],
     outcome: [
-      "Version 0.1 is public under the MIT license, with 111 models from mechanics to medicine, a Studio in the browser, and a desktop app in beta for Windows, macOS, and Linux.",
-      "Versi 0.1 sudah dirilis terbuka dengan lisensi MIT, berisi 111 model dari mekanika sampai kedokteran, Studio di browser, dan aplikasi desktop versi beta untuk Windows, macOS, dan Linux.",
+      "Version 0.1 is public under the MIT license, with 111 models in English and Indonesian and a Studio in the browser. Apps for Windows, macOS, Linux, and Android are in beta.",
+      "Versi 0.1 sudah dirilis terbuka dengan lisensi MIT, berisi 111 model dalam bahasa Indonesia dan Inggris serta Studio di browser. Aplikasi Windows, macOS, Linux, dan Android masih versi beta.",
     ],
     highlights: [
-      ["111 models that can be changed", "111 model yang bisa diubah"],
+      ["111 models to change, in English and Indonesian", "111 model dwibahasa yang bisa diubah"],
       ["First AI draft in about a minute, the full model in one to five", "Draf awal dari AI muncul sekitar semenit, model utuhnya 1–5 menit"],
       ["Desktop app uses an AI subscription people already have", "Aplikasi desktop memakai langganan AI yang sudah ada"],
       ["Teaching mode with questions, pen, and pointer", "Mode mengajar dengan pertanyaan, pena, dan penunjuk"],
@@ -240,6 +240,13 @@ export const projects: readonly Project[] = [
     stack: ["React 19", "TypeScript", "UI SDK", "WebGL2", "MCP", "Tauri"],
     image: "/work/stemblocks/home.webp",
     gallery: [
+      {
+        src: "/work/stemblocks/teachers.webp",
+        caption: [
+          "Students, teachers, and developers each get their own front page. The one for teachers opens with a question for the class.",
+          "Pelajar, pengajar, dan developer punya halaman depan masing-masing. Halaman pengajar dibuka dengan pertanyaan untuk kelas.",
+        ],
+      },
       {
         src: "/work/stemblocks/studio.webp",
         caption: [
