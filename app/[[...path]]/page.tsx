@@ -303,9 +303,10 @@ function Stop({
   at,
   view,
   side = "left",
-  len = 130,
+  len = 74,
   tint,
   spin,
+  mode,
   className = "",
   outside,
   children,
@@ -316,10 +317,12 @@ function Stop({
   at: string;
   view?: string;
   side?: "left" | "right" | "full";
-  /** Length of the stretch in percent of the screen height */
+  /** Length of the stretch in percent of the screen height: about one flick of the wheel per scene */
   len?: number;
   tint?: string;
   spin?: boolean;
+  /** What the scene tells here, see app/world/system.ts */
+  mode?: string;
   className?: string;
   /** Labels on the scene and pictures for browsers without WebGL */
   outside?: ReactNode;
@@ -335,6 +338,7 @@ function Stop({
       data-side={side}
       data-tint={tint}
       data-spin={spin ? "true" : undefined}
+      data-mode={mode}
       style={{ "--len": len, "--tint": tint } as CSSProperties}
     >
       <div className="panel">
@@ -421,7 +425,7 @@ function Home({ i, c, home }: View) {
         chapter="Adi Haditya Nursyam"
         at="hero"
         side="full"
-        len={130}
+        len={74}
         className="hero"
         outside={<Still src="/arm.webp" eager />}
       >
@@ -461,7 +465,7 @@ function Home({ i, c, home }: View) {
           at={p.slug}
           side={k % 2 ? "right" : "left"}
           tint={TINTS[p.slug]}
-          len={138}
+          len={78}
           className="project"
           outside={
             <>
@@ -502,7 +506,7 @@ function Home({ i, c, home }: View) {
         </a>
       </Stop>
 
-      <Stop id="about" chapter={ui.about[i]} at="about" len={130} side="right" outside={<Loop c={c} />}>
+      <Stop id="about" chapter={ui.about[i]} at="about" len={74} side="right" outside={<Loop c={c} />}>
         <h2>{ui.about[i]}</h2>
         <div className="bio">
           {about.bio.map((b) => (
@@ -515,7 +519,7 @@ function Home({ i, c, home }: View) {
         </a>
       </Stop>
 
-      <Stop id="teaching" chapter={c.teaching} at="count" len={130} outside={<Students c={c} />}>
+      <Stop id="teaching" chapter={c.teaching} at="count" len={74} outside={<Students c={c} />}>
         <h2>{c.teaching}</h2>
         <Taught c={c} />
         <a className="primary" href={home + "teaching/"}>
@@ -529,13 +533,13 @@ function Home({ i, c, home }: View) {
         <Lab i={i} more={c.moreCourses} topics={c.topics} />
       </Stop>
 
-      <Stop id="testimonials" chapter={c.testimonialsTitle} at="street" len={150} side="right">
+      <Stop id="testimonials" chapter={c.testimonialsTitle} at="street" len={80} side="right">
         <h2>{c.testimonialsTitle}</h2>
         <Testimonials />
       </Stop>
 
       {posts.length > 0 && (
-        <Stop id="blog" chapter={c.blog} at="blog" len={140} outside={<Tags count={2} i={i} />}>
+        <Stop id="blog" chapter={c.blog} at="blog" len={78} outside={<Tags count={2} i={i} />}>
           <h2>{c.blog}</h2>
           <PostRows posts={posts} lang={LANGS[i]} c={c} />
           <a className="primary quiet" href={home + "blog/"}>
@@ -567,7 +571,7 @@ const Taught = ({ c }: { c: C }) => (
 function AboutPage({ i, c, home }: View) {
   return (
     <>
-      <Stop id="profile" chapter={ui.about[i]} at="about" len={150} outside={<Loop c={c} />}>
+      <Stop id="profile" chapter={ui.about[i]} at="about" len={80} outside={<Loop c={c} />}>
         <Back href={home} label={c.backHome} />
         <h1>{ui.about[i]}</h1>
         <div className="bio">
@@ -576,7 +580,7 @@ function AboutPage({ i, c, home }: View) {
           ))}
         </div>
       </Stop>
-      <Stop id="skills" chapter={ui.skills[i]} at="about" view="0.75 0.12 1.05" len={150}>
+      <Stop id="skills" chapter={ui.skills[i]} at="about" view="0.75 0.12 1.05" len={80}>
         <h2>{ui.skills[i]}</h2>
         <div className="skills">
           {about.skills.map((k) => (
@@ -608,12 +612,12 @@ function AboutPage({ i, c, home }: View) {
 function TeachingPage({ i, c, home }: View) {
   return (
     <>
-      <Stop id="overview" chapter={c.teaching} at="count" len={130} outside={<Students c={c} />}>
+      <Stop id="overview" chapter={c.teaching} at="count" len={74} outside={<Students c={c} />}>
         <Back href={home} label={c.backHome} />
         <h1>{c.teaching}</h1>
         <p className="sum">{c.teachingIntro}</p>
       </Stop>
-      <Stop id="classes" chapter={c.teachingHighlights} at="count" view="0.6 0.25 1.05" len={130}>
+      <Stop id="classes" chapter={c.teachingHighlights} at="count" view="0.6 0.25 1.05" len={74}>
         <h2>{c.teachingHighlights}</h2>
         <Facts items={teaching.facts} i={i} />
       </Stop>
@@ -621,7 +625,7 @@ function TeachingPage({ i, c, home }: View) {
         <h2>{c.courses}</h2>
         <Lab i={i} more={c.moreCourses} topics={c.topics} />
       </Stop>
-      <Stop id="testimonials" chapter={c.testimonialsTitle} at="street" len={150} side="right">
+      <Stop id="testimonials" chapter={c.testimonialsTitle} at="street" len={80} side="right">
         <h2>{c.testimonialsTitle}</h2>
         <Testimonials />
       </Stop>
@@ -632,7 +636,7 @@ function TeachingPage({ i, c, home }: View) {
 function Index({ i, c, home }: View) {
   return (
     <>
-      <Stop id="all" chapter={c.all} at="table" len={120} spin>
+      <Stop id="all" chapter={c.all} at="table" len={74} spin>
         <Back href={home} label={c.backHome} />
         <h1>{c.all}</h1>
         <p className="sum">{c.allIntro}</p>
@@ -649,7 +653,7 @@ function Index({ i, c, home }: View) {
           }))}
         />
       </Stop>
-      <Stop id="builds" chapter={c.builds} at="table" view="0 0.5 0.95" len={130} spin>
+      <Stop id="builds" chapter={c.builds} at="table" view="0 0.5 0.95" len={74} spin>
         <h2>{c.builds}</h2>
         <ul className="builds">
           {builds.map((p) => (
@@ -669,6 +673,13 @@ function Index({ i, c, home }: View) {
 
 const repeat = (n: number, s: string) => Array.from({ length: n }, () => s).join(" ");
 
+// The numbers on the bars of the results scene, from the tests in projects.ts
+const RESULTS: Record<string, readonly [en: string, id: string]> = {
+  td: ["Tracking error\n−38.7%", "Galat pelacakan\n−38,7%"],
+  trapezoid: ["End-effector RMSE\n−50.4%", "RMSE ujung lengan\n−50,4%"],
+  gravity: ["Uphill error, mm\n97.77 to 8.45", "Galat tanjakan, mm\n97,77 ke 8,45"],
+  inertia: ["Contour error\n+95.7%", "Galat kontur\n+95,7%"],
+};
 function Detail({ p, i, c, home }: View & { p: Project }) {
   const next = documented[(documented.indexOf(p) + 1) % documented.length];
   const tint = TINTS[p.slug];
@@ -679,10 +690,11 @@ function Detail({ p, i, c, home }: View & { p: Project }) {
       [c.outcome, p.outcome],
     ] as const
   ).flatMap(([title, v]) => (v ? [{ title, body: v[i] }] : []));
-  // The camera walks around the same machine while the story goes on
-  const around = ["0.42 0 1.06", "-0.62 0.1 1.04", "0.1 0.32 1", "-0.35 -0.08 1.1", "0.62 0.16 1"];
-  const views = (n: number, from = 0) => Array.from({ length: n }, (_, k) => around[(k + from) % around.length]).join("|");
   const scara = p.slug === "scara";
+  // The screenshot stands at the entrance. After it, the map of the system tells the rest.
+  const map = "system:" + p.slug;
+  const names = <Tags count={p.architecture?.length ?? 0} words={Object.fromEntries((p.architecture ?? []).map((a, k) => [String(k), a.label]))} i={i} />;
+
   return (
     <article>
       <Stop
@@ -690,7 +702,7 @@ function Detail({ p, i, c, home }: View & { p: Project }) {
         chapter={p.name}
         at={scara ? "arm" : p.slug}
         tint={tint}
-        len={150}
+        len={80}
         outside={
           <>
             {labels(p.slug, c)}
@@ -736,7 +748,7 @@ function Detail({ p, i, c, home }: View & { p: Project }) {
       </Stop>
 
       {p.detail && (
-        <Stop id="overview" chapter={c.overview} at={p.slug} view="screen" tint={tint} len={120} side="right">
+        <Stop id="overview" chapter={c.overview} at={p.slug} view="screen" tint={tint} len={74} side="right">
           <p className="lede">{p.detail[i]}</p>
           {p.url && (
             <a className="primary" data-open href={p.url} target="_blank" rel="noopener">
@@ -748,7 +760,7 @@ function Detail({ p, i, c, home }: View & { p: Project }) {
       )}
 
       {story.length > 0 && (
-        <Stop id="story" chapter={c.story} at={repeat(story.length, p.slug)} view={views(story.length)} tint={tint} len={story.length * 60 + 40} outside={labels(p.slug, c)}>
+        <Stop id="story" chapter={c.story} at={scara ? repeat(2, map) + " scara" : repeat(story.length, map)} mode="story" view={scara ? "0 0 0.9|0 0 1|0.42 0 1.06" : "0 0 0.9|0 0 1|0.3 0.06 1"} tint={tint} len={story.length * 60 + 40} outside={names}>
           <Walk items={story} className="story" />
           {scara && <Compensation label={c.compensation} />}
         </Stop>
@@ -758,8 +770,10 @@ function Detail({ p, i, c, home }: View & { p: Project }) {
         <Stop
           id="architecture"
           chapter={c.architecture}
-          at={repeat(p.architecture.length, "layers:" + p.slug)}
-          view="0 0 1|0.12 0.02 1.03|0.2 0.04 1.05"
+          at={repeat(p.architecture.length, map)}
+          mode="parts"
+          view="0.1 -0.04 1.2|0 -0.04 1.2|0.08 -0.04 1.2|0 -0.04 1.2|0.05 -0.04 1.2"
+          outside={names}
           tint={tint}
           len={p.architecture.length * 48 + 50}
         >
@@ -786,13 +800,13 @@ function Detail({ p, i, c, home }: View & { p: Project }) {
       )}
 
       {p.decisions && (
-        <Stop id="decisions" chapter={c.decisions} at={repeat(p.decisions.length, p.slug)} view={views(p.decisions.length, 2)} tint={tint} len={p.decisions.length * 50 + 40}>
+        <Stop id="decisions" chapter={c.decisions} at={scara ? repeat(3, map) + " results:scara" : repeat(p.decisions.length, map)} mode="decisions" view={scara ? "0.2 0 1.2|0 0.04 1.1|0.3 0 1.2|0 0 1" : "0.2 0 1.15|-0.1 0.02 1.15"} tint={tint} len={p.decisions.length * 50 + 40} outside={scara ? <Tags count={5} words={{ ...Object.fromEntries(p.architecture!.map((a, k) => [String(k), a.label])), ...RESULTS }} i={i} /> : names}>
           <h2>{c.decisions}</h2>
           <Walk items={p.decisions.map((d) => ({ title: d.title[i], body: d.detail[i] }))} />
         </Stop>
       )}
 
-      <Stop id="stack" chapter={c.stack} at={p.slug} view="-0.5 0.5 0.95" tint={tint} len={120}>
+      <Stop id="stack" chapter={c.stack} at={map} mode="all" view="0.75 0.22 1" tint={tint} len={80} outside={names}>
         {p.highlights && (
           <>
             <h2>{c.highlights}</h2>

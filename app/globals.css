@@ -393,6 +393,9 @@ article {
   letter-spacing: -0.025em;
 }
 [data-gl] .pin.tag {
+  text-align: center;
+  line-height: 1.25;
+  white-space: pre;
   font-variant-numeric: tabular-nums;
 }
 .tags3d {
@@ -420,11 +423,65 @@ article {
   opacity: 0;
   visibility: hidden;
 }
-.loader svg {
-  width: min(46vw, 38vh, 330px);
-  overflow: visible;
+/* Without an animation everything stands where it ends: the circle is closed */
+.loader .dial {
+  --d: round(min(46vw, 38vh, 330px), 2px);
+  position: relative;
+  width: var(--d);
+  height: var(--d);
 }
-.loader :is(path, .arc) {
+.loader svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--d);
+  height: var(--d);
+}
+.loader .side {
+  position: absolute;
+  inset: 0 0 0 50%;
+  overflow: hidden;
+}
+.loader .side.right svg {
+  left: calc(var(--d) / -2);
+}
+.loader .side.left {
+  inset: 0 50% 0 0;
+}
+/* Progress is information, so it is shown with reduced motion as well */
+[data-gl="boot"] .loader .turn {
+  animation: loader-turn 12s linear both !important;
+}
+[data-gl="boot"] .loader .late {
+  animation: loader-late 12s linear both !important;
+}
+[data-gl="boot"] .loader .percent div {
+  animation: loader-count 12s steps(100) both !important;
+}
+@keyframes loader-turn {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes loader-late {
+  0%,
+  50% {
+    opacity: 0;
+  }
+  50.01%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes loader-count {
+  from {
+    transform: translateY(0);
+  }
+}
+.loader path {
   fill: none;
   stroke-linecap: round;
 }
@@ -435,6 +492,7 @@ article {
 .loader .arc {
   stroke: var(--copper);
   stroke-width: 3.4;
+  stroke-linecap: butt;
 }
 .loader .upper {
   stroke: #32332f;
@@ -455,7 +513,15 @@ article {
 .loader .tip {
   fill: var(--copper);
 }
-.loader output {
+.loader .percent {
+  height: 36px;
+  overflow: hidden;
+}
+.loader .percent div {
+  transform: translateY(calc(-100% + 36px));
+  text-align: center;
+  white-space: pre;
+  line-height: 36px;
   font-size: 30px;
   font-weight: 640;
   letter-spacing: -0.03em;
@@ -475,6 +541,18 @@ article {
   padding-bottom: 6px;
   border-bottom: 1.5px solid currentColor;
   font-weight: 650;
+}
+/* A finger needs more room than the words take */
+:is(.primary, .social a) {
+  position: relative;
+}
+:is(.primary, .social a)::after {
+  content: "";
+  position: absolute;
+  inset: -10px -8px;
+}
+.social a::after {
+  inset: -5px -8px;
 }
 .primary svg {
   color: var(--hot);
@@ -823,6 +901,10 @@ input[type="range"] {
   font-weight: 650;
   color: var(--ink);
 }
+/* Only where the tilted robot stands */
+[data-gl] #story:not([data-at="2"]) .toggle {
+  visibility: hidden;
+}
 .toggle .track {
   position: relative;
   width: 42px;
@@ -957,23 +1039,50 @@ footer.stop {
 html:not([data-gl]) footer.stop {
   background: var(--copper);
 }
-footer :is(p, .primary svg) {
-  color: #fff;
+footer.stop .inner {
+  container-type: inline-size;
+  width: min(100%, 660px);
+  gap: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+footer .cast {
+  margin-bottom: 24px;
 }
 footer p {
   max-width: 30ch;
   font-size: clamp(18px, 1.5vw, 28px);
   line-height: 1.45;
+  color: #fff;
 }
 .mail {
-  display: inline-flex;
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
   align-items: center;
-  gap: 14px;
-  padding-bottom: 6px;
+  min-height: 44px;
+  margin-block: clamp(12px, 2svh, 24px) clamp(18px, 3svh, 36px);
+  padding-bottom: 10px;
   border-bottom: 2px solid;
-  font-size: clamp(22px, 2.35vw, 46px);
-  font-weight: 580;
-  letter-spacing: -0.04em;
+  font-size: 9.3cqi;
+  font-weight: 620;
+  letter-spacing: -0.055em;
+}
+.mail svg {
+  width: 0.9em;
+  height: 0.9em;
+}
+footer .social,
+.resumes,
+.end {
+  width: 100%;
+  flex-wrap: wrap;
+}
+footer .social {
+  gap: 0 28px;
+  font-size: 16px;
+}
+footer a {
+  min-height: 44px;
 }
 .resumes,
 .resumes a,
@@ -984,16 +1093,22 @@ footer p {
   gap: 8px;
 }
 .resumes {
-  gap: 22px;
+  gap: 0 16px;
+}
+.resumes a:first-child {
+  margin-left: auto;
 }
 .resumes a {
-  min-height: 44px;
+  min-width: 44px;
   font-weight: 650;
 }
 .end {
-  gap: 28px;
-  margin-top: clamp(12px, 3vw, 56px);
-  font-size: 14px;
+  justify-content: space-between;
+  gap: 0 8px;
+  margin-top: clamp(24px, 7svh, 84px);
+  border-top: 1px solid rgb(255 255 255 / 45%);
+  padding-top: 8px;
+  font-size: clamp(12px, 4cqi, 14px);
 }
 .end a {
   padding-block: 8px;
@@ -1003,7 +1118,8 @@ footer :focus-visible {
 }
 @media (hover: hover) {
   footer a:hover {
-    color: #ffdccb;
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
 }
 
@@ -1748,11 +1864,15 @@ footer :focus-visible {
   inset: 0 0 auto;
   z-index: 60;
   height: 3px;
+  color: var(--copper);
   pointer-events: none;
+}
+[data-dark] .scroll-progress {
+  color: #fff;
 }
 .scroll-progress > div {
   height: 100%;
-  background: var(--copper);
+  background: currentColor;
   transform: scaleX(0);
   transform-origin: left;
 }
@@ -1763,17 +1883,19 @@ footer :focus-visible {
   z-index: 30;
   transform: translateY(-50%);
   color: var(--ink);
+  --mark: var(--copper);
 }
 [data-dark] .chapter-rail {
   color: #fff;
+  --mark: #fff;
 }
 .chapter-rail a {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  width: 40px;
-  height: 22px;
+  width: 50px;
+  height: 26px;
   padding-right: 14px;
 }
 .chapter-rail .tick {
@@ -1784,7 +1906,10 @@ footer :focus-visible {
   transition: width 0.3s var(--ease);
 }
 .chapter-rail [data-active="true"] .tick {
-  width: 22px;
+  width: 24px;
+  height: 3px;
+  background: linear-gradient(var(--mark), var(--mark)) 0 / calc(var(--done, 0) * 100%) 100% no-repeat
+    color-mix(in srgb, var(--mark) 40%, transparent);
   opacity: 1;
 }
 .chapter-rail .lbl {

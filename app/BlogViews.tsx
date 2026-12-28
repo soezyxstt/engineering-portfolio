@@ -38,7 +38,7 @@ export function PostRows({ posts, lang, c }: { posts: Post[]; lang: Lang; c: C }
 export function BlogIndex({ lang, c, home }: { lang: Lang; c: C; home: string }) {
   const posts = postsFor(lang);
   return (
-    <section className="stop" id="articles" data-chapter={c.blog} data-stop="blog" data-side="left" style={{ "--len": 150 } as CSSProperties}>
+    <section className="stop" id="articles" data-chapter={c.blog} data-stop="blog" data-side="left" style={{ "--len": 80 } as CSSProperties}>
       <div className="panel">
         <div className="inner">
           <a className="crumb" href={home}>

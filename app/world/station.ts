@@ -44,7 +44,7 @@ export interface Station {
   /** Rearrange for a narrow or a wide view */
   fit?(aspect: number): void;
   /** The middle of the view at a certain step, for scenes the visitor walks along */
-  focus?(at: number): T.Vector3;
+  focus?(at: number, data?: DOMStringMap): T.Vector3;
   /** A click on the scene. True when something answered it. */
   press?(ray: T.Ray): boolean;
   /** Places for labels: elements with data-pin="0", "1" and so on inside the section */

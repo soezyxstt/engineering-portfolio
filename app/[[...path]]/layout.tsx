@@ -11,7 +11,6 @@ export const metadata = { metadataBase: new URL(SITE) };
 const documented = projects.filter((p) => p.tier !== "build");
 const info = {
   images: Object.fromEntries(documented.map((p) => [p.slug, p.image ?? ""])),
-  layers: Object.fromEntries(documented.map((p) => [p.slug, p.architecture?.length ?? 3])),
   galleries: Object.fromEntries(documented.map((p) => [p.slug, (p.gallery ?? []).map((g) => g.src)])),
   table: documented.map((p) => p.image ?? ""),
 };

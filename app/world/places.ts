@@ -4,20 +4,20 @@ import { Count, Hero } from "./letters";
 import { Library } from "./library";
 import { Beam, Chladni, Exchanger, SliderCrank } from "./lab";
 import { Maths } from "./maths";
+import { Results, System } from "./system";
+import { Tower } from "./tower";
 import { Gallery, Loop, Street, Torus, Turntable, Wind } from "./rooms";
-import { Book, Conveyor, Layers, Templates, TiltTest, Voting } from "./projects";
+import { Book, Conveyor, Templates, TiltTest, Voting } from "./projects";
 import { Rocket } from "./sky";
 import type { Station } from "./station";
-import { Whisper } from "./whisper";
 
 // The map. Every scene has one address, so walking back always leads to the same place.
 // x points right, z towards the entrance, y up. `turn` is the direction the visitor walks in,
 // in degrees: 0 away from the entrance, 90 to the right, 180 back.
 
-/** What the page knows and the map needs: screenshots, layers per project, galleries. */
+/** What the page knows and the map needs: screenshots, galleries. */
 export type Info = {
   images: Record<string, string>;
-  layers: Record<string, number>;
   galleries: Record<string, readonly string[]>;
   table: readonly string[];
 };
@@ -57,7 +57,8 @@ export function find(name: string, info: Info): Place | null {
   const home = PROJECTS[slug ?? kind];
   // Rooms of one project: next to a featured project, further to the left for the others
   const wall = !!home && home[2] < -70;
-  if (kind === "layers" && home) return { at: wall ? beside(home, -14, 9) : beside(home, 11, 1), turn: home[3] + (wall ? -14 : 24), make: () => new Layers(info.layers[slug] ?? 3) };
+  if (kind === "system" && home) return { at: wall ? beside(home, -14, 9) : beside(home, 11, 1), turn: home[3] + (wall ? -14 : 24), make: () => new System(slug) };
+  if (kind === "results" && home) return { at: beside(home, 22, -4), turn: home[3] + 24, make: () => new Results() };
   if (kind === "gallery" && home) return { at: wall ? beside(home, -34, 4) : beside(home, -24, 8), turn: home[3], make: () => new Gallery(info.galleries[slug] ?? []) };
   if (kind === "arm") return { at: beside(PROJECTS.scara, -11, 3), turn: -28, make: () => Object.assign(new Writer(), { w: 3.1, h: 2.5 }) };
   const lab = LAB.findIndex(([n]) => n === slug);
@@ -77,7 +78,7 @@ export function find(name: string, info: Info): Place | null {
     case "space": return spot([44, 0, 46, 250], () => new Torus());
     // A library whose books are fed by one server, for the article about Anna's Archive
     case "library": return spot([20, 0, 62, 250], () => new Library());
-    case "contact": return spot([8, 0, 34, 270], () => new Whisper(slug === "id" ? "Mari berdiskusi" : "Let's talk"));
+    case "contact": return spot([8, 0, 34, 270], () => new Tower(slug === "id" ? "Mari berdiskusi" : "Let's talk"));
     case "table": return spot([-24, 0, -14, 300], () => new Turntable(info.table));
   }
   return home && image ? spot(home, () => new Wind(image)) : null;
